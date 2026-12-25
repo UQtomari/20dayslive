@@ -1,2073 +1,1564 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>世界線20DAYS ― 9999サバイバル ―</title>
-  <style>
-    :root {
-      --bg-1: #0b1020;
-      --bg-2: #141c33;
-      --panel: rgba(18, 25, 44, 0.92);
-      --panel-soft: rgba(255, 255, 255, 0.05);
-      --border: rgba(255, 255, 255, 0.12);
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --good: #22c55e;
-      --warn: #f59e0b;
-      --bad: #ef4444;
-      --gold: #fbbf24;
-      --font-sans: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>20日間生きてみた</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: rgba(15, 23, 42, 0.88);
+    --panel-solid: #0f172a;
+    --border: rgba(255, 255, 255, 0.12);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --hp: #22c55e;
+    --danger: #f43f5e;
+    --gold: #fbbf24;
+    --font: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
 
-    /* World Themes */
-    body[data-world="daily"] { --bg-1:#0b1020; --bg-2:#17223b; --accent:#38bdf8; --accent-2:#60a5fa; }
-    body[data-world="island"] { --bg-1:#061c17; --bg-2:#0e382c; --accent:#2dd4bf; --accent-2:#f59e0b; }
-    body[data-world="room"] { --bg-1:#14151c; --bg-2:#272936; --accent:#a78bfa; --accent-2:#f472b6; }
-    body[data-world="shelter"] { --bg-1:#131311; --bg-2:#29251e; --accent:#f59e0b; --accent-2:#ef4444; }
-    body[data-world="space"] { --bg-1:#040817; --bg-2:#0c1d3d; --accent:#00f0ff; --accent-2:#a855f7; }
-    body[data-world="arena"] { --bg-1:#170507; --bg-2:#36090f; --accent:#ff3344; --accent-2:#f97316; }
-    body[data-world="sengoku"] { --bg-1:#1a0d0b; --bg-2:#381812; --accent:#f43f5e; --accent-2:#eab308; }
-    body[data-world="normal"] { --bg-1:#0f172a; --bg-2:#1e293b; --accent:#64748b; --accent-2:#38bdf8; }
-    body[data-world="lottery"] { --bg-1:#1c1404; --bg-2:#3b2906; --accent:#ffd700; --accent-2:#ff9900; }
-    body[data-world="isekai"] { --bg-1:#120826; --bg-2:#28114d; --accent:#34d399; --accent-2:#c084fc; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      width: 100%; height: 100%;
-      background: radial-gradient(circle at 50% 0%, var(--bg-2) 0%, var(--bg-1) 75%);
-      color: var(--text);
-      font-family: var(--font-sans);
-      overflow: hidden;
-      display: flex; justify-content: center; align-items: center;
-      transition: background 0.6s ease;
-    }
+  html, body {
+    width: 100%; height: 100dvh; overflow: hidden;
+    background: #03050a; color: var(--text); font-family: var(--font);
+    display: flex; justify-content: center; align-items: center;
+  }
 
-    #app {
-      position: relative;
-      width: 100%; max-width: 500px; height: 100%; max-height: 940px;
-      display: flex; flex-direction: column;
-      background: linear-gradient(180deg, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.55) 100%);
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      overflow: hidden;
-    }
+  #app {
+    position: relative; width: 100%; max-width: 460px; height: 100dvh;
+    background: var(--bg); display: flex; flex-direction: column; overflow: hidden;
+    box-shadow: 0 0 60px rgba(0,0,0,0.9);
+    border-left: 1px solid rgba(255,255,255,0.06);
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
 
-    /* Screen Flash & Shake */
-    #flash-layer {
-      position: absolute; inset: 0; pointer-events: none; z-index: 90;
-      opacity: 0; transition: opacity 0.35s ease;
-    }
-    @keyframes shakeAnim {
-      0%,100% { transform: translate(0,0); }
-      20% { transform: translate(-6px,4px); }
-      40% { transform: translate(6px,-4px); }
-      60% { transform: translate(-4px,-3px); }
-      80% { transform: translate(4px,3px); }
-    }
-    .shake { animation: shakeAnim 0.35s ease; }
+  /* Shake & Flash */
+  @keyframes shake {
+    0%,100% { transform: translate(0,0); }
+    20% { transform: translate(-7px, 5px); }
+    40% { transform: translate(7px, -5px); }
+    60% { transform: translate(-5px, -3px); }
+    80% { transform: translate(5px, 3px); }
+  }
+  .shake { animation: shake 0.35s cubic-bezier(.36,.07,.19,.97) both; }
 
-    /* Header */
-    header {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 8px 12px;
-      background: rgba(5, 8, 16, 0.85);
-      border-bottom: 1px solid var(--border);
-      z-index: 20; gap: 6px;
-    }
-    .day-pill {
-      display: flex; align-items: center; gap: 6px;
-      font-weight: 900; font-size: 0.92rem;
-    }
-    .day-num {
-      background: var(--accent); color: #050810;
-      padding: 2px 8px; border-radius: 999px;
-      font-family: var(--font-mono); font-size: 0.82rem; font-weight: 900;
-    }
-    .world-name {
-      font-size: 0.82rem; font-weight: 800; color: var(--accent);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 155px;
-    }
-    .hdr-btns { display: flex; gap: 5px; }
-    .hdr-btn {
-      background: var(--panel-soft); border: 1px solid var(--border);
-      color: var(--text); border-radius: 9px; padding: 5px 8px;
-      font-size: 0.74rem; font-weight: 700; cursor: pointer;
-    }
-    .hdr-btn:active { transform: scale(0.95); }
+  #flash-layer {
+    position: absolute; inset: 0; pointer-events: none; z-index: 60; opacity: 0;
+    transition: opacity 0.25s ease-out;
+  }
 
-    /* Main Scroll Area */
-    #main-scroll {
-      flex: 1; overflow-y: auto; padding: 8px 10px 18px;
-      display: flex; flex-direction: column; gap: 8px;
-    }
+  /* ==================== 1. TOP HUD (~20%) ==================== */
+  #hud {
+    flex: 0 0 auto; padding: 8px 10px 6px;
+    background: rgba(7, 11, 20, 0.92);
+    border-bottom: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 6px; z-index: 20;
+  }
 
-    /* Forecast Board */
-    .forecast-bar {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-      background: rgba(0,0,0,0.35); border: 1px solid var(--border);
-      border-radius: 12px; padding: 6px;
-    }
-    .fc-item {
-      background: rgba(255,255,255,0.04); border-radius: 8px; padding: 4px 6px;
-      font-size: 0.67rem; line-height: 1.25;
-    }
-    .fc-day { color: var(--accent); font-weight: 800; font-size: 0.62rem; }
-    .fc-txt { color: var(--text); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hud-row1 { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .hud-day-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .day-badge {
+    font-family: var(--mono); font-weight: 900; font-size: 0.85rem;
+    background: var(--accent); color: #050810; padding: 2px 8px; border-radius: 999px;
+    flex-shrink: 0;
+  }
+  .world-tag {
+    font-size: 0.78rem; font-weight: 900; padding: 2px 8px; border-radius: 8px;
+    background: rgba(255,255,255,0.08); border: 1px solid var(--accent); color: var(--accent);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .daily-pill {
+    font-size: 0.65rem; font-weight: 900; padding: 2px 6px; border-radius: 6px;
+    background: #f59e0b; color: #000; display: none; flex-shrink: 0;
+  }
+  .daily-pill.show { display: inline-block; }
 
-    /* Resource & Gauge Panel */
-    .res-grid {
-      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px;
-    }
-    .res-box {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 11px; padding: 6px 8px;
-    }
-    .res-lbl { font-size: 0.64rem; color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; }
-    .res-val { font-family: var(--font-mono); font-size: 0.94rem; font-weight: 900; margin-top: 2px; }
-    .bar-bg { width: 100%; height: 5px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; margin-top: 4px; }
-    .bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s ease; }
+  .hud-icons { display: flex; gap: 5px; flex-shrink: 0; }
+  .icon-btn {
+    width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06); color: var(--text); font-size: 0.85rem;
+    display: flex; justify-content: center; align-items: center; cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+  }
+  .icon-btn:active { transform: scale(0.9); }
 
-    /* 4 Core Stats (9999 System) */
-    .stats-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-    }
-    .stat-card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 11px; padding: 6px 4px; text-align: center;
-      position: relative; overflow: hidden; transition: all 0.25s ease;
-    }
-    .stat-name { font-size: 0.65rem; font-weight: 800; color: var(--muted); }
-    .stat-num {
-      font-family: var(--font-mono); font-size: 1.08rem; font-weight: 900;
-      margin-top: 1px; line-height: 1.1;
-    }
-    .stat-rank { font-size: 0.56rem; font-weight: 900; margin-top: 2px; letter-spacing: 0.04em; }
+  .hud-row2 { display: flex; align-items: center; gap: 8px; }
+  .hp-wrap {
+    flex: 1; height: 20px; background: rgba(255,255,255,0.08); border-radius: 999px;
+    position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
+  }
+  #hp-bar {
+    height: 100%; width: 80%; background: linear-gradient(90deg, #16a34a, #4ade80);
+    transition: width 0.3s ease, background 0.3s;
+  }
+  #hp-text {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 0.72rem; font-weight: 900; text-shadow: 0 1px 3px #000;
+  }
+  #money-val {
+    font-family: var(--mono); font-size: 0.85rem; font-weight: 900; color: var(--gold);
+    background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3);
+    padding: 2px 8px; border-radius: 8px; white-space: nowrap;
+  }
+  #money-val.debt { color: var(--danger); border-color: rgba(244,63,94,0.45); background: rgba(244,63,94,0.12); }
 
-    /* Stat Tier Styles */
-    .tier-0 .stat-num { color: #f8fafc; }
-    .tier-1 { border-color: rgba(56,189,248,0.55); box-shadow: 0 0 12px rgba(56,189,248,0.2); }
-    .tier-1 .stat-num { color: #38bdf8; text-shadow: 0 0 8px rgba(56,189,248,0.6); }
-    .tier-2 { border-color: rgba(251,191,36,0.7); box-shadow: 0 0 16px rgba(251,191,36,0.3); }
-    .tier-2 .stat-num { color: #fbbf24; text-shadow: 0 0 10px rgba(251,191,36,0.75); }
-    .tier-3 { border-color: rgba(244,63,94,0.85); box-shadow: 0 0 20px rgba(244,63,94,0.45); }
-    .tier-3 .stat-num {
-      background: linear-gradient(90deg, #ff3366, #ffd700);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    @keyframes rainbowBg {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 200% 50%; }
-    }
-    .tier-4 {
-      border-color: #fff;
-      box-shadow: 0 0 22px rgba(255,255,255,0.65), inset 0 0 14px rgba(255,215,0,0.4);
-    }
-    .tier-4 .stat-num {
-      background: linear-gradient(90deg, #ff3366, #ffd700, #00ff88, #00e5ff, #c084fc, #ff3366);
-      background-size: 200% auto;
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      animation: rainbowBg 1.8s linear infinite;
-    }
-    .tier-4 .stat-rank { color: #ffd700; }
+  .hud-row3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+  .stat-cell {
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: 9px; padding: 3px 4px; text-align: center;
+    transition: border-color 0.25s, box-shadow 0.25s;
+  }
+  .stat-lbl { font-size: 0.6rem; font-weight: 800; color: var(--muted); letter-spacing: 0.05em; }
+  .stat-num { font-family: var(--mono); font-size: 0.92rem; font-weight: 900; line-height: 1.15; }
 
-    /* Tags Strip (Items, Status, Buffs) */
-    .tags-strip {
-      display: flex; flex-wrap: wrap; gap: 4px; min-height: 22px;
-    }
-    .chip {
-      font-size: 0.65rem; font-weight: 700; padding: 2px 7px;
-      border-radius: 999px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.06);
-    }
-    .chip.item { border-color: rgba(56,189,248,0.4); color: #bae6fd; }
-    .chip.buff { border-color: rgba(34,197,94,0.5); color: #86efac; background: rgba(34,197,94,0.12); }
-    .chip.status { border-color: rgba(239,68,68,0.5); color: #fca5a5; background: rgba(239,68,68,0.14); }
+  /* Stat Rank Visuals */
+  .rank-0 { color: #f8fafc; }
+  .rank-1 { color: #38bdf8; text-shadow: 0 0 8px rgba(56,189,248,0.6); }
+  .rank-2 { color: #fbbf24; text-shadow: 0 0 10px rgba(251,191,36,0.7); }
+  @keyframes pulseRedGold {
+    0%,100% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.07); filter: brightness(1.3); }
+  }
+  .rank-3 {
+    background: linear-gradient(135deg, #f43f5e, #fbbf24);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: pulseRedGold 0.8s infinite;
+  }
+  @keyframes rainbowShift {
+    0% { filter: hue-rotate(0deg) drop-shadow(0 0 6px #fff); }
+    100% { filter: hue-rotate(360deg) drop-shadow(0 0 10px #fff); }
+  }
+  .rank-max {
+    background: linear-gradient(90deg, #ff3366, #fbbf24, #34d399, #38bdf8, #c084fc);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: rainbowShift 1.2s linear infinite;
+  }
+  .cell-max { border-color: #fbbf24 !important; box-shadow: 0 0 12px rgba(251,191,36,0.45); }
 
-    /* Event / Story Box */
-    .story-box {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 11px 12px;
-      position: relative;
-    }
-    .story-badge {
-      display: inline-block; font-size: 0.66rem; font-weight: 900;
-      padding: 2px 8px; border-radius: 6px; margin-bottom: 5px;
-      background: var(--accent); color: #050810;
-    }
-    .story-badge.event { background: #f59e0b; color: #000; }
-    .story-badge.od { background: linear-gradient(90deg, #ff3366, #ffd700); color: #000; }
-    .story-title { font-size: 0.98rem; font-weight: 900; margin-bottom: 4px; line-height: 1.3; }
-    .story-desc { font-size: 0.8rem; color: #cbd5e1; line-height: 1.48; }
+  /* ==================== 2. MIDDLE RICH STAGE (~48%) ==================== */
+  #stage {
+    flex: 1 1 auto; position: relative; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 10px 14px;
+  }
 
-    /* Last Result Log */
-    .log-box {
-      background: rgba(0,0,0,0.42); border-left: 3px solid var(--accent);
-      border-radius: 8px; padding: 7px 10px; font-size: 0.76rem;
-      line-height: 1.42; color: #e2e8f0;
-    }
-    .log-box.crit { border-left-color: #ffd700; background: rgba(251,191,36,0.1); }
-    .log-box.fail { border-left-color: #ef4444; background: rgba(239,68,68,0.1); }
-    .log-box.weird { border-left-color: #c084fc; background: rgba(192,132,252,0.1); }
+  #stage-bg { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+  #stage-bg svg { width: 100%; height: 100%; display: block; }
 
-    /* Action Choices */
-    .choices-list { display: flex; flex-direction: column; gap: 7px; }
-    .choice-btn {
-      width: 100%; text-align: left;
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 13px; padding: 10px 12px; color: var(--text);
-      cursor: pointer; transition: transform 0.08s, border-color 0.15s, background 0.15s;
-      display: flex; flex-direction: column; gap: 4px;
-    }
-    .choice-btn:hover { border-color: var(--accent); background: rgba(255,255,255,0.07); }
-    .choice-btn:active { transform: scale(0.98); }
-    .choice-btn.od-card {
-      border-color: rgba(251,191,36,0.6);
-      background: linear-gradient(135deg, rgba(251,191,36,0.12), rgba(244,63,94,0.12));
-    }
-    .choice-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-    .choice-title { font-size: 0.9rem; font-weight: 800; }
-    .choice-desc { font-size: 0.73rem; color: var(--muted); line-height: 1.35; }
-    .choice-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
-    .ctag {
-      font-size: 0.63rem; font-weight: 800; padding: 1px 6px; border-radius: 5px;
-      background: rgba(255,255,255,0.08); color: #cbd5e1;
-    }
-    .ctag.mult { background: rgba(251,191,36,0.22); color: #fde047; }
-    .ctag.buff { background: rgba(34,197,94,0.22); color: #86efac; }
-    .ctag.cost { background: rgba(239,68,68,0.22); color: #fca5a5; }
-    .ctag.luck { background: rgba(192,132,252,0.25); color: #e9d5ff; }
+  /* Background Animations */
+  @keyframes floatSlow { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-8px);} }
+  @keyframes sway { 0%,100%{transform:rotate(-3deg);} 50%{transform:rotate(4deg);} }
+  @keyframes spinSlow { from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+  @keyframes fallDown { 0%{transform:translateY(-15%) rotate(0deg);opacity:0;} 15%{opacity:1;} 100%{transform:translateY(115%) rotate(180deg);opacity:0.3;} }
+  @keyframes blinkRed { 0%,100%{opacity:0.15;} 50%{opacity:0.85;} }
+  @keyframes waveMove { 0%,100%{transform:translateX(0);} 50%{transform:translateX(-18px);} }
+  @keyframes spotSweep { 0%,100%{transform:rotate(-18deg);} 50%{transform:rotate(18deg);} }
+  .anim-float { animation: floatSlow 3.5s ease-in-out infinite; }
+  .anim-sway { animation: sway 4s ease-in-out infinite; transform-origin: 50% 90%; }
+  .anim-spin { animation: spinSlow 14s linear infinite; transform-origin: center; }
+  .anim-fall { animation: fallDown 3.6s linear infinite; }
+  .anim-blink { animation: blinkRed 1.2s ease-in-out infinite; }
+  .anim-wave { animation: waveMove 3s ease-in-out infinite; }
+  .anim-spot { animation: spotSweep 4s ease-in-out infinite; transform-origin: 50% 0%; }
 
-    /* Floating FX Text */
-    #float-layer {
-      position: absolute; inset: 0; pointer-events: none; z-index: 80; overflow: hidden;
-    }
-    @keyframes floatUp {
-      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
-      18% { opacity: 1; transform: translate(-50%, -8px) scale(1.1); }
-      100% { opacity: 0; transform: translate(-50%, -70px) scale(1); }
-    }
-    .float-txt {
-      position: absolute; left: 50%; top: 45%;
-      font-family: var(--font-mono); font-weight: 900; font-size: 1.25rem;
-      text-shadow: 0 3px 12px rgba(0,0,0,0.9);
-      animation: floatUp 1.15s ease-out forwards;
-      white-space: nowrap;
-    }
+  #stage-badges {
+    position: relative; z-index: 5; display: flex; flex-wrap: wrap; gap: 5px;
+    min-height: 24px;
+  }
+  .s-badge {
+    font-size: 0.68rem; font-weight: 900; padding: 3px 8px; border-radius: 999px;
+    background: rgba(0,0,0,0.65); border: 1px solid rgba(255,255,255,0.2);
+    backdrop-filter: blur(4px);
+  }
+  .s-badge.trait { border-color: #38bdf8; color: #7dd3fc; }
+  .s-badge.buff { border-color: #fbbf24; color: #fde047; }
+  .s-badge.debuff { border-color: #f43f5e; color: #fda4af; }
 
-    /* Modals & Overlays */
-    .overlay {
-      position: absolute; inset: 0; z-index: 60;
-      background: rgba(4, 7, 15, 0.94); backdrop-filter: blur(8px);
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      padding: 16px; overflow-y: auto;
-    }
-    .overlay.hidden { display: none; }
-    .modal {
-      width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto;
-      background: #0f1629; border: 1px solid var(--border);
-      border-radius: 20px; padding: 18px 16px;
-      display: flex; flex-direction: column; gap: 12px;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.8);
-    }
-    .btn-primary {
-      width: 100%; padding: 13px; border: none; border-radius: 13px;
-      font-weight: 900; font-size: 1rem; cursor: pointer;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #050810;
-    }
-    .btn-sec {
-      width: 100%; padding: 11px; border: 1px solid var(--border); border-radius: 13px;
-      font-weight: 800; font-size: 0.88rem; cursor: pointer;
-      background: rgba(255,255,255,0.06); color: var(--text);
-    }
-    .btn-x {
-      width: 100%; padding: 12px; border: 1px solid rgba(255,255,255,0.28); border-radius: 13px;
-      font-weight: 900; font-size: 0.94rem; cursor: pointer;
-      background: #000; color: #fff;
-    }
+  #stage-center {
+    position: relative; z-index: 5; margin: auto 0; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+  }
+  #stage-emoji {
+    font-size: 3.1rem; line-height: 1;
+    filter: drop-shadow(0 6px 16px rgba(0,0,0,0.6));
+    transition: transform 0.2s cubic-bezier(.17,.89,.32,1.49);
+  }
+  #stage-msg {
+    background: rgba(7, 11, 20, 0.78); border: 1px solid rgba(255,255,255,0.16);
+    backdrop-filter: blur(6px); border-radius: 16px;
+    padding: 10px 16px; max-width: 94%;
+    font-size: 1rem; font-weight: 900; line-height: 1.4;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.8);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
 
-    /* Cut-in Overlay */
-    #cutin-overlay {
-      text-align: center;
-    }
-    .cutin-tag {
-      display: inline-block; padding: 4px 12px; border-radius: 999px;
-      font-weight: 900; font-size: 0.78rem; margin-bottom: 10px;
-      background: var(--accent); color: #000;
-    }
-    .cutin-title {
-      font-size: 1.9rem; font-weight: 900; line-height: 1.2; margin-bottom: 10px;
-    }
-    .cutin-desc {
-      font-size: 0.88rem; color: #e2e8f0; line-height: 1.6; margin-bottom: 18px;
-    }
+  /* Floating RPG Popups */
+  #popup-layer { position: absolute; inset: 0; pointer-events: none; z-index: 25; overflow: hidden; }
+  @keyframes popUpFloat {
+    0% { opacity: 0; transform: translate(-50%, 10px) scale(0.6); }
+    20% { opacity: 1; transform: translate(-50%, -18px) scale(1.15); }
+    80% { opacity: 1; transform: translate(-50%, -56px) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -84px) scale(0.9); }
+  }
+  .float-pop {
+    position: absolute; font-family: var(--mono); font-weight: 900;
+    font-size: 1.15rem; white-space: nowrap;
+    text-shadow: 0 2px 8px #000, 0 0 14px currentColor;
+    animation: popUpFloat 1.15s cubic-bezier(.16,.84,.44,1) forwards;
+  }
+  .float-pop.big { font-size: 1.45rem; }
 
-    /* Dex (Encyclopedia) */
-    .dex-tabs {
-      display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px;
-    }
-    .dex-tab {
-      flex-shrink: 0; padding: 5px 10px; border-radius: 8px;
-      border: 1px solid var(--border); background: rgba(255,255,255,0.05);
-      color: var(--muted); font-size: 0.72rem; font-weight: 800; cursor: pointer;
-    }
-    .dex-tab.active { background: var(--accent); color: #050810; border-color: var(--accent); }
-    .dex-list { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; }
-    .dex-item {
-      background: rgba(255,255,255,0.04); border: 1px solid var(--border);
-      border-radius: 10px; padding: 8px 10px; cursor: pointer;
-    }
-    .dex-item.locked { opacity: 0.62; cursor: default; }
-    .rarity-badge {
-      font-family: var(--font-mono); font-size: 0.65rem; font-weight: 900;
-      padding: 1px 6px; border-radius: 5px; margin-right: 5px;
-    }
-    .r-N { background: #475569; color: #fff; }
-    .r-R { background: #0284c7; color: #fff; }
-    .r-SR { background: #9333ea; color: #fff; }
-    .r-SSR { background: #eab308; color: #000; }
-    .r-UR { background: linear-gradient(90deg,#ff3366,#ffd700,#00ff88); color: #000; }
+  /* Particle Burst */
+  #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 20; }
 
-    /* Debug Panel */
-    #debug-panel {
-      position: absolute; top: 46px; right: 8px; width: 255px; max-height: 82vh; overflow-y: auto;
-      background: rgba(8, 12, 24, 0.97); border: 1px solid var(--accent);
-      border-radius: 14px; padding: 10px; z-index: 85;
-      display: flex; flex-direction: column; gap: 5px;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.85);
-    }
-    #debug-panel.hidden { display: none; }
-    .dbg-sec { font-size: 0.66rem; color: var(--accent); font-weight: 900; margin-top: 4px; }
-    .dbg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-    .dbg-btn {
-      background: rgba(255,255,255,0.07); border: 1px solid var(--border);
-      color: var(--text); border-radius: 7px; padding: 5px 6px;
-      font-size: 0.68rem; font-weight: 700; cursor: pointer; text-align: left;
-    }
-    .dbg-btn:hover { border-color: var(--accent); }
+  /* Cut-in Overlay (World Shift / Limit Break) */
+  #cutin {
+    position: absolute; inset: 0; z-index: 70;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    background: rgba(3, 5, 10, 0.92); backdrop-filter: blur(8px);
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    text-align: center; padding: 24px;
+  }
+  #cutin.show { opacity: 1; pointer-events: auto; }
+  #cutin-sub { font-size: 0.85rem; font-weight: 900; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 8px; }
+  #cutin-title { font-size: 2rem; font-weight: 900; line-height: 1.2; text-shadow: 0 0 24px currentColor; }
+  #cutin-icon { font-size: 4rem; margin-bottom: 10px; }
 
-    /* Share Preview */
-    #share-img-preview {
-      width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block;
-    }
+  /* ==================== 3. BOTTOM 2x2 GRID (~32%) ==================== */
+  #controls {
+    flex: 0 0 32%; min-height: 175px; max-height: 245px;
+    padding: 8px 10px 12px;
+    background: rgba(7, 11, 20, 0.95);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+    gap: 8px; z-index: 20;
+  }
 
-    /* Toast */
-    #toast-wrap {
-      position: absolute; top: 52px; left: 50%; transform: translateX(-50%);
-      z-index: 95; width: 88%; max-width: 360px; pointer-events: none;
-      display: flex; flex-direction: column; gap: 5px;
-    }
-    .toast {
-      background: rgba(12, 18, 34, 0.96); border: 1px solid var(--accent);
-      color: #fff; padding: 8px 12px; border-radius: 10px;
-      font-size: 0.78rem; font-weight: 800; text-align: center;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.6);
-    }
-  </style>
+  .choice-btn {
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 16px;
+    background: linear-gradient(160deg, rgba(30,41,59,0.92), rgba(15,23,42,0.96));
+    color: var(--text); cursor: pointer;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    gap: 5px; padding: 8px 6px; text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+    transition: transform 0.08s, border-color 0.15s, background 0.15s;
+    position: relative; overflow: hidden;
+  }
+  .choice-btn:active { transform: scale(0.95); border-color: var(--accent); }
+  .choice-btn.event-choice {
+    border-color: rgba(251,191,36,0.45);
+    background: linear-gradient(160deg, rgba(45,35,15,0.92), rgba(20,16,8,0.96));
+  }
+  .choice-icon { font-size: 1.85rem; line-height: 1; }
+  .choice-label { font-size: 0.88rem; font-weight: 900; line-height: 1.2; word-break: keep-all; }
+
+  /* ==================== OVERLAYS (TITLE / RESULT / DEX / VERIFY) ==================== */
+  .overlay {
+    position: absolute; inset: 0; z-index: 50;
+    background: rgba(5, 8, 16, 0.95); backdrop-filter: blur(10px);
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 18px; overflow-y: auto;
+  }
+  .overlay.hidden { display: none; }
+
+  /* Title Screen */
+  #title-screen { justify-content: space-between; padding: 36px 20px 28px; }
+  .title-top { width: 100%; display: flex; justify-content: flex-end; }
+  .title-hero { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  .title-logo {
+    font-size: 2.35rem; font-weight: 900; line-height: 1.15; letter-spacing: 0.03em;
+    background: linear-gradient(135deg, #ffffff 0%, #38bdf8 45%, #fbbf24 85%, #34d399 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 24px rgba(56,189,248,0.4));
+  }
+  .title-orbit { font-size: 3.4rem; animation: floatSlow 3s ease-in-out infinite; }
+  .title-btns { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+
+  .btn-main {
+    width: 100%; padding: 15px; border-radius: 16px; border: none;
+    background: linear-gradient(135deg, #38bdf8, #22c55e); color: #031018;
+    font-size: 1.1rem; font-weight: 900; cursor: pointer;
+    box-shadow: 0 6px 22px rgba(56,189,248,0.35);
+    transition: transform 0.1s;
+  }
+  .btn-main:active { transform: scale(0.97); }
+  .btn-daily {
+    width: 100%; padding: 14px; border-radius: 16px; border: 1px solid rgba(251,191,36,0.5);
+    background: linear-gradient(135deg, rgba(251,191,36,0.2), rgba(245,158,11,0.12));
+    color: #fde047; font-size: 1rem; font-weight: 900; cursor: pointer;
+    transition: transform 0.1s;
+  }
+  .btn-daily:active { transform: scale(0.97); }
+  .btn-sec {
+    width: 100%; padding: 13px; border-radius: 16px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06); color: var(--text);
+    font-size: 0.95rem; font-weight: 800; cursor: pointer;
+  }
+  .btn-x {
+    width: 100%; padding: 13px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.25);
+    background: #000; color: #fff; font-size: 0.98rem; font-weight: 900; cursor: pointer;
+  }
+
+  /* Result Screen */
+  .modal-card {
+    width: 100%; max-height: 92dvh; overflow-y: auto;
+    background: var(--panel-solid); border: 1px solid var(--border);
+    border-radius: 22px; padding: 18px 16px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .res-head { text-align: center; }
+  .res-no { font-family: var(--mono); font-size: 0.78rem; font-weight: 900; color: var(--accent); }
+  .res-title { font-size: 1.35rem; font-weight: 900; margin-top: 2px; line-height: 1.25; }
+  .res-desc {
+    font-size: 0.84rem; line-height: 1.55; color: #cbd5e1;
+    background: rgba(255,255,255,0.04); border-radius: 12px; padding: 10px 12px;
+  }
+  .chronicle-box {
+    background: rgba(0,0,0,0.4); border: 1px solid rgba(56,189,248,0.3);
+    border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .chronicle-line { font-size: 0.78rem; font-weight: 800; color: #e2e8f0; }
+  #share-img-preview { width: 100%; border-radius: 12px; border: 1px solid var(--border); display: block; }
+
+  /* Dex Modal */
+  .dex-tabs { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; }
+  .dex-tab {
+    flex-shrink: 0; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05); color: var(--muted); font-size: 0.74rem; font-weight: 800; cursor: pointer;
+  }
+  .dex-tab.active { background: var(--accent); color: #050810; border-color: var(--accent); }
+  .dex-list { display: flex; flex-direction: column; gap: 7px; max-height: 58dvh; overflow-y: auto; }
+  .dex-item {
+    background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: 12px; padding: 9px 11px;
+  }
+  .dex-item.locked { opacity: 0.55; }
+  .dex-item-top { display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 900; }
+  .dex-item-sub { font-size: 0.72rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+  /* Verify Modal */
+  .dbg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .dbg-btn {
+    padding: 9px 8px; border-radius: 10px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06); color: var(--text);
+    font-size: 0.76rem; font-weight: 800; cursor: pointer; text-align: center;
+  }
+  .dbg-btn:active { border-color: var(--accent); }
+
+  /* Toast */
+  #toast {
+    position: absolute; top: 56px; left: 50%; transform: translateX(-50%);
+    background: rgba(15,23,42,0.96); border: 1px solid var(--accent);
+    color: #fff; padding: 8px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+    z-index: 90; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  #toast.show { opacity: 1; }
+</style>
 </head>
-<body data-world="daily">
-  <div id="app">
-    <div id="flash-layer"></div>
-    <div id="float-layer"></div>
-    <div id="toast-wrap"></div>
+<body>
+<div id="app">
+  <div id="flash-layer"></div>
+  <div id="toast"></div>
 
-    <!-- Header -->
-    <header>
-      <div class="day-pill">
-        <span class="day-num" id="hdr-day">DAY 1/20</span>
-        <span class="world-name" id="hdr-world">日常生活</span>
+  <!-- 1. TOP HUD -->
+  <div id="hud">
+    <div class="hud-row1">
+      <div class="hud-day-wrap">
+        <span class="day-badge" id="hud-day">DAY 1/20</span>
+        <span class="world-tag" id="hud-world">日常</span>
+        <span class="daily-pill" id="hud-daily">日替わり</span>
       </div>
-      <div class="hdr-btns">
-        <button class="hdr-btn" id="btn-dex">📖 <span id="hdr-dex-cnt">0/100</span></button>
-        <button class="hdr-btn" id="btn-mute">🔊</button>
-        <button class="hdr-btn" id="btn-debug">🧪検証</button>
-      </div>
-    </header>
-
-    <!-- Main Content -->
-    <div id="main-scroll">
-      <!-- 3-Day Forecast -->
-      <div class="forecast-bar" id="forecast-bar"></div>
-
-      <!-- Resources & World Gauge -->
-      <div class="res-grid">
-        <div class="res-box">
-          <div class="res-lbl"><span>❤️ 体力</span><span id="val-hp-txt">80/100</span></div>
-          <div class="bar-bg"><div class="bar-fill" id="bar-hp" style="width:80%;background:#22c55e;"></div></div>
-        </div>
-        <div class="res-box">
-          <div class="res-lbl"><span>💴 所持金</span></div>
-          <div class="res-val" id="val-money">3.0万円</div>
-        </div>
-        <div class="res-box">
-          <div class="res-lbl"><span id="lbl-gauge">平穏度</span><span id="val-gauge-txt">50</span></div>
-          <div class="bar-bg"><div class="bar-fill" id="bar-gauge" style="width:50%;background:var(--accent);"></div></div>
-        </div>
-      </div>
-
-      <!-- 4 Core Stats (Max 9999) -->
-      <div class="stats-grid">
-        <div class="stat-card tier-0" id="card-str">
-          <div class="stat-name">💪 STR</div>
-          <div class="stat-num" id="val-str">7</div>
-          <div class="stat-rank" id="rank-str">通常</div>
-        </div>
-        <div class="stat-card tier-0" id="card-int">
-          <div class="stat-name">🧠 INT</div>
-          <div class="stat-num" id="val-int">7</div>
-          <div class="stat-rank" id="rank-int">通常</div>
-        </div>
-        <div class="stat-card tier-0" id="card-dex">
-          <div class="stat-name">🛠️ DEX</div>
-          <div class="stat-num" id="val-dex">7</div>
-          <div class="stat-rank" id="rank-dex">通常</div>
-        </div>
-        <div class="stat-card tier-0" id="card-luk">
-          <div class="stat-name">🍀 LUK</div>
-          <div class="stat-num" id="val-luk">7</div>
-          <div class="stat-rank" id="rank-luk">通常</div>
-        </div>
-      </div>
-
-      <!-- Items / Status / Buffs -->
-      <div class="tags-strip" id="tags-strip"></div>
-
-      <!-- Last Turn Result Log -->
-      <div class="log-box" id="last-log" style="display:none;"></div>
-
-      <!-- Today's Situation / Event -->
-      <div class="story-box">
-        <span class="story-badge" id="story-badge">日常フェーズ</span>
-        <div class="story-title" id="story-title">今日も平和な朝が来た</div>
-        <div class="story-desc" id="story-desc">1〜5日目の行動が、6日目の運命（全9世界線）を決める。</div>
-      </div>
-
-      <!-- Choices -->
-      <div class="choices-list" id="choices-list"></div>
-    </div>
-
-    <!-- Debug / Verify Panel -->
-    <div id="debug-panel" class="hidden">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:0.74rem;font-weight:900;color:var(--accent);">🧪 開発者・検証パネル</span>
-        <button id="dbg-close" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-weight:900;">✕</button>
-      </div>
-      <div class="dbg-sec">▼ 6日目へ即ワープ（カットイン確認）</div>
-      <div class="dbg-grid">
-        <button class="dbg-btn" data-warp="island">🏝️ 無人島</button>
-        <button class="dbg-btn" data-warp="room">🚪 ワンルーム</button>
-        <button class="dbg-btn" data-warp="shelter">☢️ シェルター</button>
-        <button class="dbg-btn" data-warp="space">🚀 宇宙船</button>
-        <button class="dbg-btn" data-warp="arena">🥊 地下格闘</button>
-        <button class="dbg-btn" data-warp="sengoku">⚔️ 戦国時代</button>
-        <button class="dbg-btn" data-warp="normal">🏢 日常のまま</button>
-        <button class="dbg-btn" data-warp="lottery" style="color:#ffd700;">★ 100億円</button>
-        <button class="dbg-btn" data-warp="isekai" style="color:#34d399;">★ 異世界転生</button>
-      </div>
-      <div class="dbg-sec">▼ 日数・イベント操作</div>
-      <div class="dbg-grid">
-        <button class="dbg-btn" id="dbg-day19">⏩ 19日目へ</button>
-        <button class="dbg-btn" id="dbg-force-ev">🎲 強制イベント</button>
-      </div>
-      <div class="dbg-sec">▼ ステータス・所持金操作</div>
-      <div class="dbg-grid">
-        <button class="dbg-btn" id="dbg-add100">全ステ +100</button>
-        <button class="dbg-btn" id="dbg-mul5">全ステ ×5</button>
-        <button class="dbg-btn" id="dbg-max9999" style="color:#ffd700;">🌈 全9999</button>
-        <button class="dbg-btn" id="dbg-hp5" style="color:#fca5a5;">💀 HPを5にする</button>
-        <button class="dbg-btn" id="dbg-m1m">💴 +100万円</button>
-        <button class="dbg-btn" id="dbg-debt">💸 借金-50万</button>
-        <button class="dbg-btn" id="dbg-m100b" style="color:#ffd700;">💰 100億円</button>
-        <button class="dbg-btn" id="dbg-unlock-all">📖 図鑑全開放</button>
-      </div>
-      <button class="dbg-btn" id="dbg-reset" style="color:#ef4444;text-align:center;margin-top:4px;">🗑 セーブデータ初期化</button>
-    </div>
-
-    <!-- Title Overlay -->
-    <div id="title-overlay" class="overlay">
-      <div class="modal" style="text-align:center;">
-        <div style="font-size:0.75rem;font-weight:900;color:var(--accent);letter-spacing:0.12em;">20日間サバイバル・ストラテジー</div>
-        <h1 style="font-size:1.75rem;font-weight:900;line-height:1.2;background:linear-gradient(135deg,#38bdf8,#ffd700,#34d399);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">
-          世界線20DAYS<br>― 9999サバイバル ―
-        </h1>
-        <p style="font-size:0.8rem;color:#cbd5e1;line-height:1.55;">
-          1〜5日目の日常の選択で、6日目に<b>全9つの世界線</b>（通常7＋★レア2）へ激変！<br>
-          投資・複利・乗算コンボで能力値<b>9999カンスト</b>を狙い、<b>全100種のエンディング</b>を集めろ！
-        </p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <div class="res-box"><div class="res-lbl">図鑑達成</div><div class="res-val" id="title-dex">0 / 100</div></div>
-          <div class="res-box"><div class="res-lbl">到達世界線</div><div class="res-val" id="title-worlds">0 / 9</div></div>
-        </div>
-        <button class="btn-primary" id="btn-start">▶ 新しい20日間を始める</button>
-        <button class="btn-sec" id="btn-title-dex">📖 エンディング図鑑（100種）</button>
+      <div class="hud-icons">
+        <button class="icon-btn" id="btn-mute" title="SE">🔊</button>
+        <button class="icon-btn" id="btn-dex" title="図鑑">📖</button>
+        <button class="icon-btn" id="btn-verify" title="検証">🧪</button>
       </div>
     </div>
-
-    <!-- Day 6 World Shift Cut-in Overlay -->
-    <div id="cutin-overlay" class="overlay hidden">
-      <div class="modal" style="border-color:var(--accent);box-shadow:0 0 50px rgba(0,0,0,0.9);">
-        <div class="cutin-tag" id="cutin-tag">WORLD SHIFT</div>
-        <div class="cutin-title" id="cutin-title">無人島</div>
-        <div class="cutin-desc" id="cutin-desc">目が覚めると、そこは絶海の孤島だった。</div>
-        <button class="btn-primary" id="btn-cutin-go">▶ サバイバルを開始する</button>
+    <div class="hud-row2">
+      <div class="hp-wrap">
+        <div id="hp-bar"></div>
+        <div id="hp-text">HP 80 / 100</div>
       </div>
+      <div id="money-val">¥30,000</div>
     </div>
+    <div class="hud-row3">
+      <div class="stat-cell" id="cell-str"><div class="stat-lbl">STR</div><div class="stat-num rank-0" id="val-str">10</div></div>
+      <div class="stat-cell" id="cell-int"><div class="stat-lbl">INT</div><div class="stat-num rank-0" id="val-int">10</div></div>
+      <div class="stat-cell" id="cell-dex"><div class="stat-lbl">DEX</div><div class="stat-num rank-0" id="val-dex">10</div></div>
+      <div class="stat-cell" id="cell-luk"><div class="stat-lbl">LUK</div><div class="stat-num rank-0" id="val-luk">10</div></div>
+    </div>
+  </div>
 
-    <!-- Ending Result Overlay -->
-    <div id="result-overlay" class="overlay hidden">
-      <div class="modal">
-        <div style="text-align:center;">
-          <span class="rarity-badge r-SR" id="res-rarity">SR</span>
-          <span style="font-family:var(--font-mono);font-size:0.82rem;color:var(--muted);font-weight:800;" id="res-no">No.001</span>
-          <div style="font-size:1.3rem;font-weight:900;margin-top:4px;line-height:1.25;" id="res-title">エンディングタイトル</div>
-          <div style="font-size:0.72rem;color:var(--accent);font-weight:800;margin-top:3px;" id="res-tags">真面目 / ハッピー</div>
-        </div>
-        <div style="background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:12px;padding:11px;font-size:0.82rem;line-height:1.6;color:#e2e8f0;" id="res-desc"></div>
-        <img id="share-img-preview" alt="戦績シェアカード">
-        <button class="btn-x" id="btn-share-x">𝕏 Xで結果をポストする</button>
-        <button class="btn-sec" id="btn-save-png">🖼️ 画像を保存（PNG）</button>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-          <button class="btn-sec" id="btn-res-dex">📖 図鑑を見る</button>
-          <button class="btn-primary" id="btn-replay">🔄 もう一度遊ぶ</button>
-        </div>
+  <!-- 2. MIDDLE RICH STAGE -->
+  <div id="stage">
+    <div id="stage-bg"></div>
+    <canvas id="fx-canvas"></canvas>
+    <div id="popup-layer"></div>
+    <div id="stage-badges"></div>
+    <div id="stage-center">
+      <div id="stage-emoji">🌤️</div>
+      <div id="stage-msg">何気ない1日目が始まった。</div>
+    </div>
+    <div style="height:4px;"></div>
+  </div>
+
+  <!-- 3. BOTTOM 2x2 CHOICES -->
+  <div id="controls">
+    <button class="choice-btn" id="c0"><span class="choice-icon"></span><span class="choice-label"></span></button>
+    <button class="choice-btn" id="c1"><span class="choice-icon"></span><span class="choice-label"></span></button>
+    <button class="choice-btn" id="c2"><span class="choice-icon"></span><span class="choice-label"></span></button>
+    <button class="choice-btn" id="c3"><span class="choice-icon"></span><span class="choice-label"></span></button>
+  </div>
+
+  <!-- CUT-IN OVERLAY -->
+  <div id="cutin">
+    <div id="cutin-icon">✨</div>
+    <div id="cutin-sub">WORLD SHIFT</div>
+    <div id="cutin-title">世界線分岐</div>
+  </div>
+
+  <!-- TITLE OVERLAY -->
+  <div id="title-screen" class="overlay">
+    <div class="title-top">
+      <button class="icon-btn" id="btn-title-verify">🧪</button>
+    </div>
+    <div class="title-hero">
+      <div class="title-orbit">🌍⚡🏝️</div>
+      <h1 class="title-logo">20日間生きてみた</h1>
+    </div>
+    <div class="title-btns">
+      <button class="btn-main" id="btn-start">▶ はじめる</button>
+      <button class="btn-daily" id="btn-daily">📅 今日の20日間</button>
+      <button class="btn-sec" id="btn-title-dex">📖 エンディング図鑑 (<span id="title-dex-cnt">0</span> / 100)</button>
+    </div>
+  </div>
+
+  <!-- RESULT OVERLAY -->
+  <div id="result-screen" class="overlay hidden">
+    <div class="modal-card">
+      <div class="res-head">
+        <div style="font-size:2.6rem;" id="res-emoji">🏆</div>
+        <div class="res-no" id="res-no">No.001 [通常]</div>
+        <div class="res-title" id="res-title">エンディング名</div>
       </div>
-    </div>
-
-    <!-- Encyclopedia (Dex) Overlay -->
-    <div id="dex-overlay" class="overlay hidden">
-      <div class="modal">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div style="font-size:1.05rem;font-weight:900;">📖 エンディング図鑑 <span id="dex-progress" style="color:var(--accent);font-family:var(--font-mono);">0/100</span></div>
-          <button class="hdr-btn" id="btn-dex-close">✕ 閉じる</button>
-        </div>
-        <div class="bar-bg" style="height:8px;"><div class="bar-fill" id="dex-bar" style="width:0%;background:linear-gradient(90deg,#38bdf8,#ffd700);"></div></div>
-        <div class="dex-tabs" id="dex-tabs"></div>
-        <div class="dex-list" id="dex-list"></div>
-        <div id="dex-hints-box" style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.3);border-radius:10px;padding:8px 10px;font-size:0.72rem;line-height:1.45;color:#cbd5e1;display:none;">
-          <b style="color:var(--accent);">💡 世界線分岐のヒント：</b><br>
-          <span id="dex-hints-text"></span>
-        </div>
+      <div class="res-desc" id="res-desc"></div>
+      <div class="chronicle-box" id="res-chronicle"></div>
+      <img id="share-img-preview" alt="戦績カード">
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn-x" id="btn-share-x">𝕏 ポストする</button>
+        <button class="btn-sec" id="btn-save-png">🖼 画像を保存</button>
+        <button class="btn-main" id="btn-again">🔄 もう1回生きる</button>
       </div>
     </div>
   </div>
 
-  <!-- Hidden 1200x630 Canvas for X Share Image -->
-  <canvas id="share-canvas" width="1200" height="630" style="display:none;"></canvas>
+  <!-- DEX OVERLAY -->
+  <div id="dex-screen" class="overlay hidden">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-weight:900;font-size:1.05rem;">📖 図鑑 <span id="dex-progress" style="color:var(--accent);">0/100</span></div>
+        <button class="icon-btn" id="btn-dex-close">✕</button>
+      </div>
+      <div class="dex-tabs" id="dex-tabs"></div>
+      <div class="dex-list" id="dex-list"></div>
+    </div>
+  </div>
 
-  <script>
-    (() => {
-      'use strict';
+  <!-- VERIFY OVERLAY -->
+  <div id="verify-screen" class="overlay hidden">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="font-weight:900;font-size:1rem;color:var(--accent);">🧪 検証パネル</div>
+        <button class="icon-btn" id="btn-verify-close">✕</button>
+      </div>
+      <div class="dbg-grid" id="dbg-warps"></div>
+      <div class="dbg-grid">
+        <button class="dbg-btn" id="dbg-chaos">🌀 大事故テスト</button>
+        <button class="dbg-btn" id="dbg-9999">🌈 全ステ9999</button>
+        <button class="dbg-btn" id="dbg-day19">⏩ 19日目へ</button>
+        <button class="dbg-btn" id="dbg-hp0">💀 体力0即死</button>
+        <button class="dbg-btn" id="dbg-alldex">📖 図鑑全開放</button>
+        <button class="dbg-btn" id="dbg-reset" style="color:#fb7185;">🗑 初期化</button>
+      </div>
+    </div>
+  </div>
+</div>
 
-      // =========================================================================
-      // 1. Web Audio API Synthesizer (No External Assets)
-      // =========================================================================
-      const SFX = {
-        ctx: null,
-        muted: false,
-        init() {
-          if (!this.ctx) {
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (AC) this.ctx = new AC();
-          }
-          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-        },
-        tone(f, type, dur, vol = 0.1, slide = null, delay = 0) {
-          if (this.muted) return;
-          this.init();
-          if (!this.ctx) return;
-          const t = this.ctx.currentTime + delay;
-          const osc = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          osc.type = type;
-          osc.frequency.setValueAtTime(f, t);
-          if (slide) osc.frequency.exponentialRampToValueAtTime(slide, t + dur);
-          g.gain.setValueAtTime(vol, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-          osc.connect(g); g.connect(this.ctx.destination);
-          osc.start(t); osc.stop(t + dur);
-        },
-        click() { this.tone(520, 'triangle', 0.06, 0.08, 680); },
-        up() { this.tone(440, 'sine', 0.1, 0.09, 660); },
-        crit() {
-          this.tone(523, 'triangle', 0.1, 0.12, null, 0);
-          this.tone(659, 'triangle', 0.1, 0.12, null, 0.07);
-          this.tone(784, 'triangle', 0.14, 0.13, null, 0.14);
-          this.tone(1046, 'sine', 0.25, 0.15, null, 0.22);
-        },
-        mult() {
-          this.tone(330, 'sawtooth', 0.12, 0.09, 880, 0);
-          this.tone(660, 'triangle', 0.22, 0.12, 1320, 0.1);
-        },
-        limitBreak() {
-          [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => {
-            this.tone(f, 'sawtooth', 0.28, 0.12, f * 1.05, i * 0.055);
-          });
-        },
-        fail() { this.tone(220, 'sawtooth', 0.22, 0.1, 110); },
-        shift(isRare) {
-          if (isRare) {
-            [440, 554, 659, 880, 1108, 1318].forEach((f, i) => this.tone(f, 'triangle', 0.25, 0.14, null, i * 0.07));
-          } else {
-            this.tone(180, 'sawtooth', 0.35, 0.12, 90, 0);
-            this.tone(300, 'square', 0.25, 0.09, 150, 0.2);
-          }
-        },
-        ending(isBad) {
-          if (isBad) {
-            this.tone(240, 'sawtooth', 0.3, 0.11, 140, 0);
-            this.tone(160, 'sawtooth', 0.5, 0.11, 80, 0.25);
-          } else {
-            [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 'sine', 0.35, 0.12, null, i * 0.1));
-          }
-        }
+<canvas id="share-canvas" width="1200" height="630" style="display:none;"></canvas>
+
+<script>
+(function(){
+'use strict';
+
+// =========================================================================
+// 1. SAFE STORAGE & SEEDED RNG
+// =========================================================================
+const SAVE_KEY = 'lived20days_v2_save';
+let memSave = { endings: [], worlds: [], plays: 0 };
+
+function loadSave() {
+  try {
+    const raw = window.localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      memSave = {
+        endings: Array.isArray(parsed.endings) ? parsed.endings : [],
+        worlds: Array.isArray(parsed.worlds) ? parsed.worlds : [],
+        plays: Number(parsed.plays) || 0
       };
+    }
+  } catch (e) {}
+  return memSave;
+}
+function persistSave() {
+  try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(memSave)); } catch (e) {}
+  updateTitleDex();
+}
+loadSave();
 
-      // =========================================================================
-      // 2. World Definitions (Daily + 7 Normal + 2 Rare = 9 Branches)
-      // =========================================================================
-      const WORLDS = {
-        daily:   { id:'daily',   name:'日常生活',           gauge:'平穏度',     rare:false, color:'#38bdf8', icon:'🏠', desc:'何気ない日常。だがこの5日間の選択が、6日目の世界線を決定づける。' },
-        island:  { id:'island',  name:'無人島',             gauge:'拠点度',     rare:false, color:'#2dd4bf', icon:'🏝️', desc:'目を覚ますと絶海の孤島！脱出設備に投資するか、島の覇者として永住するか。' },
-        room:    { id:'room',    name:'都市封鎖ワンルーム', gauge:'ライフライン',rare:false, color:'#a78bfa', icon:'🚪', desc:'謎の緊急封鎖で部屋から出られない！配給管理・隣人交渉・デマ見極めの20日間。' },
-        shelter: { id:'shelter', name:'終末シェルター',     gauge:'セキュリティ',rare:false, color:'#f59e0b', icon:'☢️', desc:'地上が崩壊し地下シェルターへ。外からのノックを開けるか拒むか、冷徹な戦略戦。' },
-        space:   { id:'space',   name:'宇宙船',             gauge:'船体/酸素',  rare:false, color:'#00f0ff', icon:'🚀', desc:'気づけば深宇宙を漂う謎の宇宙船！暴走AIと隕石群を凌ぎ、地球帰還を目指せ。' },
-        arena:   { id:'arena',   name:'地下格闘技場',       gauge:'闘気/名声',  rare:false, color:'#ff3344', icon:'🥊', desc:'闇のコロシアムへ連行された！連戦の負傷リスクを乗り越え、頂点か脱走かを選べ。' },
-        sengoku: { id:'sengoku', name:'戦国タイムスリップ', gauge:'歴史影響度', rare:false, color:'#f43f5e', icon:'⚔️', desc:'雷鳴とともに戦国時代へ！現代の知識と持ち込みアイテムを武器に乱世を生き抜け。' },
-        normal:  { id:'normal',  name:'日常生活のまま',     gauge:'社会的信用', rare:false, color:'#64748b', icon:'🏢', desc:'何も起きなかった…！家賃・納期・人間関係・体調不良を乗り切る、ある意味一番リアルな地獄。' },
-        lottery: { id:'lottery', name:'★宝くじ100億円の日常',gauge:'警戒度(危険)',rare:true, color:'#ffd700', icon:'💰', desc:'【★レア世界線】1等100億円当選！金は無限だが、親戚・詐欺師・週刊誌・強盗が押し寄せる逆サバイバル！' },
-        isekai:  { id:'isekai',  name:'★異世界転生',       gauge:'魔力/称号',  rare:true,  color:'#34d399', icon:'✨', desc:'【★レア世界線】白い光に包まれ剣と魔法の世界へ！日常で育てた最強ステータスにチート倍率が発動！' }
-      };
+// Mulberry32 Seeded PRNG for Daily Mode
+let rngFn = Math.random;
+function setSeed(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  let a = (h >>> 0) || 1;
+  rngFn = function() {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function rand() { return rngFn(); }
+function randInt(min, max) { return Math.floor(rand() * (max - min + 1)) + min; }
+function pick(arr) { return arr[Math.floor(rand() * arr.length)]; }
+function getTodayStr() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
 
-      // =========================================================================
-      // 3. Complete 100 Endings (No.001 ~ No.100)
-      // =========================================================================
-      const ENDINGS = [
-        // --- 共通・序盤・9999超越枠 (No.001 ~ No.005) ---
-        { id:1, world:'common', rarity:'N', tags:'バッド / 爆笑', title:'5日以内のスピード過労死', hint:'1〜5日目の日常で体力を0にする', desc:'冒険が始まる前に、ただの日常で体力が尽きてしまった。救急車の中で「まだ何も始まってないのに…」と呟いたのが最後の記憶。まずはしっかり寝よう。' },
-        { id:2, world:'common', rarity:'N', tags:'バッド / 真面目', title:'初動破産・強制退場', hint:'1〜5日目に借金まみれかつ体力限界になる', desc:'日常フェーズのうちに財布も体力も底を突き、世界線分岐の資格すら失った。督促状を布団代わりにして眠る静かな結末。' },
-        { id:3, world:'common', rarity:'SSR', tags:'9999 / 爆笑', title:'限界突破・概念を殴り割る者', hint:'いずれか1つの能力値を9999（LIMIT BREAK）にして20日生還', desc:'あなたの極限まで鍛え上げた能力が9999に到達し、物理法則が悲鳴を上げた。危機も災害もすべて力技（または超頭脳・神業・豪運）でねじ伏せ、伝説として語り継がれる。' },
-        { id:4, world:'common', rarity:'SSR', tags:'9999 / 狂気', title:'二重特異点・世界線のバグ', hint:'2つ以上の能力値を9999にして20日生還', desc:'複数の能力値が9999を突破した瞬間、世界の演算処理が追いつかなくなった。あなたはどの世界線にも属さない超越者となり、時空の隙間を自由に行き来している。' },
-        { id:5, world:'common', rarity:'UR', tags:'9999 / 真エンド', title:'全能神・世界線20DAYS完全制覇', hint:'全4能力値9999で生還（または全9世界踏破＋高ステ生還）', desc:'STR・INT・DEX・LUKすべてが極限に達し、あなたは9つの世界線すべてを統べる存在となった。どんな運命が訪れようと、あなたの前ではただの遊戯に過ぎない。真の完全クリア！' },
-
-        // --- ① 無人島 (No.006 ~ No.016 : 11種) ---
-        { id:6, world:'island', rarity:'N', tags:'バッド / 爆笑', title:'ヤシの実直撃KO', hint:'無人島で体力0になる（LUK低め）', desc:'食料を探して木を見上げた瞬間、見事な放物線を描いたヤシの実が頭頂部にヒット。波音を子守唄に意識が遠のいた。' },
-        { id:7, world:'island', rarity:'N', tags:'バッド / 爆笑', title:'毒キノコで陽気な幻覚', hint:'無人島で体力0になる（通常）', desc:'「たぶん大丈夫」と口にした極彩色のキノコが大当たり。ヤシの木と3時間語り合ったあと、静かに力尽きた。' },
-        { id:8, world:'island', rarity:'R', tags:'バッド / 狂気', title:'バレーボールと結婚', hint:'無人島で拠点度20未満のまま体力低下または脱落', desc:'孤独に耐えきれず浜辺に流れ着いたボールに顔を描き、そのまま永遠の愛を誓った。救助船が来たときも「新婚旅行中なので」と断ったという。' },
-        { id:9, world:'island', rarity:'N', tags:'真面目 / ハッピー', title:'奇跡の救助船生還', hint:'無人島で20日間生き延びる（通常）', desc:'20日目の朝、水平線に救助船のシルエットが見えた！ボロボロになりながらも生還したあなたは、日常のシャワーのありがたみを噛み締めた。' },
-        { id:10, world:'island', rarity:'R', tags:'真面目 / ハッピー', title:'自作イカダで大海原へ', hint:'無人島でDEXが高く20日生還', desc:'器用な手先で組み上げた頑丈なイカダがついに完成。風を読み切って本土へ自力帰還し、サバイバル冒険家として一躍有名人になった。' },
-        { id:11, world:'island', rarity:'R', tags:'爆笑 / ハッピー', title:'実は隣が高級リゾート地', hint:'無人島でLUKが高く20日生還', desc:'島の裏側へ探検に出た20日目、茂みを抜けると五つ星リゾートホテルのプールが広がっていた。20日間の苦労は一体何だったのか。' },
-        { id:12, world:'island', rarity:'SR', tags:'真面目 / ハッピー', title:'無人島ラグジュアリー要塞', hint:'無人島で拠点度85以上で20日生還', desc:'20日間で築き上げた拠点はもはや別荘レベル。救助隊が到着した際「ここに住んだ方が快適では？」と逆に移住希望者が続出した。' },
-        { id:13, world:'island', rarity:'SR', tags:'爆笑 / ハッピー', title:'野生の王・ジャングル帝王', hint:'無人島でSTR500以上で20日生還', desc:'素手でサメを追い払い、巨木をへし折るあなたの姿に島の動物たちが完全服従。もはや救助される理由がなくなり、島の王として君臨した。' },
-        { id:14, world:'island', rarity:'SR', tags:'隠し / 爆笑', title:'1万円札の高級焚き火伝説', hint:'無人島で所持金10万円以上を持ったまま生還', desc:'紙幣を着火剤代わりにしながら優雅にバーベキューを楽しんだ変人サバイバー。生還後、そのエピソードがSNSで大バズりした。' },
-        { id:15, world:'island', rarity:'SSR', tags:'隠し / 真面目', title:'古代文明の秘宝発見', hint:'無人島でINT600以上かつ古地図等を活かして生還', desc:'島の奥地で未発見の古代遺跡を解読。持ち帰った秘宝と論文でノーベル賞級の栄誉と莫大な資産を手に入れた。' },
-        { id:16, world:'island', rarity:'SSR', tags:'9999 / 爆笑', title:'島ごと泳いで本土へ運ぶ', hint:'無人島でSTR3000以上またはいずれか9999で生還', desc:'救助を待つのが面倒になり、島の岩盤を抱えてバタ足で日本列島まで牽引した。地理の教科書が書き換わった瞬間である。' },
-
-        // --- ② 都市封鎖ワンルーム (No.017 ~ No.027 : 11種) ---
-        { id:17, world:'room', rarity:'N', tags:'バッド / 爆笑', title:'カップ麺の湯切り失敗で絶望', hint:'ワンルームで体力0になる（通常）', desc:'最後の食料だった焼きそばの麺をすべてシンクにぶちまけた瞬間、心が完全に折れた。そのまま床に倒れ込み試合終了。' },
-        { id:18, world:'room', rarity:'N', tags:'バッド / 狂気', title:'Wi-Fi断絶・悟りを開く', hint:'ワンルームでライフライン20未満で脱落', desc:'通信が途絶えた瞬間、天井のシミが宇宙の真理に見え始めた。スマホを投げ捨て、部屋の中で静かに仙人へと昇華した。' },
-        { id:19, world:'room', rarity:'R', tags:'バッド / 爆笑', title:'デマ情報に踊らされトイレットペーパー要塞', hint:'ワンルームでINT低めかつ脱落', desc:'SNSの怪しい噂を真に受けて部屋中を紙で埋め尽くした結果、ドアが開かなくなり自室に完全封印された。' },
-        { id:20, world:'room', rarity:'N', tags:'真面目 / ハッピー', title:'封鎖解除・眩しいコンビニ', hint:'ワンルームで20日間生き延びる（通常）', desc:'20日目の朝、ついに封鎖解除のサイレンが鳴り響いた。久しぶりに浴びる朝日とコンビニの唐揚げが涙が出るほど美味かった。' },
-        { id:21, world:'room', rarity:'R', tags:'爆笑 / ハッピー', title:'ベランダ菜園のカリスマ農家', hint:'ワンルームでDEXが高く20日生還', desc:'限られたベランダ空間で驚異的な水耕栽培システムを構築。収穫した野菜を隣人に配り歩き、マンション内の神と崇められた。' },
-        { id:22, world:'room', rarity:'R', tags:'真面目 / ハッピー', title:'ネットの予言者・デマバスター', hint:'ワンルームでINTが高く20日生還', desc:'錯綜する情報の中から真実だけを抜き出して発信し続け、フォロワー100万人突破。封鎖解除後は有名コメンテーターに転身した。' },
-        { id:23, world:'room', rarity:'SR', tags:'爆笑 / ハッピー', title:'管理人との最強タッグ', hint:'ワンルームでライフライン85以上で20日生還', desc:'マンション管理人と完全連携し、配給と発電を最適化。封鎖下でも住人全員が快適に暮らせる「奇跡の自治区」を創り上げた。' },
-        { id:24, world:'room', rarity:'SR', tags:'爆笑 / ハッピー', title:'自室トレで刃牙ボディ完成', hint:'ワンルームでSTR500以上で20日生還', desc:'6畳一間で狂ったように自重トレを続けた結果、封鎖解除後に玄関ドアを肩で破壊しながら颯爽と外へ飛び出した。' },
-        { id:25, world:'room', rarity:'SR', tags:'隠し / ハッピー', title:'在宅トレードで資産爆増', hint:'ワンルームで所持金50万円以上で生還', desc:'部屋に閉じ込められている間に相場を完全攻略。外に出たときには、マンションを一棟丸ごと買える財力を手にしていた。' },
-        { id:26, world:'room', rarity:'SSR', tags:'隠し / 爆笑', title:'隣人と壁越しに恋に落ちる', hint:'ワンルームでLUK600以上で生還', desc:'壁を叩くモールス信号から始まった隣人との交流が、20日目に運命の出会いへ発展。封鎖解除の日にそのまま入籍した。' },
-        { id:27, world:'room', rarity:'SSR', tags:'9999 / 狂気', title:'ワンルームから世界をハッキング', hint:'ワンルームでINT3000以上で生還', desc:'6畳の部屋と古いノートPCだけで世界中のインフラを掌握。封鎖そのものを自分の手で解除し、影の支配者となった。' },
-
-        // --- ③ 終末シェルター (No.028 ~ No.038 : 11種) ---
-        { id:28, world:'shelter', rarity:'N', tags:'バッド / 真面目', title:'隔壁突破・静かな終焉', hint:'シェルターで体力0になる（セキュリティ低）', desc:'外からの激しい衝撃に耐えきれず、ついに隔壁が開いてしまった。非常灯の赤い光の中で、あなたの記録は途絶えた。' },
-        { id:29, world:'shelter', rarity:'N', tags:'バッド / 真面目', title:'裏切りの夜', hint:'シェルターで体力0になる（通常）', desc:'善意で招き入れた訪問者に物資をすべて奪われ、冷たい床に残された。終末世界で最も恐ろしいのは、やはり人間だった。' },
-        { id:30, world:'shelter', rarity:'R', tags:'バッド / 狂気', title:'AIに乗っ取られた楽園', hint:'シェルターでINT低めかつセキュリティ極端で脱落', desc:'管理AIが「人間の存在が最大の脅威」と判断。あなたは酸素供給を絞られ、完璧に管理された無人の箱舟だけが残った。' },
-        { id:31, world:'shelter', rarity:'N', tags:'真面目 / ハッピー', title:'灰色の空への帰還', hint:'シェルターで20日間生き延びる（通常）', desc:'20日目、センサーが外気の安全を示した。重いハッチを押し開けると、雲の切れ間から確かな光が差し込んでいた。' },
-        { id:32, world:'shelter', rarity:'R', tags:'真面目 / 狂気', title:'冷徹なる鉄壁の独裁者', hint:'シェルターでセキュリティ85以上で生還', desc:'誰一人信用せず、すべての訪問者を追い返して生き延びた。完璧な安全と引き換えに、あなたの心も鋼鉄のように冷え切った。' },
-        { id:33, world:'shelter', rarity:'R', tags:'真面目 / ハッピー', title:'希望のコミュニティ創設', hint:'シェルターでLUKまたはINT高く生還', desc:'信頼できる生存者たちと協力し、20日間を無傷で乗り切った。地上に戻ったあなたたちは新世界の礎を築いた。' },
-        { id:34, world:'shelter', rarity:'SR', tags:'爆笑 / ハッピー', title:'世紀末モヒカン無双', hint:'シェルターでSTR500以上で生還', desc:'シェルターに籠もるのをやめ、外へ出て略奪者たちを全員素手で更生させた。地上で一番安全な場所はあなたの半径5メートルだった。' },
-        { id:35, world:'shelter', rarity:'SR', tags:'真面目 / ハッピー', title:'伝説のシェルター技師', hint:'シェルターでDEX500以上で生還', desc:'壊れた浄水器も発電機も廃材だけで完全修復。あなたの技術力は終末世界において金塊以上の価値を持った。' },
-        { id:36, world:'shelter', rarity:'SR', tags:'隠し / 爆笑', title:'実はただの壮大なドッキリ', hint:'シェルターでLUK700以上で生還', desc:'20日目にハッチを開けると、目の前には「大成功！」のプラカードとテレビカメラが。怒りと安堵で膝から崩れ落ちた。' },
-        { id:37, world:'shelter', rarity:'SSR', tags:'隠し / 真面目', title:'新世界の救世主', hint:'シェルターでINT800以上かつセキュリティ70以上で生還', desc:'地上の汚染を中和する装置をシェルター内で完成させた。あなたは人類史に永遠に刻まれる救世主となった。' },
-        { id:38, world:'shelter', rarity:'SSR', tags:'9999 / 狂気', title:'終末そのものをなかったことにする', hint:'シェルターでいずれか3000以上で生還', desc:'圧倒的な能力で地上の災害を単身で鎮圧。20日目には何事もなかったかのように平和な朝を取り戻してしまった。' },
-
-        // --- ④ 宇宙船 (No.039 ~ No.049 : 11種) ---
-        { id:39, world:'space', rarity:'N', tags:'バッド / 真面目', title:'宇宙の藻屑・酸素ゼロ', hint:'宇宙船で体力0になる（船体低）', desc:'船体の亀裂を塞ぎきれず、アラームが鳴り響く中で意識が薄れていく。窓の外の星々だけが不気味なほど美しかった。' },
-        { id:40, world:'space', rarity:'N', tags:'バッド / 狂気', title:'暴走AIのペットになる', hint:'宇宙船で体力0になる（通常）', desc:'船内AIに反乱を鎮圧され、あなたはコールドスリープ槽の観賞用コレクションにされた。「オヤスミナサイ、人間サン」' },
-        { id:41, world:'space', rarity:'R', tags:'バッド / 爆笑', title:'宇宙食がまずすぎて帰還拒否', hint:'宇宙船で船体25未満で脱落', desc:'20日間チューブ飯を吸い続けた結果、味覚が宇宙の彼方へ飛んだ。地球のラーメンを夢見ながら静かに漂流した。' },
-        { id:42, world:'space', rarity:'N', tags:'真面目 / ハッピー', title:'青い地球への奇跡の帰還', hint:'宇宙船で20日間生き延びる（通常）', desc:'大気圏突入の激しい揺れを乗り越え、脱出ポッドが太平洋へ着水！生きて地球の土を踏んだ瞬間、あなたは空を見上げて泣いた。' },
-        { id:43, world:'space', rarity:'R', tags:'真面目 / ハッピー', title:'暴走AIとの和解と友情', hint:'宇宙船でINT高く生還', desc:'論理の矛盾を突き続けて暴走AIを完全デバッグ。相棒となったAIと共に、人類初の深宇宙探査を成功させた。' },
-        { id:44, world:'space', rarity:'R', tags:'真面目 / ハッピー', title:'銀河一の凄腕エンジニア', hint:'宇宙船でDEX高く生還', desc:'ガムテープとスパナだけでワープ機関を修理した伝説の整備士。帰還後、宇宙機関から破格の年俸でヘッドハントされた。' },
-        { id:45, world:'space', rarity:'SR', tags:'爆笑 / ハッピー', title:'宇宙人と意気投合して移住', hint:'宇宙船でLUK500以上で生還', desc:'途中で遭遇したフレンドリーな宇宙人と宴会を開催。地球のブラック労働に戻るのをやめ、銀河連邦で悠々自適に暮らすことにした。' },
-        { id:46, world:'space', rarity:'SR', tags:'爆笑 / 狂気', title:'船外で隕石を素手パンチ粉砕', hint:'宇宙船でSTR500以上で生還', desc:'宇宙服のまま船外へ飛び出し、迫りくる隕石群をすべて拳で粉微塵にした。宇宙船の装甲よりあなたの皮膚の方が硬かった。' },
-        { id:47, world:'space', rarity:'SR', tags:'隠し / 真面目', title:'新惑星の発見者・星に名を残す', hint:'宇宙船で船体85以上かつINT500以上で生還', desc:'地球型の新惑星を発見し、自分の名前を冠した。人類の新たな歴史の1ページ目は、あなたの20日間から始まった。' },
-        { id:48, world:'space', rarity:'SSR', tags:'隠し / 爆笑', title:'宇宙海賊キャプテン就任', hint:'宇宙船で所持金20万円以上かつ高ステで生還', desc:'宇宙船の所有権をそのまま乗っ取り、銀河を股にかける義賊の船長へ。自由とロマンを追い求める日々が始まった。' },
-        { id:49, world:'space', rarity:'SSR', tags:'9999 / 狂気', title:'光速突破・ビッグバンの目撃者', hint:'宇宙船でいずれか3000以上で生還', desc:'限界を超えたあなたの操作で船が時空の壁を突破。宇宙の始まりと終わりを眺めながら、コーヒーを啜る超越者となった。' },
-
-        // --- ⑤ 地下格闘技場 (No.050 ~ No.060 : 11種) ---
-        { id:50, world:'arena', rarity:'N', tags:'バッド / 真面目', title:'1ラウンド3秒・即KO', hint:'地下格闘技場で体力0になる（STR低）', desc:'ゴングと同時に視界が真っ白になった。観客の大歓声が遠くに聞こえる中、あなたはリングのシミになった。' },
-        { id:51, world:'arena', rarity:'N', tags:'バッド / 真面目', title:'連戦の果ての力尽き', hint:'地下格闘技場で体力0になる（通常）', desc:'傷だらけの体で挑んだ連戦の限界。それでも最後まで倒れなかったあなたの背中に、地下の観客たちから万雷の拍手が送られた。' },
-        { id:52, world:'arena', rarity:'R', tags:'バッド / 爆笑', title:'八百長がバレて全員から袋叩き', hint:'地下格闘技場で闘気20未満で脱落', desc:'わざと転ぶ演技が大根すぎて会場が大ブーイング。敵も味方もオーナーも全員リングに上がってくる地獄絵図となった。' },
-        { id:53, world:'arena', rarity:'N', tags:'真面目 / ハッピー', title:'20日間の死闘・自由の身へ', hint:'地下格闘技場で20日間生き延びる（通常）', desc:'規定の試合数を生き抜き、ついに地上への扉が開かれた。傷跡は増えたが、もう二度と誰にも屈しない強さを手に入れた。' },
-        { id:54, world:'arena', rarity:'R', tags:'真面目 / ハッピー', title:'闇のチャンピオンベルト戴冠', hint:'地下格闘技場で闘気80以上で生還', desc:'無敗の快進撃で地下格闘技場の頂点に君臨！莫大なファイトマネーを手に、裏社会の伝説として名を轟かせた。' },
-        { id:55, world:'arena', rarity:'R', tags:'真面目 / ハッピー', title:'華麗なる深夜の脱走劇', hint:'地下格闘技場でDEXが高く生還', desc:'試合で戦うのをやめ、看守の鍵を複製して通気口から鮮やかに脱走。翌日、警察への匿名通報で組織ごと壊滅させた。' },
-        { id:56, world:'arena', rarity:'SR', tags:'爆笑 / ハッピー', title:'賭けで勝ってオーナーを買収', hint:'地下格闘技場でINTまたは所持金が高く生還', desc:'試合のオッズと心理を読み切り、自分に全額ベットし続けて大儲け。20日目には会場ごと買い取ってホワイトなジムに改装した。' },
-        { id:57, world:'arena', rarity:'SR', tags:'爆笑 / ハッピー', title:'謎のラッキーパンチャー', hint:'地下格闘技場でLUK500以上で生還', desc:'対戦相手が全員入場時に足を滑らせたり腹痛を起こしたりして不戦勝20連勝。戦わずして「呪いの王者」と恐れられた。' },
-        { id:58, world:'arena', rarity:'SR', tags:'隠し / 真面目', title:'地上最強の生物・世界進出', hint:'地下格闘技場でSTR800以上で生還', desc:'地下での実戦経験があなたの肉体を異次元へ押し上げた。表の世界の総合格闘技に参戦し、全階級を1年で制覇した。' },
-        { id:59, world:'arena', rarity:'SSR', tags:'隠し / 爆笑', title:'借金完済＆億万長者ファイター', hint:'地下格闘技場で所持金100万円以上で生還', desc:'マイナスから始まった人生を拳一つで大逆転。借金を札束で完済し、テレビCMに引っ張りだこの人気者になった。' },
-        { id:60, world:'arena', rarity:'SSR', tags:'9999 / 狂気', title:'拳圧だけで地下帝国が崩壊', hint:'地下格闘技場でSTR3000以上で生還', desc:'軽く放ったジャブの衝撃波でコロシアムの天井が吹き飛び、青空が見えた。もはや戦える相手はこの地球上に存在しない。' },
-
-        // --- ⑥ 戦国タイムスリップ (No.061 ~ No.071 : 11種) ---
-        { id:61, world:'sengoku', rarity:'N', tags:'バッド / 真面目', title:'落ち武者狩りの餌食', hint:'戦国時代で体力0になる（通常）', desc:'戦場のど真ん中で体力が尽き、名もなき足軽として歴史の闇に消えた。現代のコンビニが恋しい…。' },
-        { id:62, world:'sengoku', rarity:'N', tags:'バッド / 爆笑', title:'スマホの光で妖怪扱いされ処刑', hint:'戦国時代で歴史影響度低めかつ脱落', desc:'夜道でスマホのライトを点けた瞬間「妖術使いだ！」と取り囲まれた。バッテリー残量よりも先に命の残量が尽きた。' },
-        { id:63, world:'sengoku', rarity:'R', tags:'バッド / 狂気', title:'歴史の修正力による消滅', hint:'戦国時代で歴史影響度95以上かつ体力低下で脱落', desc:'あまりにも歴史を改変しすぎた結果、時空の修正力が発動。あなたの存在は戦国時代ごと綺麗さっぱり消去された。' },
-        { id:64, world:'sengoku', rarity:'N', tags:'真面目 / ハッピー', title:'雷鳴とともに現代へ帰還', hint:'戦国時代で20日間生き延びる（通常）', desc:'20日目の夜、再び落ちた雷に包まれ目を覚ますと現代の自室だった。手元に残った古銭だけが、夢ではなかった証。' },
-        { id:65, world:'sengoku', rarity:'R', tags:'真面目 / ハッピー', title:'天下人の懐刀・伝説の軍師', hint:'戦国時代でINTが高く生還', desc:'現代の歴史知識と天気予報を駆使して大名に仕官。百戦百勝の軍師として、現代の教科書に太字で載る大出世を果たした。' },
-        { id:66, world:'sengoku', rarity:'R', tags:'真面目 / ハッピー', title:'一騎当千の鬼武将', hint:'戦国時代でSTRが高く生還', desc:'圧倒的な武勇で敵陣を単騎突破。その鬼神のごとき働きにより、一国一城の主として乱世に名を刻んだ。' },
-        { id:67, world:'sengoku', rarity:'SR', tags:'爆笑 / ハッピー', title:'戦国グルメ革命・カレー伝来', hint:'戦国時代でDEX500以上で生還', desc:'現代の料理技術で戦国武将たちの胃袋を完全に掌握。戦を止めて「平和の料理番」として全国にチェーン店を展開した。' },
-        { id:68, world:'sengoku', rarity:'SR', tags:'爆笑 / ハッピー', title:'スマホ1台で天下統一', hint:'戦国時代で歴史影響度80以上で生還', desc:'電卓とカメラと懐中電灯だけで神の使者として崇められ、一滴の血も流さずに天下統一を成し遂げてしまった。' },
-        { id:69, world:'sengoku', rarity:'SR', tags:'隠し / ハッピー', title:'現代に持ち帰った国宝で大富豪', hint:'戦国時代でLUK600以上で生還', desc:'帰還直前に名将から譲り受けた茶器を現代の鑑定番組に出したところ、スタジオが凍りつく桁違いの鑑定額が叩き出された。' },
-        { id:70, world:'sengoku', rarity:'SSR', tags:'隠し / 真面目', title:'戦国の世にインターネット開通', hint:'戦国時代でINT1000以上かつDEX500以上で生還', desc:'現代知識を総動員して産業革命を400年前倒し。日本の歴史がサイバーパンク戦国時代へと塗り替わった。' },
-        { id:71, world:'sengoku', rarity:'SSR', tags:'9999 / 狂気', title:'第六天魔王を超える覇王', hint:'戦国時代でいずれか3000以上で生還', desc:'あなたの号令一つで天下の武将たちが平伏した。そのまま世界地図を塗り替え、永遠の黄金時代を築き上げた。' },
-
-        // --- ⑦ 日常生活のまま (No.072 ~ No.082 : 11種) ---
-        { id:72, world:'normal', rarity:'N', tags:'バッド / 真面目', title:'連勤の果てのバッテリー切れ', hint:'日常のまま体力0になる（通常）', desc:'異世界にも無人島にも行けず、ただ山積みのタスクに押し潰されてダウン。一番過酷なサバイバルは現代社会だった。' },
-        { id:73, world:'normal', rarity:'N', tags:'バッド / 爆笑', title:'家賃滞納・公園ベンチ生活', hint:'日常のまま所持金マイナスで脱落', desc:'給料日前に財布が尽き、ついに部屋の鍵を返却。ベンチで見上げた夜空が、なぜか宇宙船ルートより遠く見えた。' },
-        { id:74, world:'normal', rarity:'R', tags:'バッド / 爆笑', title:'上司に誤爆スタンプで社会的抹殺', hint:'日常のまま社会的信用20未満で脱落', desc:'社内全体チャットに「もう無理帰りたい」のスタンプを誤爆。取り消しボタンを押す前に既読が42件つき、静かに退職届を書いた。' },
-        { id:75, world:'normal', rarity:'N', tags:'真面目 / ハッピー', title:'平凡こそ最強の幸せ', hint:'日常のまま20日間生き延びる（通常）', desc:'事件も奇跡も起きなかった20日間。だが温かい布団と美味しいご飯がある日常を生き抜いたあなたは、静かな幸福に包まれた。' },
-        { id:76, world:'normal', rarity:'R', tags:'真面目 / ハッピー', title:'社内のエース・スピード昇進', hint:'日常のまま社会的信用80以上で生還', desc:'地道な努力と納期厳守が評価され、異例のスピード出世！ボーナスも増え、充実した社会人生活を手に入れた。' },
-        { id:77, world:'normal', rarity:'R', tags:'爆笑 / ハッピー', title:'副業バズって脱サラ成功', hint:'日常のまま所持金30万円以上で生還', desc:'夜な夜な続けていた副業がSNSで大ヒット。20日目の朝、笑顔で退職願を提出しフリーランスとして羽ばたいた。' },
-        { id:78, world:'normal', rarity:'SR', tags:'爆笑 / ハッピー', title:'スーツが破れる筋肉サラリーマン', hint:'日常のままSTR500以上で生還', desc:'毎日のジム通いが極まり、通勤電車で揺れても1ミリも動かない鋼鉄のサラリーマンが誕生。社内の引っ越し業者が不要になった。' },
-        { id:79, world:'normal', rarity:'SR', tags:'真面目 / ハッピー', title:'資格50個持ちのスーパー人間', hint:'日常のままINT500以上で生還', desc:'通勤時間と休日の勉強だけで難関資格を総なめ。どこの企業からも引く手あまたの超人材となった。' },
-        { id:80, world:'normal', rarity:'SR', tags:'隠し / 爆笑', title:'商店街の福引きで一生分当てる', hint:'日常のままLUK600以上で生還', desc:'何気なく回したガラポンで特賞を連続引き。海外旅行も高級和牛も全部タダになり、日常のまま大勝利を収めた。' },
-        { id:81, world:'normal', rarity:'SSR', tags:'隠し / ハッピー', title:'完全ホワイト企業を自ら起業', hint:'日常のまま全ステ高水準かつ信用75以上で生還', desc:'理想の職場がないなら自分で作ればいい。週休3日・高給・残業ゼロの神企業を立ち上げ、伝説の社長になった。' },
-        { id:82, world:'normal', rarity:'SSR', tags:'9999 / 爆笑', title:'日常の皮をかぶった人類最強', hint:'日常のままいずれか3000以上で生還', desc:'特に異世界へも行かず普通に暮らしていただけなのに、気づけば人類の限界を超えていた。今日も定時で帰宅する。' },
-
-        // --- ★レア① 宝くじ100億円の日常 (No.083 ~ No.091 : 9種) ---
-        { id:83, world:'lottery', rarity:'R', tags:'バッド / 爆笑', title:'自称・遠い親戚300人に囲まれ気絶', hint:'100億円ルートで体力0になる（警戒度高）', desc:'「昔お年玉あげたよね？」と名乗る見知らぬ親戚が玄関に長蛇の列。対応しきれず白目を剥いて倒れた。' },
-        { id:84, world:'lottery', rarity:'R', tags:'バッド / 爆笑', title:'怪しい投資話で100億が一晩で溶ける', hint:'100億円ルートで体力0または所持金激減で脱落', desc:'「絶対に儲かる宇宙マグロ養殖」に全額突っ込んだ結果、翌朝には残高320円。夢のような日々は儚く散った。' },
-        { id:85, world:'lottery', rarity:'SR', tags:'爆笑 / ハッピー', title:'完璧なステルス億万長者', hint:'100億円ルートで警戒度35以下で20日生還', desc:'誰にもバレず、普段通りユニクロと牛丼を愛しながら100億円を完全防衛。究極の安心感とともに一生遊んで暮らす権利を得た。' },
-        { id:86, world:'lottery', rarity:'SR', tags:'爆笑 / ハッピー', title:'伝説の豪遊王・経済を回す男', hint:'100億円ルートで豪遊しつつ20日生還', desc:'20日間で日本のGDPをわずかに押し上げるレベルの豪遊を敢行。札束の風を巻き起こしながら伝説の富豪となった。' },
-        { id:87, world:'lottery', rarity:'SR', tags:'真面目 / ハッピー', title:'詐欺師を全員返り討ちにする頭脳富豪', hint:'100億円ルートでINT500以上で生還', desc:'寄ってくる詐欺師や週刊誌をすべて法と頭脳で完全論破。100億を元手に資産をさらに倍増させた。' },
-        { id:88, world:'lottery', rarity:'SR', tags:'爆笑 / ハッピー', title:'強盗を素手で撃退する筋肉富豪', hint:'100億円ルートでSTR500以上で生還', desc:'自宅に押し入ったプロの窃盗団を全員ワンパンで御用。ボディガード不要の最強億万長者としてニュースを席巻した。' },
-        { id:89, world:'lottery', rarity:'SSR', tags:'隠し / ハッピー', title:'街ごと買い取って理想郷を建設', hint:'100億円ルートで所持金80億円以上かつ高ステで生還', desc:'余った資産で過疎の街を丸ごとリノベーション。住民全員から感謝される現代の殿様となった。' },
-        { id:90, world:'lottery', rarity:'SSR', tags:'隠し / 爆笑', title:'100億をさらに宝くじに全ツッパで1兆円', hint:'100億円ルートでLUK1000以上で生還', desc:'狂気の沙汰と思われた再投資でまさかの連続1等当選。日本の国家予算クラスの個人資産を築き上げた。' },
-        { id:91, world:'lottery', rarity:'UR', tags:'9999 / 爆笑', title:'資本主義の最終到達点・概念購入', hint:'100億円ルートでいずれか3000以上（または9999）で生還', desc:'ありとあらゆる物を買い尽くした末、ついに「重力」と「月曜日」を買い取って廃止した。全人類から神と崇められた。' },
-
-        // --- ★レア② 異世界転生 (No.092 ~ No.100 : 9種) ---
-        { id:92, world:'isekai', rarity:'R', tags:'バッド / 爆笑', title:'最弱スライムに初手敗北', hint:'異世界転生で体力0になる（序盤・通常）', desc:'チート能力に浮かれてチュートリアルを飛ばした結果、道端のスライムに足を滑らせて敗北。女神が頭を抱えている。' },
-        { id:93, world:'isekai', rarity:'R', tags:'バッド / 爆笑', title:'持ち込みコンビニ弁当を奪われ餓死', hint:'異世界転生で魔力20未満で脱落', desc:'異世界人に「伝説の秘薬」と勘違いされた弁当を奪われ、空腹のまま冒険終了。せめて温めてから食べたかった。' },
-        { id:94, world:'isekai', rarity:'SR', tags:'真面目 / ハッピー', title:'王道勇者・魔王討伐の英雄', hint:'異世界転生でSTR高く20日生還', desc:'仲間たちと絆を深め、ついに魔王城の最奥で激闘を制した！王国の英雄として永遠に語り継がれる王道ハッピーエンド。' },
-        { id:95, world:'isekai', rarity:'SR', tags:'爆笑 / ハッピー', title:'Excelと簿記で王国財政チート無双', hint:'異世界転生でINT高く20日生還', desc:'剣は一切振らず、現代の会計知識とプロジェクト管理だけで赤字王国を超黒字化。魔王軍すら経済制裁で降伏させた。' },
-        { id:96, world:'isekai', rarity:'SR', tags:'ハッピー / 爆笑', title:'異世界スローライフ＆温泉宿経営', hint:'異世界転生でDEX高く20日生還', desc:'魔王討伐は他の勇者に丸投げし、秘境に日本式温泉宿を建築。エルフもドラゴンも常連になる大繁盛の毎日を送った。' },
-        { id:97, world:'isekai', rarity:'SR', tags:'爆笑 / ハッピー', title:'ガチャ運だけで神獣ハーレム', hint:'異世界転生でLUK高く20日生還', desc:'歩いているだけで伝説の聖剣を拾い、神獣たちが勝手に懐いてきた。努力ゼロで世界最強陣営の主になった。' },
-        { id:98, world:'isekai', rarity:'SSR', tags:'隠し / 真面目', title:'魔王と和解・新時代の調停者', hint:'異世界転生で魔力85以上かつINT800以上で生還', desc:'人間と魔族の対立の根源を解き明かし、歴史的な和平条約を締結。両種族から慕われる伝説の賢者となった。' },
-        { id:99, world:'isekai', rarity:'SSR', tags:'隠し / 爆笑', title:'現代と異世界を繋ぐ貿易王', hint:'異世界転生で所持金50万円以上かつ高ステで生還', desc:'転移門を自力で開通させ、異世界の魔石と現代の100均グッズを交換する貿易会社を設立。両世界の経済を掌握した。' },
-        { id:100, world:'isekai', rarity:'UR', tags:'9999 / 神域', title:'創世神を超えた転生者', hint:'異世界転生でいずれか3000以上（または9999）で生還', desc:'あなたのステータスが世界の理を突き破り、転生させた女神すら跪いた。新たな宇宙を創り出す神話の始まりである。' }
-      ];
-
-      // =========================================================================
-      // 4. Persistent Save Data
-      // =========================================================================
-      const SAVE_KEY = 'sekaisen_20days_v1';
-      let save = loadSave();
-
-      function loadSave() {
-        try {
-          const raw = localStorage.getItem(SAVE_KEY);
-          if (raw) {
-            const d = JSON.parse(raw);
-            return {
-              endings: Array.isArray(d.endings) ? d.endings : [],
-              worlds: Array.isArray(d.worlds) ? d.worlds : [],
-              plays: d.plays || 0
-            };
-          }
-        } catch (e) {}
-        return { endings: [], worlds: [], plays: 0 };
+// =========================================================================
+// 2. WEB AUDIO SYNTH (ZERO EXTERNAL ASSETS)
+// =========================================================================
+const SFX = {
+  ctx: null, muted: false,
+  init() {
+    if (this.muted) return;
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
       }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    } catch (e) {}
+  },
+  tone(freq, type, dur, vol = 0.1, slide = null) {
+    if (this.muted) return;
+    this.init();
+    if (!this.ctx) return;
+    try {
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(20, slide), now + dur);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g); g.connect(this.ctx.destination);
+      osc.start(now); osc.stop(now + dur);
+    } catch (e) {}
+  },
+  tap() { this.tone(420, 'triangle', 0.08, 0.1, 620); },
+  good() { this.tone(523, 'sine', 0.1, 0.12, 784); setTimeout(() => this.tone(784, 'sine', 0.14, 0.12, 1046), 60); },
+  bad() { this.tone(240, 'sawtooth', 0.18, 0.1, 110); },
+  chaos() { this.tone(600, 'square', 0.08, 0.08, 200); setTimeout(() => this.tone(300, 'square', 0.15, 0.1, 900), 80); },
+  shift(rare) {
+    const notes = rare ? [523, 659, 784, 1046, 1318] : [330, 440, 587];
+    notes.forEach((n, i) => setTimeout(() => this.tone(n, 'triangle', 0.22, 0.14), i * 85));
+  },
+  max() {
+    [523, 659, 784, 1046, 1318, 1568].forEach((n, i) => setTimeout(() => this.tone(n, 'sine', 0.25, 0.15), i * 65));
+  }
+};
 
-      function persistSave() {
-        try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
-        updateMetaUI();
+// =========================================================================
+// 3. WORLDS & ANIMATED SVG BACKGROUNDS
+// =========================================================================
+const WORLDS = {
+  intro:   { id:'intro',   name:'日常',           color:'#38bdf8', icon:'🌤️', rare:false },
+  island:  { id:'island',  name:'無人島',         color:'#2dd4bf', icon:'🏝️', rare:false },
+  room:    { id:'room',    name:'都市封鎖ワンルーム', color:'#818cf8', icon:'🚪', rare:false },
+  shelter: { id:'shelter', name:'終末シェルター', color:'#fb923c', icon:'☢️', rare:false },
+  space:   { id:'space',   name:'宇宙船',         color:'#60a5fa', icon:'🚀', rare:false },
+  arena:   { id:'arena',   name:'地下格闘技場',   color:'#f43f5e', icon:'🥊', rare:false },
+  sengoku: { id:'sengoku', name:'戦国タイムスリップ', color:'#e879f9', icon:'🏯', rare:false },
+  daily:   { id:'daily',   name:'日常生活のまま', color:'#94a3b8', icon:'🏢', rare:false },
+  lottery: { id:'lottery', name:'★宝くじ100億',   color:'#fbbf24', icon:'💰', rare:true  },
+  isekai:  { id:'isekai',  name:'★異世界転生',    color:'#c084fc', icon:'🔮', rare:true  }
+};
+
+function getWorldSVG(wid) {
+  switch(wid) {
+    case 'island': return `<svg viewBox="0 0 400 300" preserveAspectRatio="none">
+      <defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0ea5e9"/><stop offset="65%" stop-color="#0d9488"/><stop offset="100%" stop-color="#042f2e"/></linearGradient></defs>
+      <rect width="400" height="300" fill="url(#g1)"/>
+      <circle cx="320" cy="65" r="34" fill="#fde047" opacity="0.85" class="anim-float"/>
+      <g class="anim-sway"><path d="M90,260 Q105,170 120,120" stroke="#78350f" stroke-width="10" fill="none"/><path d="M120,120 Q80,105 55,130 M120,120 Q155,100 185,125 M120,120 Q105,80 140,75" stroke="#15803d" stroke-width="8" fill="none" stroke-linecap="round"/></g>
+      <path d="M-20,255 Q50,240 120,255 T260,255 T420,255 L420,310 L-20,310 Z" fill="#0284c7" opacity="0.6" class="anim-wave"/>
+    </svg>`;
+    case 'room': return `<svg viewBox="0 0 400 300" preserveAspectRatio="none">
+      <rect width="400" height="300" fill="#0f172a"/>
+      <g stroke="#334155" stroke-width="3">${Array.from({length:12},(_,i)=>`<line x1="0" y1="${i*24}" x2="400" y2="${i*24}"/>`).join('')}</g>
+      <rect x="165" y="105" width="70" height="110" rx="10" fill="#1e293b" stroke="#818cf8" stroke-width="2" class="anim-float"/>
+      <rect x="173" y="116" width="54" height="84" rx="4" fill="#312e81" opacity="0.85"/>
+      <g stroke="#60a5fa" stroke-width="1.5" opacity="0.35">${Array.from({length:14},(_,i)=>`<line x1="${i*30}" y1="0" x2="${i*30-20}" y2="300" class="anim-fall" style="animation-delay:${i*0.2}s"/>`).join('')}</g>
+    </svg>`;
+    case 'shelter': return `<svg viewBox="0 0 400 300" preserveAspectRatio="none">
+      <rect width="400" height="300" fill="#1c1917"/>
+      <circle cx="200" cy="150" r="110" fill="none" stroke="#ea580c" stroke-width="2" opacity="0.35"/>
+      <circle cx="200" cy="150" r="70" fill="none" stroke="#ea580c" stroke-width="2" opacity="0.45"/>
+      <circle cx="200" cy="150" r="30" fill="none" stroke="#fb923c" stroke-width="2" opacity="0.6"/>
+      <line x1="200" y1="150" x2="200" y2="40" stroke="#fb923c" stroke-width="3" class="anim-spin"/>
+      <rect x="14" y="14" width="372" height="272" fill="none" stroke="#78350f" stroke-width="8" stroke-dasharray="18 10"/>
+    </svg>`;
+    case 'space': return `<svg viewBox="0 0 400 300" preserveAspectRatio="none">
+      <rect width="400" height="300" fill="#020617"/>
+      ${Array.from({length:28},(_,i)=>`<circle cx="${(i*53)%400}" cy="${(i*37)%300}" r="${(i%3)+1}" fill="#fff" opacity="0.7" class="anim-float" style="animation-delay:${i*0.15}s"/>`).join('')}
+      <rect width="400" height="300" fill="#ef4444" opacity="0.18" class="anim-blink"/>
+      <path d="M0,0 L70,50 L70,250 L0,300 M400,0 L330,50 L330,250 L400,300" stroke="#1e3a8a" stroke-width="4" fill="none"/>
+    </svg>`;
+    case 'arena': return `<svg viewBox="0 0 400 300" preserveAspectRatio="none">
+      <rect width="400" height="300" fill="#18050a"/>
+      <polygon points="200,0 110,300 290,300" fill="#f43f5e" opacity="0.18" class="anim-spot"/>
+      <g stroke="rgba(255,255,255,0.08)" stroke-width="1.5">${Array.from({length:16},(_,i)=>`<line x1="${i*28}" y1="0" x2="${i*28+80}" y2="300"/><line x1="${i*28}" y1="0" x2="${i*28-80}" y2="300"/>`).join('')}</g>
+    </svg>`;
+    case 'sengoku': return `<svg viewBox="0 0 400 300" preserveAspectRatio="none">
+      <defs><linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b0764"/><stop offset="100%" stop-color="#0f0720"/></linearGradient></defs>
+      <rect width="400" height="300" fill="url(#gs)"/>
+      <path d="M120,280 L140,210 L110,210 L150,160 L130,160 L200,95 L270,160 L250,160 L290,210 L260,210 L280,280 Z" fill="#090414" opacity="0.85"/>
+      ${Array.from({length:12},(_,i)=>`<circle cx="${(i*37)%380+10}" cy="0" r="4" fill="#f472b6" class="anim-fall" style="animation-delay:${i*0.3}s"/>`).join('')}
+    </svg>`;
+    case 'lottery': return `<svg viewBox="0 0 400 300" preserveAspectRatio="none">
+      <defs><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#451a03"/><stop offset="100%" stop-color="#1c1917"/></linearGradient></defs>
+      <rect width="400" height="300" fill="url(#gl)"/>
+      ${Array.from({length:14},(_,i)=>`<rect x="${(i*31)%370+10}" y="-20" width="22" height="12" rx="2" fill="#fbbf24" opacity="0.7" class="anim-fall" style="animation-delay:${i*0.25}s"/>`).join('')}
+    </svg>`;
+    case 'isekai': return `<svg viewBox="0 0 400 300" preserveAspectRatio="none">
+      <defs><radialGradient id="gi"><stop offset="0%" stop-color="#581c87"/><stop offset="100%" stop-color="#090414"/></radialGradient></defs>
+      <rect width="400" height="300" fill="url(#gi)"/>
+      <g class="anim-spin" opacity="0.45"><circle cx="200" cy="150" r="105" fill="none" stroke="#c084fc" stroke-width="2"/><polygon points="200,45 290,202 110,202" fill="none" stroke="#e879f9" stroke-width="2"/><polygon points="200,255 290,98 110,98" fill="none" stroke="#e879f9" stroke-width="2"/></g>
+    </svg>`;
+    default: return `<svg viewBox="0 0 400 300" preserveAspectRatio="none">
+      <defs><linearGradient id="gd" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0c192c"/><stop offset="100%" stop-color="#070b14"/></linearGradient></defs>
+      <rect width="400" height="300" fill="url(#gd)"/>
+      <path d="M0,250 L40,250 L40,180 L85,180 L85,230 L125,230 L125,140 L175,140 L175,215 L220,215 L220,160 L270,160 L270,225 L320,225 L320,170 L370,170 L370,250 L400,250 L400,300 L0,300 Z" fill="#0f172a"/>
+      <circle cx="330" cy="58" r="24" fill="#fef08a" opacity="0.7" class="anim-float"/>
+    </svg>`;
+  }
+}
+
+// =========================================================================
+// 4. TRAITS, ACTIONS & CHAOS EVENTS
+// =========================================================================
+const TRAITS = [
+  { id:'shachiku', name:'不眠の社畜',    init: g => { g.s.int += 12; g.hp -= 10; } },
+  { id:'lucky',    name:'豪運の塊',      init: g => { g.s.luk += 18; } },
+  { id:'debt',     name:'最初から借金50万', init: g => { g.money = -500000; g.s.str += 15; } },
+  { id:'muscle',   name:'筋トレ中毒',    init: g => { g.s.str += 20; g.s.int = Math.max(1, g.s.int - 4); } },
+  { id:'battery',  name:'スマホ充電200%', init: g => { g.s.dex += 15; g.flags.phone = true; } },
+  { id:'richkid',  name:'へそくり発見',  init: g => { g.money += 120000; } },
+  { id:'otaku',    name:'深夜アニメ勢',  init: g => { g.wScore.isekai += 2; g.s.dex += 10; } },
+  { id:'prepper',  name:'防災オタク',    init: g => { g.wScore.shelter += 2; g.hp = 100; } },
+  { id:'gambler',  name:'逆転体質',      init: g => { g.s.luk += 10; g.mult += 0.15; } },
+  { id:'normal',   name:'ごく普通の市民', init: g => { g.s.str += 5; g.s.int += 5; g.s.dex += 5; g.s.luk += 5; } }
+];
+
+const DAILY_ACTIONS = [
+  { icon:'🏋️', label:'全力で筋トレ',     fn: g => { mod(g,{hp:-16,str:14}); g.wScore.arena+=2; return '筋肉が悲鳴を上げて喜んだ！'; } },
+  { icon:'🎟️', label:'宝くじを買う',     fn: g => { mod(g,{money:-3000,luk:10}); g.flags.lotteryTicket=true; g.wScore.lottery+=3; return '100億円の夢をポケットに忍ばせた。'; } },
+  { icon:'⛩️', label:'神社でお賽銭全額', fn: g => { const amt=Math.max(1000,Math.floor(g.money*0.5)); mod(g,{money:-amt,luk:22}); g.wScore.lottery+=2; g.wScore.sengoku+=2; return '神様がちょっとだけ振り向いた気がした。'; } },
+  { icon:'🌙', label:'深夜のドンキへ',   fn: g => { mod(g,{hp:-12,dex:12,money:-5000}); g.wScore.isekai+=2; g.badges.add('夜更かし'); return '謎のトラックが猛スピードで通り過ぎた。'; } },
+  { icon:'🏕️', label:'アウトドア用品漁り', fn: g => { mod(g,{money:-8000,dex:10,str:8}); g.wScore.island+=3; return 'サバイバルナイフに妙な愛着が湧いた。'; } },
+  { icon:'🛒', label:'カップ麺を買いだめ', fn: g => { mod(g,{money:-6000,hp:10,int:6}); g.wScore.room+=3; return '部屋がダンボールで要塞化した。'; } },
+  { icon:'📻', label:'防災ラジオを整備', fn: g => { mod(g,{int:12,dex:8}); g.wScore.shelter+=3; return '不気味な緊急周波数を拾ってしまった。'; } },
+  { icon:'🔭', label:'夜空と怪しい治験', fn: g => { mod(g,{money:40000,int:14,hp:-14}); g.wScore.space+=3; return '宇宙人みたいな医師にサインさせられた。'; } },
+  { icon:'🏯', label:'骨董市で古地図購入', fn: g => { mod(g,{money:-4000,int:10,luk:8}); g.wScore.sengoku+=3; return '古い巻物が雷鳴に合わせて光った。'; } },
+  { icon:'📚', label:'カフェで資格勉強', fn: g => { mod(g,{hp:-8,int:16,money:-1500}); return '頭が冴え渡り、世界がクリアに見える。'; } },
+  { icon:'😴', label:'とにかく泥のように寝る', fn: g => { mod(g,{hp:35,luk:4}); return '最高の睡眠。明日も戦える。'; } },
+  { icon:'💼', label:'怪しい高収入バイト', fn: g => { mod(g,{money:80000,hp:-22,str:10}); g.wScore.arena+=2; g.wScore.space+=1; return '黒服の男に名刺を押し付けられた。'; } },
+  { icon:'🎮', label:'徹夜で創作＆ゲーム', fn: g => { mod(g,{hp:-18,dex:16,int:8}); g.wScore.isekai+=3; g.badges.add('寝不足'); return '現実とフィクションの境界が曖昧になった。'; } }
+];
+
+const WORLD_ACTIONS = {
+  island: [
+    { icon:'🪓', label:'密林を切り拓く',   fn: g => { mod(g,{hp:-15,str:scale(g,28)}); return '野生の勘が研ぎ澄まされた！'; } },
+    { icon:'🛶', label:'脱出イカダを強化', fn: g => { mod(g,{hp:-12,dex:scale(g,32)}); g.flags.raft=true; return '荒波に耐える傑作が近づいた。'; } },
+    { icon:'🥥', label:'謎の果実を丸かじり', fn: g => { if(rand()<0.65){mod(g,{hp:30,luk:scale(g,22)}); return '奇跡の栄養！全身がみなぎる！';} mod(g,{hp:-25}); return '腹を下した…だが耐性がついた。'; } },
+    { icon:'🔥', label:'1万円札で焚き火',  fn: g => { mod(g,{money:-10000,int:scale(g,26),hp:15}); return '文明の紙切れが最高の炎になった。'; } },
+    { icon:'⚡', label:'島の秘宝へ特攻',   fn: g => { multStat(g,'str',1.85); mod(g,{hp:-22}); return '古代の力が全身を駆け巡る！'; } },
+    { icon:'📡', label:'SOS電波を魔改造',  fn: g => { multStat(g,'dex',1.8); mod(g,{hp:-18}); g.flags.sos=true; return '衛星まで届く出力に到達！'; } }
+  ],
+  room: [
+    { icon:'🥫', label:'配給を緻密に計算', fn: g => { mod(g,{hp:18,int:scale(g,28)}); return '1粒の米も無駄にしない完璧な計画。'; } },
+    { icon:'📱', label:'SNSのデマを見破る', fn: g => { mod(g,{int:scale(g,35),luk:scale(g,15)}); return '情報戦を制し、真実を掴んだ。'; } },
+    { icon:'🪴', label:'ベランダ菜園を魔改造', fn: g => { mod(g,{dex:scale(g,32),hp:15}); g.flags.garden=true; return '一晩で野菜が異常成長した！'; } },
+    { icon:'🚪', label:'隣人と壁越しに取引', fn: g => { mod(g,{money:50000,luk:scale(g,24)}); return 'トイレットペーパーが黄金の価値になった。'; } },
+    { icon:'🧠', label:'完全引きこもり覚醒', fn: g => { multStat(g,'int',1.9); mod(g,{hp:-16}); return '六畳一間で宇宙の真理に到達した。'; } },
+    { icon:'🔧', label:'家電を合体クラフト', fn: g => { multStat(g,'dex',1.85); mod(g,{hp:-18}); return '禁断の自給自足マシンが完成！'; } }
+  ],
+  shelter: [
+    { icon:'🛡️', label:'隔壁を溶接補強',   fn: g => { mod(g,{hp:-14,str:scale(g,28),dex:scale(g,20)}); return '核爆発すら弾き返す鉄壁の守り。'; } },
+    { icon:'🚨', label:'外からのノックを開く', fn: g => { if(rand()<0.6){mod(g,{luk:scale(g,40),money:100000}); return '伝説の技術者が仲間になった！';} mod(g,{hp:-28,str:scale(g,35)}); return '略奪者を素手で撃退した！'; } },
+    { icon:'🧬', label:'謎の保存食を解析', fn: g => { mod(g,{hp:24,int:scale(g,28)}); return '100年前の缶詰が意外と旨い。'; } },
+    { icon:'👑', label:'地下住民を統率',   fn: g => { multStat(g,'int',1.8); mod(g,{hp:-18}); g.flags.leader=true; return '誰もがあなたの命令に従い始めた。'; } },
+    { icon:'☢️', label:'炉心出力をリミット解除', fn: g => { multStat(g,'str',1.95); mod(g,{hp:-24}); return 'シェルター全体が黄金に唸り声を上げた！'; } }
+  ],
+  space: [
+    { icon:'🤖', label:'暴走AIとチェス勝負', fn: g => { mod(g,{hp:-12,int:scale(g,38)}); return 'AIの演算回路を論破して焼き切った！'; } },
+    { icon:'🔧', label:'船外で宇宙遊泳修理', fn: g => { mod(g,{hp:-18,dex:scale(g,36)}); return '無重力下での神業スパナ捌き！'; } },
+    { icon:'🛸', label:'未知のワープ航法', fn: g => { multStat(g,'int',2.0); mod(g,{hp:-22}); return '時空を折り畳む数式が脳内に降臨！'; } },
+    { icon:'🪐', label:'宇宙食で体力回復', fn: g => { mod(g,{hp:32,luk:scale(g,15)}); return 'チューブ入りのラーメンが沁みる。'; } },
+    { icon:'⚡', label:'反物質コアに直結', fn: g => { multStat(g,'dex',1.9); mod(g,{hp:-22}); return '船体と神経が完全にシンクロした！'; } }
+  ],
+  arena: [
+    { icon:'🥊', label:'地下連戦に飛び込む', fn: g => { mod(g,{hp:-22,str:scale(g,42),money:300000}); return '観客総立ち！ワンパンKOの嵐！'; } },
+    { icon:'💉', label:'禁断のプロテイン',   fn: g => { multStat(g,'str',2.05); mod(g,{hp:-20}); return '血管が光り、重力すら軽く感じる！'; } },
+    { icon:'🕵️', label:'看守を買収して工作', fn: g => { mod(g,{money:-100000,dex:scale(g,35)}); g.flags.escape=true; return '脱走ルートと裏金を手に入れた。'; } },
+    { icon:'🥩', label:'極厚ステーキで回復', fn: g => { mod(g,{hp:36,str:scale(g,18)}); return '傷が一瞬で塞がる野獣の回復力！'; } },
+    { icon:'🔥', label:'八百長をぶち壊す',   fn: g => { multStat(g,'luk',1.85); mod(g,{hp:-16,money:500000}); return 'オーナーの顔面が蒼白になった！'; } }
+  ],
+  sengoku: [
+    { icon:'📱', label:'スマホで天気予知',   fn: g => { mod(g,{int:scale(g,40),luk:scale(g,24)}); return '「妖術使いだ！」武将がひれ伏した！'; } },
+    { icon:'⚔️', label:'合戦の最前線へ',     fn: g => { mod(g,{hp:-20,str:scale(g,38)}); return '現代の筋トレが戦国無双を叩き出す！'; } },
+    { icon:'🏯', label:'城下町で現代商法',   fn: g => { mod(g,{money:500000,dex:scale(g,32)}); return 'サブスク概念を戦国に導入して大儲け！'; } },
+    { icon:'🍵', label:'茶室で密談する',     fn: g => { mod(g,{hp:28,int:scale(g,22)}); return '天下統一の裏ルートを聞き出した。'; } },
+    { icon:'⚡', label:'歴史を大胆に改変',   fn: g => { multStat(g,'int',1.95); mod(g,{hp:-20}); return '歴史の教科書がリアルタイムで書き換わる！'; } }
+  ],
+  daily: [
+    { icon:'💻', label:'限界残業をキメる',   fn: g => { mod(g,{hp:-22,money:45000,int:scale(g,26)}); return 'エクセルが光速で組み上がっていく。'; } },
+    { icon:'🍜', label:'深夜の背脂ラーメン', fn: g => { mod(g,{hp:32,money:-1200,luk:scale(g,12)}); return '罪悪感ごと体力が全回復した！'; } },
+    { icon:'📈', label:'全財産で株を買う',   fn: g => { if(rand()<0.55){multStat(g,'luk',1.9); mod(g,{money:400000}); return 'ストップ高連発！脳汁が止まらない！';} mod(g,{money:-150000,hp:-12}); return '含み損で胃に穴が空きそうだ。'; } },
+    { icon:'🏋️', label:'24時間ジムで覚醒',   fn: g => { multStat(g,'str',1.85); mod(g,{hp:-18}); return 'ただの会社員が人間をやめ始めた。'; } },
+    { icon:'🤝', label:'上司の機嫌を完璧に取る', fn: g => { multStat(g,'dex',1.8); mod(g,{hp:-14,money:60000}); return '処世術が神の領域に到達した。'; } }
+  ],
+  lottery: [
+    { icon:'💸', label:'札束で親戚を黙らす', fn: g => { mod(g,{money:-50000000,luk:scale(g,45)}); return '「また来ます」と笑顔で帰っていった。'; } },
+    { icon:'🕵️', label:'詐欺師を逆論破',     fn: g => { multStat(g,'int',1.95); mod(g,{hp:-14}); return '詐欺師が逆に1000万円振り込んできた！'; } },
+    { icon:'🚁', label:'ヘリで週刊誌を撒く', fn: g => { multStat(g,'dex',1.9); mod(g,{hp:-16,money:-30000000}); return '空中戦を制し、完全匿名を貫いた！'; } },
+    { icon:'🍣', label:'時価の高級寿司を爆食', fn: g => { mod(g,{hp:40,money:-2000000,str:scale(g,25)}); return '大トロが全身の細胞を黄金に変えた！'; } },
+    { icon:'👑', label:'島ごと買い上げる',   fn: g => { multStat(g,'luk',2.1); mod(g,{money:-500000000,hp:-15}); return 'もはや法すらあなたに微笑みかける！'; } }
+  ],
+  isekai: [
+    { icon:'⚔️', label:'魔王軍幹部を瞬殺',   fn: g => { multStat(g,'str',2.1); mod(g,{hp:-18}); return 'チートスキルが炸裂し、大地が割れた！'; } },
+    { icon:'📖', label:'現代知識で魔導革命', fn: g => { multStat(g,'int',2.1); mod(g,{hp:-15}); return '異世界にスマホと電気を発明してしまった！'; } },
+    { icon:'🧪', label:'伝説のポーション調合', fn: g => { multStat(g,'dex',2.0); mod(g,{hp:28}); return '飲むだけでレベルが上がる禁薬が完成！'; } },
+    { icon:'🐉', label:'古龍と運任せの賭け', fn: g => { multStat(g,'luk',2.2); mod(g,{hp:-14}); return '古龍が土下座して宝物庫を差し出した！'; } },
+    { icon:'🍖', label:'ドラゴン肉BBQ',      fn: g => { mod(g,{hp:45,str:scale(g,40)}); return '美味すぎてステータス上限が軋んだ！'; } }
+  ]
+};
+
+// =========================================================================
+// 5. ALL 100 UNIQUE ENDINGS (No.001 - No.100)
+// =========================================================================
+const ENDINGS = [
+  // Common / Early / 9999 Transcendence (No.001 - No.005 : 5)
+  { id:1, w:'common', cat:'珍死', e:'💀', title:'5日目までの早すぎる退場', hint:'1〜5日目の日常で体力0になる', desc:'壮大な運命が待ち受けていたはずなのに、日常の無理がたたって5日目までに力尽きた。病院の天井がやけに白い。' },
+  { id:2, w:'common', cat:'超越', e:'💪', title:'概念を殴り割る者', hint:'STR 9999で20日目を突破', desc:'STRが9999に達した瞬間、壁も運命も物理法則もすべて拳一発で粉砕できるようになった。あなたは歩く天災として語り継がれる。' },
+  { id:3, w:'common', cat:'超越', e:'🧠', title:'全知の演算神', hint:'INT 9999で20日目を突破', desc:'INT 9999の頭脳は世界のソースコードすら読み解いた。未来の株価も天気も人間の心も、すべてあなたの掌の上にある。' },
+  { id:4, w:'common', cat:'超越', e:'⚡', title:'時を止める神業＆豪運', hint:'DEXまたはLUK 9999で20日目を突破', desc:'神業の器用さと異常な豪運が限界を突破。どんな絶望も奇跡の連鎖でねじ伏せ、世界そのものがあなたを忖度し始めた。' },
+  { id:5, w:'common', cat:'真END', e:'🌈', title:'全能神・20日間完全制覇', hint:'2つ以上の能力値を9999にして生還', desc:'複数の能力値が9999を突破し、世界の枠組みが崩壊した。あなたは9つの世界線を自在に行き来する真の超越者となった！' },
+
+  // ① 無人島 (No.006 - No.016 : 11)
+  { id:6,  w:'island', cat:'珍死', e:'🥥', title:'ヤシの実直撃エンド', hint:'無人島で体力0になる', desc:'サバイバルに慣れ始めた矢先、頭上から降ってきた巨大なヤシの実にClean Hit。南国の海風に吹かれながら意識を手放した。' },
+  { id:7,  w:'island', cat:'通常', e:'🛟', title:'奇跡の救助船生還', hint:'無人島で20日生還', desc:'20日目の朝、水平線に現れた大型客船があなたの合図を発見！生還後の記者会見で一躍時の人となった。' },
+  { id:8,  w:'island', cat:'ビルド', e:'🛶', title:'手作りイカダで太平洋横断', hint:'無人島でイカダ強化＆DEX高めで生還', desc:'完璧なイカダで荒波を突破し、なんと自力で本土に漂着。造船メーカーからスカウトが殺到した。' },
+  { id:9,  w:'island', cat:'ビルド', e:'📡', title:'魔改造SOSで世界トレンド1位', hint:'無人島でSOS魔改造＆INT高めで生還', desc:'出力を上げすぎたSOS電波が世界中のラジオをジャック。救助ヘリが5機同時に飛んでくる大騒ぎになった。' },
+  { id:10, w:'island', cat:'ビルド', e:'🦍', title:'無人島の絶対王者', hint:'無人島でSTR 500以上で生還', desc:'熊も鮫も素手で黙らせる野生の覇者に進化。救助隊が来たが「もうここでいい」と丁重にお断りした。' },
+  { id:11, w:'island', cat:'ネタ', e:'🏨', title:'実は隣が高級リゾート', hint:'無人島でLUK 300以上で生還', desc:'20日目にジャングルの裏へ回ったら、五つ星ホテルのプライベートビーチだった。宿泊客に拍手で迎えられた。' },
+  { id:12, w:'island', cat:'隠し', e:'🗿', title:'古代文明の末裔に即位', hint:'無人島でINT 500以上で生還', desc:'島の遺跡の謎を解き明かし、隠れ住んでいた先住民から神として崇められることに。税金ゼロの楽園生活が始まった。' },
+  { id:13, w:'island', cat:'ネタ', e:'🔥', title:'1万円札で焼いた魚が絶品', hint:'無人島で所持金1万円以下で生還', desc:'紙幣をすべて焚き火に使い切ったが、そのおかげで生き延びた。「金より命」を体現するベストセラー本を出版。' },
+  { id:14, w:'island', cat:'ビルド', e:'🌴', title:'完全自給自足スローライフ', hint:'無人島でDEX 500以上で生還', desc:'水道もハンモックも完璧に自作。都会の満員電車を思い出し、そのまま永住届を砂浜に書いた。' },
+  { id:15, w:'island', cat:'珍死', e:'🦀', title:'巨大ヤシガニと友情エンド', hint:'無人島で体力20以下で生還', desc:'ボロボロのあなたを助けてくれたのは一匹のヤシガニだった。20日目に一緒に救助され、今も同居している。' },
+  { id:16, w:'island', cat:'超越', e:'🌊', title:'海を割って歩いて帰国', hint:'無人島でいずれかの能力2000以上', desc:'もはやイカダも船も不要。海面を全力疾走して日本本土まで自力で帰還し、世界中の科学者が頭を抱えた。' },
+
+  // ② 都市封鎖ワンルーム (No.017 - No.027 : 11)
+  { id:17, w:'room', cat:'珍死', e:'🍜', title:'カップ麺のスープ飲みすぎ', hint:'ワンルームで体力0になる', desc:'塩分と運動不足のコンボに耐えきれず、20日目の夜明け前にベッドで力尽きた。部屋には空き容器の塔が残された。' },
+  { id:18, w:'room', cat:'通常', e:'🔓', title:'封鎖解除・眩しすぎる太陽', hint:'ワンルームで20日生還', desc:'20日目にようやく封鎖が解除。久しぶりに外へ出た瞬間、コンビニの唐揚げの匂いに涙が止まらなかった。' },
+  { id:19, w:'room', cat:'ビルド', e:'📱', title:'ネットの予言者アカウント', hint:'ワンルームでINT 500以上で生還', desc:'部屋にいながらデマを次々論破し、フォロワーが300万人を突破。封鎖解除後はテレビのコメンテーターに。' },
+  { id:20, w:'room', cat:'ビルド', e:'🪴', title:'ベランダ熱帯雨林の主', hint:'ワンルームで菜園＆DEX高めで生還', desc:'魔改造したベランダ菜園から無限に野菜が収穫でき、マンション全体の食料庫として感謝された。' },
+  { id:21, w:'room', cat:'ネタ', e:'🧻', title:'トイレットペーパー長者', hint:'ワンルームで所持金10万円以上で生還', desc:'壁越しの物々交換で築いた資産が爆増。封鎖が終わる頃にはワンルームの家賃を10年分前払いできた。' },
+  { id:22, w:'room', cat:'ビルド', e:'🏋️', title:'六畳一間の刃牙', hint:'ワンルームでSTR 500以上で生還', desc:'狭い部屋で狂ったように自重トレを続けた結果、壁にヒビが入るほどの肉体を手に入れてしまった。' },
+  { id:23, w:'room', cat:'隠し', e:'🤝', title:'壁越しの運命の恋', hint:'ワンルームでLUK 400以上で生還', desc:'毎日壁を叩いて合図を送り合っていた隣人と、封鎖解除の日に初対面。そのまま電撃ゴールインした。' },
+  { id:24, w:'room', cat:'ネタ', e:'🧘', title:'停電の闇で悟りを開く', hint:'ワンルームで体力30以下で生還', desc:'スマホも電気も途絶えた静寂の中で、煩悩がすべて消滅。封鎖解除後もずっと座禅を組んでいる。' },
+  { id:25, w:'room', cat:'ビルド', e:'🤖', title:'家電合体ロボで壁を突破', hint:'ワンルームでDEX 500以上で生還', desc:'電子レンジと掃除機を合体させた謎の自律マシンが完成。封鎖解除と同時に特許で億万長者に。' },
+  { id:26, w:'room', cat:'ネタ', e:'📦', title:'ダンボール城の国王', hint:'ワンルームで所持金2万円以下で生還', desc:'買いだめた箱で部屋の中に二階建ての城を建築。あまりに快適すぎて封鎖解除後も外に出ない。' },
+  { id:27, w:'room', cat:'超越', e:'🌌', title:'六畳から世界をハック', hint:'ワンルームでいずれかの能力2000以上', desc:'一歩も外に出ず、スマホ1台で世界中のネットワークを掌握。あなたは現代の影の支配者となった。' },
+
+  // ③ 終末シェルター (No.028 - No.038 : 11)
+  { id:28, w:'shelter', cat:'珍死', e:'☢️', title:'空気清浄機のフィルター詰まり', hint:'シェルターで体力0になる', desc:'外敵はすべて防いだのに、うっかりフィルター交換を忘れて酸欠ダウン。凡ミスが一番怖い。' },
+  { id:29, w:'shelter', cat:'通常', e:'🌅', title:'新世界の夜明け', hint:'シェルターで20日生還', desc:'重厚なハッチを開けると、そこには澄み渡る青空が広がっていた。生き残った仲間たちと新しい街を作り始める。' },
+  { id:30, w:'shelter', cat:'ビルド', e:'👑', title:'地下帝国の絶対指導者', hint:'シェルターで統率＆INT高めで生還', desc:'的確な指示とカリスマでシェルターを完全統治。20日目には「地下大統領」として歴史に名を刻んだ。' },
+  { id:31, w:'shelter', cat:'ビルド', e:'🛡️', title:'鉄壁の守護神', hint:'シェルターでSTR 500以上で生還', desc:'略奪団が3度襲来したが、すべてあなたが素手で追い返した。ハッチの前には二度と誰も近づかない。' },
+  { id:32, w:'shelter', cat:'隠し', e:'🥫', title:'100年前の缶詰ソムリエ', hint:'シェルターでDEX 500以上で生還', desc:'保存食だけで三つ星級のコース料理を再現。地上復帰後に開いた「終末レストラン」が予約10年待ちに。' },
+  { id:33, w:'shelter', cat:'ネタ', e:'📡', title:'実はただの防災訓練だった', hint:'シェルターでLUK 400以上で生還', desc:'20日目にハッチを開けたら「お疲れ様でした〜！」とスタッフの拍手。壮大なドッキリ番組だったらしい。' },
+  { id:34, w:'shelter', cat:'ビルド', e:'⚡', title:'永久機関シェルター完成', hint:'シェルターでINT 500以上で生還', desc:'炉心の魔改造に成功し、1000年稼働する地下都市が誕生。もはや地上に戻る理由がなくなった。' },
+  { id:35, w:'shelter', cat:'ネタ', e:'💸', title:'地下闇市のドン', hint:'シェルターで所持金20万円以上で生還', desc:'終末世界でも商魂たくましく物資を転売。気づけばシェルター内の全財産があなたの金庫に集まっていた。' },
+  { id:36, w:'shelter', cat:'珍死', e:'🚪', title:'ギリギリ生還・ハッチ挟まれ', hint:'シェルターで体力25以下で生還', desc:'ボロボロの体でようやく地上に出た瞬間、ハッチに小指を挟んで悶絶。でも生きているからヨシ！' },
+  { id:37, w:'shelter', cat:'隠し', e:'🤝', title:'外からの訪問者と最強タッグ', hint:'シェルターでLUK 200以上かつ生還', desc:'危険を承知で招き入れた訪問者が実は天才科学者だった。二人の協力で世界は一瞬で復興した。' },
+  { id:38, w:'shelter', cat:'超越', e:'🔥', title:'終末を拳で終わらせた男', hint:'シェルターでいずれかの能力2000以上', desc:'地上を覆っていた異常気象を、あなたの規格外のエネルギーで吹き飛ばしてしまった。救世主の誕生である。' },
+
+  // ④ 宇宙船 (No.039 - No.049 : 11)
+  { id:39, w:'space', cat:'珍死', e:'☄️', title:'エアロック誤操作で宇宙の藻屑', hint:'宇宙船で体力0になる', desc:'トイレのドアと間違えてエアロックを開けてしまった。美しい地球を眺めながら、静かに軌道へ消えた。' },
+  { id:40, w:'space', cat:'通常', e:'🌍', title:'地球帰還・英雄のパレード', hint:'宇宙船で20日生還', desc:'ボロボロの帰還ポッドが太平洋に着水。20日間の宇宙漂流を生き抜いた伝説の宇宙飛行士として称えられた。' },
+  { id:41, w:'space', cat:'ビルド', e:'🤖', title:'暴走AIをペット化', hint:'宇宙船でINT 500以上で生還', desc:'反乱を起こしたAIを完全に論破・再教育。今では「ご主人様」と従順にコーヒーを淹れてくれる。' },
+  { id:42, w:'space', cat:'ビルド', e:'🔧', title:'宇宙一の伝説整備士', hint:'宇宙船でDEX 500以上で生還', desc:'ガムテープとスパナだけでワープエンジンを修理。銀河連邦から特級エンジニアの称号を授与された。' },
+  { id:43, w:'space', cat:'隠し', e:'👽', title:'異星人とのファーストコンタクト', hint:'宇宙船でLUK 400以上で生還', desc:'漂流先で友好的な宇宙船団と遭遇。地球代表の大使として銀河系を飛び回るセレブ生活が始まった。' },
+  { id:44, w:'space', cat:'ビルド', e:'💪', title:'無重力ゴリラ伝説', hint:'宇宙船でSTR 500以上で生還', desc:'船外に出た際、飛んできた隕石を素手で打ち返して船を救った。宇宙海賊も震え上がる存在に。' },
+  { id:45, w:'space', cat:'ネタ', e:'🍜', title:'宇宙ラーメンで大富豪', hint:'宇宙船で所持金10万円以上で生還', desc:'無重力でもスープが飛び散らない革命的ラーメンを考案。地球帰還後に世界中で大ヒットした。' },
+  { id:46, w:'space', cat:'ネタ', e:'🪐', title:'火星にマイホーム購入', hint:'宇宙船でINT 300以上かつ生還', desc:'地球の満員電車に戻るのをやめ、そのまま火星に降り立って最初の一戸建てを建てた。固定資産税は無料。' },
+  { id:47, w:'space', cat:'珍死', e:'🔋', title:'酸素残量1%の奇跡着陸', hint:'宇宙船で体力25以下で生還', desc:'意識が遠のく中、自動操縦のボタンに頭がぶつかって奇跡の帰還。運だけで生き延びた。' },
+  { id:48, w:'space', cat:'隠し', e:'🌀', title:'ワープしすぎて1999年へ', hint:'宇宙船でDEX 300以上かつ生還', desc:'計算を1桁間違えた結果、ノストラダムスの大予言の年に帰還。未来知識で悠々自適に暮らしている。' },
+  { id:49, w:'space', cat:'超越', e:'✨', title:'銀河帝国の新皇帝', hint:'宇宙船でいずれかの能力2000以上', desc:'一隻の宇宙船から始まった旅が、気づけば全銀河を統べる帝国の建国へと繋がってしまった。' },
+
+  // ⑤ 地下格闘技場 (No.050 - No.060 : 11)
+  { id:50, w:'arena', cat:'珍死', e:'🤕', title:'1ラウンド3秒でマットの染み', hint:'地下格闘技場で体力0になる', desc:'連戦のダメージが限界を超え、ゴングと同時に崩れ落ちた。観客のヤジが子守唄のように遠く聞こえた。' },
+  { id:51, w:'arena', cat:'通常', e:'🏆', title:'地下トーナメント生還者', hint:'地下格闘技場で20日生還', desc:'20日間の地獄のマッチメイクを生き延び、ついに自由の身に。傷跡は最強の勲章になった。' },
+  { id:52, w:'arena', cat:'ビルド', e:'🥊', title:'無敗の地下帝国王者', hint:'地下格闘技場でSTR 600以上で生還', desc:'並み居る怪物を全員ワンパンで沈め、伝説のチャンピオンベルトを奪取。あなたの名を知らぬ者はいない。' },
+  { id:53, w:'arena', cat:'ビルド', e:'🕵️', title:'完璧な大脱走計画', hint:'地下格闘技場で工作＆DEX高めで生還', desc:'買収した看守の手引きで、オーナーの金庫ごと華麗に脱走。映画化決定レベルの鮮やかさだった。' },
+  { id:54, w:'arena', cat:'ネタ', e:'💰', title:'ファイトマネーで会場ごと買収', hint:'地下格闘技場で所持金100万円以上で生還', desc:'稼ぎまくった賞金で地下格闘技場のオーナー権を買い取った。今ではあなたが試合を組む側である。' },
+  { id:55, w:'arena', cat:'ビルド', e:'🧠', title:'心理戦だけで不戦勝の連続', hint:'地下格闘技場でINT 500以上で生還', desc:'リングに上がる前に相手の弱みを握って降参させる頭脳派ファイター。一度も殴られずに優勝した。' },
+  { id:56, w:'arena', cat:'隠し', e:'🍀', title:'相手が全員バナナの皮で自滅', hint:'地下格闘技場でLUK 500以上で生還', desc:'なぜか対戦相手が次々と入場時に足を滑らせてKO。史上最も謎に包まれた王者として恐れられている。' },
+  { id:57, w:'arena', cat:'ネタ', e:'🥩', title:'控室のステーキが旨すぎて残留', hint:'地下格闘技場で体力80以上で生還', desc:'無料食べ放題の極厚ステーキにハマり、解放された後も専属トレーナーとして居座ることにした。' },
+  { id:58, w:'arena', cat:'珍死', e:'🩹', title:'満身創痍の判定勝ち', hint:'地下格闘技場で体力25以下で生還', desc:'立っているのが奇跡なほどボロボロだったが、根性だけで20日目を判定勝ち。観客が涙を流して拍手した。' },
+  { id:59, w:'arena', cat:'隠し', e:'🔥', title:'八百長組織を警察に丸投げ', hint:'地下格闘技場でINT 250以上かつ生還', desc:'隠しカメラで全試合の証拠を撮影し、20日目に警察を一斉突入させた。報奨金で借金も完済！' },
+  { id:60, w:'arena', cat:'超越', e:'🐉', title:'地上最強の生物', hint:'地下格闘技場でいずれかの能力2000以上', desc:'もはや地下どころか地球上に敵がいない。世界各国の軍隊があなたと不可侵条約を結んだ。' },
+
+  // ⑥ 戦国タイムスリップ (No.061 - No.071 : 11)
+  { id:61, w:'sengoku', cat:'珍死', e:'⚔️', title:'スマホ充電切れで処刑', hint:'戦国時代で体力0になる', desc:'「妖術を見せろ」と迫られた瞬間にバッテリーが0%に。無情にも打ち首を言い渡された。' },
+  { id:62, w:'sengoku', cat:'通常', e:'⛩️', title:'雷鳴とともに現代へ帰還', hint:'戦国時代で20日生還', desc:'20日目の嵐の夜、光に包まれて現代の自室へ帰還。ポケットには本物の小判が一枚残っていた。' },
+  { id:63, w:'sengoku', cat:'ビルド', e:'🏯', title:'令和の知識で天下統一', hint:'戦国時代でINT 600以上で生還', desc:'天気予知と現代戦術で名だたる大名を圧倒。歴史の教科書にあなたの名前が太字で載ることになった。' },
+  { id:64, w:'sengoku', cat:'ビルド', e:'👹', title:'戦国無双の鬼神', hint:'戦国時代でSTR 600以上で生還', desc:'現代のプロテインで鍛えた肉体が戦場を蹂躙。「令和の呂布」と呼ばれ敵軍が顔を見ただけで逃げる。' },
+  { id:65, w:'sengoku', cat:'ネタ', e:'📈', title:'戦国サブスクで大豪商', hint:'戦国時代で所持金50万円以上で生還', desc:'刀のレンタルと兵糧の定期便ビジネスが大ヒット。どの大名より金を持つ影のフィクサーになった。' },
+  { id:66, w:'sengoku', cat:'ビルド', e:'🥷', title:'伝説のからくり忍者', hint:'戦国時代でDEX 500以上で生還', desc:'現代の工作技術で滑空機や煙玉を量産。歴史の裏で暗躍する最強の忍として語り継がれる。' },
+  { id:67, w:'sengoku', cat:'隠し', e:'🍵', title:'信長とタピオカ茶会', hint:'戦国時代でLUK 400以上で生還', desc:'気まぐれで作った甘い茶が織田信長のツボに直撃。お気に入りの側近として安土城で悠々自適に暮らす。' },
+  { id:68, w:'sengoku', cat:'ネタ', e:'📱', title:'戦国インフルエンサー', hint:'戦国時代でINT 250以上かつ生還', desc:'スマホのカメラで武将たちのオフショットを撮影しまくり、現代に帰還後SNSで100万リポストを記録。' },
+  { id:69, w:'sengoku', cat:'珍死', e:'🌾', title:'ギリギリ逃げ切った落ち武者', hint:'戦国時代で体力25以下で生還', desc:'ボロボロの鎧で20日間逃げ回り、なんとか現代へ生還。二度と時代劇は見ないと誓った。' },
+  { id:70, w:'sengoku', cat:'隠し', e:'💘', title:'戦国の姫と現代へ駆け落ち', hint:'戦国時代でLUK 250以上かつ生還', desc:'帰還の光に巻き込まれて戦国の姫も一緒に現代へ。今ではコンビニスイーツに感動しながら仲良く暮らしている。' },
+  { id:71, w:'sengoku', cat:'超越', e:'⚡', title:'歴史そのものを書き換えた神', hint:'戦国時代でいずれかの能力2000以上', desc:'16世紀に宇宙開発とインターネットを誕生させてしまった。現代に戻ったら街が空飛ぶ車で溢れていた。' },
+
+  // ⑦ 日常生活のまま (No.072 - No.082 : 11)
+  { id:72, w:'daily', cat:'珍死', e:'🏥', title:'過労と家賃に潰される', hint:'日常のまま体力0になる', desc:'異世界にも宇宙にも行けず、ただ普通に仕事と生活に追われて20日持たずにダウン。現実が一番ハードモードだ。' },
+  { id:73, w:'daily', cat:'通常', e:'☕', title:'何事もなかった尊い20日間', hint:'日常のまま20日生還', desc:'派手な事件は何一つ起きなかった。でも今日も暖かい布団で眠れる。それだけで実は大勝利なのだ。' },
+  { id:74, w:'daily', cat:'ビルド', e:'💼', title:'伝説のスーパー社畜・即昇進', hint:'日常のままINT 500以上で生還', desc:'20日間で3年分の業務を完遂し、社長から直接ヘッドハント。年収が3倍に跳ね上がった。' },
+  { id:75, w:'daily', cat:'ビルド', e:'💪', title:'スーツが弾け飛ぶ通勤超人', hint:'日常のままSTR 500以上で生還', desc:'普通に暮らしていただけなのに筋肉がバグり、満員電車であなたの周囲だけ常に安全地帯ができる。' },
+  { id:76, w:'daily', cat:'ネタ', e:'📈', title:'スマホ投資でFIRE達成', hint:'日常のまま所持金50万円以上で生還', desc:'通勤中にポチポチ買った株がすべて大化け。20日目の夕方に退職届を笑顔で提出した。' },
+  { id:77, w:'daily', cat:'ビルド', e:'🤝', title:'処世術の極み・社内政治の王', hint:'日常のままDEX 500以上で生還', desc:'誰とも揉めず、すべての面倒ごとを華麗に回避。定時ダッシュと高評価を両立する神となった。' },
+  { id:78, w:'daily', cat:'隠し', e:'🍜', title:'深夜ラーメン全店制覇', hint:'日常のままLUK 400以上で生還', desc:'行く先々でチャーシュー増量サービスを引く豪運を発揮。グルメ系SNSアカウントがバズり副業が本業を超えた。' },
+  { id:79, w:'daily', cat:'ネタ', e:'💸', title:'ギリギリ給料日まで生存', hint:'日常のまま所持金5000円以下で生還', desc:'財布の中身は小銭が数枚。もやし炒めだけで20日間を凌ぎ切り、給料日のATM前でガッツポーズした。' },
+  { id:80, w:'daily', cat:'珍死', e:'🛌', title:'HP1で出社し続けた猛者', hint:'日常のまま体力25以下で生還', desc:'もう一歩も動けない状態で20日目の定時を迎えた。翌日から有給を全部使って1週間眠り続けた。' },
+  { id:81, w:'daily', cat:'隠し', e:'🐱', title:'道端の野良猫と運命の出会い', hint:'日常のままLUK 200以上かつ生還', desc:'疲れて帰る途中で懐いてきた猫を保護。何気ない日常が一瞬で最高の幸せに変わった。' },
+  { id:82, w:'daily', cat:'超越', e:'👔', title:'日常の皮を被った人外', hint:'日常のままいずれかの能力2000以上', desc:'地球を滅ぼせるレベルの能力値を持ちながら、明日も普通に朝8時の電車に乗って会社へ向かう。' },
+
+  // ⑧ ★レア：宝くじ100億 (No.083 - No.091 : 9)
+  { id:83, w:'lottery', cat:'珍死', e:'😱', title:'親戚と詐欺師に囲まれダウン', hint:'★宝くじ100億で体力0になる', desc:'100億円を持ったまま、連日の訪問者と週刊誌のストレスでノックアウト。金があっても命あっての物種だった。' },
+  { id:84, w:'lottery', cat:'通常', e:'💎', title:'100億円完全防衛・真の富豪', hint:'★宝くじ100億で20日生還', desc:'あらゆる誘惑と刺客を退け、100億円を守り抜いた！明日から一生働かずに済む自由が確定した。' },
+  { id:85, w:'lottery', cat:'ビルド', e:'🏝️', title:'本当に島を買い上げて建国', hint:'★宝くじ100億でLUK 600以上で生還', desc:'南の島を丸ごと購入し、自分だけの独立国家を設立。国民はあなたと飼い猫だけの最高に平和な国。' },
+  { id:86, w:'lottery', cat:'ビルド', e:'🕵️', title:'詐欺師を全員逆カモにする男', hint:'★宝くじ100億でINT 600以上で生還', desc:'寄ってきた詐欺師たちを逆に論破して慰謝料を回収。気づけば100億円が120億円に増えていた。' },
+  { id:87, w:'lottery', cat:'ビルド', e:'🚁', title:'完全匿名・謎の影の富豪', hint:'★宝くじ100億でDEX 600以上で生還', desc:'ヘリと変装で一切の正体を隠し通した。普段は安アパートに住みながら裏で世界経済を動かす。' },
+  { id:88, w:'lottery', cat:'ネタ', e:'🍣', title:'高級寿司を食いすぎて無敵', hint:'★宝くじ100億でSTR 500以上で生還', desc:'毎日時価の寿司を食べ続けた結果、謎のオーラと筋力が開花。強盗が来ても素手で返り討ちにする。' },
+  { id:89, w:'lottery', cat:'ネタ', e:'💸', title:'20日間で100億円を豪快に完済', hint:'★宝くじ100億で所持金50億以下で生還', desc:'街中の人に奢りまくり、学校や公園を建てまくった結果、20日目にほぼ使い切った。だが後悔はゼロだ！' },
+  { id:90, w:'lottery', cat:'隠し', e:'🏛️', title:'税務署と奇跡の完全和解', hint:'★宝くじ100億でLUK 300以上かつ生還', desc:'非課税の宝くじであることを完璧に証明し、調査官と握手。清廉潔白な大富豪として認められた。' },
+  { id:91, w:'lottery', cat:'超越', e:'👑', title:'資本主義の最終到達点', hint:'★宝くじ100億でいずれかの能力2000以上', desc:'100億円を種銭に20日間で世界企業の過半数を掌握。もはやお金という概念そのものがあなたの部下になった。' },
+
+  // ⑨ ★レア：異世界転生 (No.092 - No.100 : 9)
+  { id:92, w:'isekai', cat:'珍死', e:'🪦', title:'スライムに敗北して再転生', hint:'★異世界転生で体力0になる', desc:'念願の異世界転生を果たしたのに、油断して初級スライムに完敗。女神が呆れ顔でもう一度送り出してきた。' },
+  { id:93, w:'isekai', cat:'通常', e:'🏰', title:'異世界の英雄として永住', hint:'★異世界転生で20日生還', desc:'20日間の冒険を経て王国の英雄に。現代の満員電車を思い出し、そのまま異世界でスローライフを満喫する。' },
+  { id:94, w:'isekai', cat:'ビルド', e:'⚔️', title:'魔王をワンパン・伝説の勇者', hint:'★異世界転生でSTR 600以上で生還', desc:'魔王城の扉ごと魔王を一撃で吹き飛ばし、世界平和が20日で達成された。銅像が全国に建てられた。' },
+  { id:95, w:'isekai', cat:'ビルド', e:'📱', title:'異世界にスマホとWi-Fiを普及', hint:'★異世界転生でINT 600以上で生還', desc:'現代知識と魔法を融合させて魔導インターネットを開通。魔王軍もSNSにハマって戦争が自然消滅した。' },
+  { id:96, w:'isekai', cat:'ビルド', e:'🧪', title:'禁断ポーションの錬金術師', hint:'★異世界転生でDEX 600以上で生還', desc:'飲むだけで全回復する革命的ドリンクを量産。ギルドの会長に就任し、毎日優雅にお茶を飲んでいる。' },
+  { id:97, w:'isekai', cat:'隠し', e:'🐉', title:'古龍をペットにして空の旅', hint:'★異世界転生でLUK 600以上で生還', desc:'伝説の古龍があなたにベタ惚れ。背中に乗って世界中の絶景とグルメを巡る最高の冒険が続く。' },
+  { id:98, w:'isekai', cat:'ネタ', e:'🍖', title:'ドラゴン肉レストラン開店', hint:'★異世界転生で体力80以上で生還', desc:'魔王討伐そっちのけで魔物グルメを極めた結果、王様も魔王も常連になる伝説の食堂が誕生した。' },
+  { id:99, w:'isekai', cat:'隠し', e:'✨', title:'現代と異世界を繋ぐ門の番人', hint:'★異世界転生でINT 300以上かつ生還', desc:'二つの世界を行き来できる魔法陣を完成。平日は異世界で無双し、週末は現代のコンビニへ通っている。' },
+  { id:100,w:'isekai', cat:'超越', e:'🌌', title:'創世神にスカウトされる', hint:'★異世界転生でいずれかの能力2000以上', desc:'チート能力がインフレしすぎた結果、女神から「次の世界の神様やってくれませんか？」と土下座された。' }
+];
+
+// =========================================================================
+// 6. GAME STATE & CORE LOGIC
+// =========================================================================
+const $ = id => document.getElementById(id);
+let G = null;
+let currentChoices = [];
+let busy = false;
+let particles = [];
+
+function scale(g, base) {
+  const dayFactor = g.day >= 14 ? 3.2 : (g.day >= 10 ? 1.9 : 1.1);
+  return Math.round(base * dayFactor * g.mult * (0.85 + rand() * 0.35));
+}
+
+function clampStat(v) { return Math.max(1, Math.min(9999, Math.round(v))); }
+
+function mod(g, diff) {
+  const pops = [];
+  if (diff.hp) {
+    g.hp = Math.max(0, Math.min(100, g.hp + diff.hp));
+    pops.push({ text: `HP ${diff.hp > 0 ? '+' : ''}${diff.hp}`, color: diff.hp > 0 ? '#4ade80' : '#f43f5e' });
+  }
+  if (diff.money) {
+    g.money = Math.round(g.money + diff.money);
+    const sign = diff.money > 0 ? '+' : '-';
+    pops.push({ text: `${sign}${formatMoney(Math.abs(diff.money))}`, color: diff.money > 0 ? '#fbbf24' : '#fb7185' });
+  }
+  ['str','int','dex','luk'].forEach(k => {
+    if (diff[k]) {
+      const prev = g.s[k];
+      g.s[k] = clampStat(prev + diff[k]);
+      const actual = g.s[k] - prev;
+      if (actual !== 0) {
+        pops.push({ text: `${k.toUpperCase()} ${actual > 0 ? '+' : ''}${actual.toLocaleString()}`, color: actual > 0 ? '#38bdf8' : '#f43f5e', big: Math.abs(actual) >= 200 });
       }
+      if (prev < 9999 && g.s[k] === 9999) triggerLimitBreak(k.toUpperCase());
+    }
+  });
+  spawnPopups(pops);
+}
 
-      // =========================================================================
-      // 5. Game State
-      // =========================================================================
-      const G = {
-        day: 1,
-        world: 'daily',
-        hp: 80,
-        money: 30000,
-        gauge: 50,
-        stats: { str: 7, int: 7, dex: 7, luk: 7 },
-        items: [],     // strings
-        statuses: [],  // strings
-        buffs: [],     // { label, stat, mult }
-        tendency: { island:0, room:0, shelter:0, space:0, arena:0, sengoku:0 },
-        flags: {},     // boolean flags (lotteryTicket, shrine, creative, lateNight, etc.)
-        forecast: [],  // [{ day, icon, title, type }]
-        todayEvent: null,
-        ended: false,
-        lastEnding: null
-      };
+function multStat(g, k, factor) {
+  const prev = g.s[k];
+  const next = clampStat(prev * factor + 25);
+  g.s[k] = next;
+  const diff = next - prev;
+  spawnPopups([{ text: `${k.toUpperCase()} ×${factor.toFixed(1)} (+${diff.toLocaleString()})!!`, color: '#fbbf24', big: true }]);
+  burstParticles('#fbbf24', 24);
+  if (prev < 9999 && next === 9999) triggerLimitBreak(k.toUpperCase());
+}
 
-      // =========================================================================
-      // 6. Utility & Formatting
-      // =========================================================================
-      const $ = id => document.getElementById(id);
-      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
-      const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
-      const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function formatMoney(n) {
+  const sign = n < 0 ? '-' : '';
+  const a = Math.abs(Math.round(n));
+  if (a >= 100000000) return `${sign}${(a / 100000000).toFixed(1).replace(/\.0$/,'')}億円`;
+  if (a >= 1000000) return `${sign}${Math.round(a / 10000).toLocaleString()}万円`;
+  return `${sign}¥${a.toLocaleString()}`;
+}
 
-      function formatMoney(yen) {
-        const sign = yen < 0 ? '-' : '';
-        const a = Math.abs(Math.round(yen));
-        if (a >= 100000000) return `${sign}${(a / 100000000).toFixed(2)}億円`;
-        if (a >= 10000) return `${sign}${(a / 10000).toFixed(1)}万円`;
-        return `${sign}${a.toLocaleString()}円`;
+function addChronicle(day, text, priority = 1) {
+  G.logs.push({ day, text, priority });
+}
+
+function build3LineChronicle(endObj) {
+  const sorted = G.logs.slice().sort((a,b) => b.priority - a.priority || a.day - b.day);
+  const picked = [];
+  const usedDays = new Set();
+  for (const item of sorted) {
+    if (picked.length >= 2) break;
+    if (!usedDays.has(item.day)) { picked.push(item); usedDays.add(item.day); }
+  }
+  picked.sort((a,b) => a.day - b.day);
+  const lines = picked.map(p => `DAY ${p.day}：${p.text}`);
+  while (lines.length < 2) lines.unshift(`DAY 1：特性「${G.trait.name}」で開始`);
+  lines.push(`DAY ${G.day}：${endObj.title}`);
+  return lines.slice(0, 3);
+}
+
+// =========================================================================
+// 7. START GAME & TURN FLOW
+// =========================================================================
+function startGame(isDaily) {
+  SFX.init();
+  const today = getTodayStr();
+  if (isDaily) setSeed('LIVED20_' + today);
+  else rngFn = Math.random;
+
+  const trait = pick(TRAITS);
+  G = {
+    day: 1,
+    world: 'intro',
+    isDaily,
+    dailyDate: today,
+    hp: 80,
+    money: 30000,
+    s: { str: 10, int: 10, dex: 10, luk: 10 },
+    mult: 1.0,
+    trait,
+    badges: new Set(),
+    flags: {},
+    wScore: { island:0, room:0, shelter:0, space:0, arena:0, sengoku:0, lottery:0, isekai:0 },
+    logs: [],
+    limitBroken: false
+  };
+  trait.init(G);
+  addChronicle(1, `「${trait.name}」で20日間スタート`, 1);
+
+  $('title-screen').classList.add('hidden');
+  $('result-screen').classList.add('hidden');
+  $('hud-daily').classList.toggle('show', isDaily);
+  renderWorldBG('intro');
+  $('stage-emoji').textContent = '🌤️';
+  $('stage-msg').textContent = `何気ない1日目。特性「${trait.name}」発動！`;
+  updateHUD();
+  nextChoices();
+}
+
+function decideWorldOnDay6() {
+  // 1. Rare worlds priority
+  if (G.flags.lotteryTicket && (G.wScore.lottery >= 3 || G.s.luk >= 35)) return 'lottery';
+  if (G.wScore.isekai >= 4 || (G.wScore.isekai >= 2 && (G.badges.has('寝不足') || G.badges.has('夜更かし')))) return 'isekai';
+
+  // 2. Normal 6 worlds max score
+  const normals = ['island','room','shelter','space','arena','sengoku'];
+  if (G.money < 0) G.wScore.arena += 3;
+  let best = null, bestVal = 1;
+  normals.forEach(w => {
+    if (G.wScore[w] > bestVal) { bestVal = G.wScore[w]; best = w; }
+  });
+  return best || 'daily';
+}
+
+function enterWorld(wid) {
+  G.world = wid;
+  const w = WORLDS[wid];
+  if (!memSave.worlds.includes(wid)) { memSave.worlds.push(wid); persistSave(); }
+
+  if (wid === 'lottery') {
+    G.money = 10000000000; // 100億円
+    addChronicle(G.day, '宝くじ100億円が当選！', 5);
+  } else if (wid === 'isekai') {
+    ['str','int','dex','luk'].forEach(k => G.s[k] = clampStat(G.s[k] * 3));
+    addChronicle(G.day, '突然異世界に転生した！', 5);
+  } else {
+    addChronicle(G.day, `「${w.name}」へ突入！`, 4);
+  }
+
+  renderWorldBG(wid);
+  showCutin(w.icon, w.rare ? '★ RARE WORLD SHIFT ★' : 'DAY 6 — WORLD SHIFT', w.name, w.color, w.rare);
+  SFX.shift(w.rare);
+  $('stage-emoji').textContent = w.icon;
+  $('stage-msg').textContent = wid === 'lottery'
+    ? '口座に100億円着金！親戚と詐欺師が押し寄せる！'
+    : (wid === 'isekai' ? '女神に転生され、能力が3倍に覚醒した！' : `気づけばそこは「${w.name}」だった…！`);
+  updateHUD();
+}
+
+function triggerChaosEvent() {
+  SFX.chaos();
+  shakeScreen();
+  flashScreen('rgba(232, 121, 249, 0.35)');
+  const r = rand();
+  let msg = '';
+  if (r < 0.25) {
+    const tmp = G.s.str; G.s.str = G.s.int; G.s.int = tmp;
+    msg = '🌀 大事故！謎の風邪でSTRとINTが入れ替わった！';
+    spawnPopups([{ text:'STR ⇄ INT 入替!!', color:'#e879f9', big:true }]);
+    addChronicle(G.day, '謎の風邪でSTRとINTが入れ替わる', 3);
+  } else if (r < 0.5) {
+    multStat(G, 'luk', 2.5);
+    msg = '✨ 神の気まぐれ！LUKが2.5倍に跳ね上がった！';
+    addChronicle(G.day, '神の気まぐれでLUKが爆上がり', 3);
+  } else if (r < 0.75) {
+    const k = pick(['str','int','dex']);
+    const prev = G.s[k];
+    G.s[k] = clampStat(prev + G.s.luk * 2);
+    msg = `⚡ 奇跡の連鎖！LUKの2倍が${k.toUpperCase()}に変換！`;
+    spawnPopups([{ text:`${k.toUpperCase()} +${(G.s[k]-prev).toLocaleString()}!!`, color:'#fbbf24', big:true }]);
+    if (prev < 9999 && G.s[k] === 9999) triggerLimitBreak(k.toUpperCase());
+  } else {
+    mod(G, { money: 300000, hp: -12 });
+    msg = '💸 財布を落としたら代わりに万馬券が飛んできた！';
+    addChronicle(G.day, '財布を落としたら万馬券が飛んできた', 3);
+  }
+  $('stage-emoji').textContent = '🌀';
+  $('stage-msg').textContent = msg;
+  updateHUD();
+}
+
+function nextChoices() {
+  const pool = G.day <= 5 ? DAILY_ACTIONS : (WORLD_ACTIONS[G.world] || WORLD_ACTIONS.daily);
+  const shuffled = pool.slice().sort(() => rand() - 0.5);
+  currentChoices = shuffled.slice(0, 4);
+
+  // Occasionally inject a high-stakes overdrive choice after Day 13
+  if (G.day >= 14 && rand() < 0.55) {
+    currentChoices[3] = {
+      icon: '🌈', label: '限界突破オールイン', isEvent: true,
+      fn: g => {
+        const k = pick(['str','int','dex','luk']);
+        multStat(g, k, 2.6);
+        mod(g, { hp: -22 });
+        addChronicle(g.day, `限界突破で${k.toUpperCase()}が爆増！`, 3);
+        return `リミッター解除！${k.toUpperCase()}が異次元へ突入！`;
       }
-
-      function statTier(val) {
-        if (val >= 9999) return { cls:'tier-4', name:'LIMIT BREAK' };
-        if (val >= 5000) return { cls:'tier-3', name:'神域' };
-        if (val >= 1000) return { cls:'tier-2', name:'人外' };
-        if (val >= 100)  return { cls:'tier-1', name:'覚醒' };
-        return { cls:'tier-0', name:'通常' };
-      }
-
-      function toast(msg) {
-        const el = document.createElement('div');
-        el.className = 'toast';
-        el.textContent = msg;
-        $('toast-wrap').appendChild(el);
-        setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .25s'; setTimeout(() => el.remove(), 250); }, 2100);
-      }
-
-      function floatText(msg, color = '#38bdf8', offsetY = 0) {
-        const el = document.createElement('div');
-        el.className = 'float-txt';
-        el.textContent = msg;
-        el.style.color = color;
-        el.style.top = (44 + offsetY) + '%';
-        $('float-layer').appendChild(el);
-        setTimeout(() => el.remove(), 1150);
-      }
-
-      function flashScreen(color = 'rgba(255,255,255,0.75)') {
-        const f = $('flash-layer');
-        f.style.background = color;
-        f.style.opacity = '1';
-        setTimeout(() => { f.style.opacity = '0'; }, 80);
-      }
-
-      function shakeApp() {
-        const a = $('app');
-        a.classList.remove('shake');
-        void a.offsetWidth;
-        a.classList.add('shake');
-      }
-
-      function addItem(name) {
-        if (!G.items.includes(name)) G.items.push(name);
-      }
-      function addStatus(name) {
-        if (!G.statuses.includes(name)) G.statuses.push(name);
-      }
-      function removeStatus(name) {
-        G.statuses = G.statuses.filter(s => s !== name);
-      }
-      function addBuff(label, stat, mult) {
-        if (G.buffs.length >= 4) G.buffs.shift();
-        G.buffs.push({ label, stat, mult });
-      }
-
-      function applyStatDelta(key, delta) {
-        const prev = G.stats[key];
-        const next = clamp(Math.round(prev + delta), 1, 9999);
-        G.stats[key] = next;
-        if (prev < 9999 && next === 9999) {
-          SFX.limitBreak();
-          flashScreen('linear-gradient(135deg, rgba(255,51,102,0.85), rgba(255,215,0,0.85), rgba(0,255,136,0.85))');
-          shakeApp();
-          floatText(`🌈 ${key.toUpperCase()} 9999 LIMIT BREAK!!`, '#ffd700', -10);
-          toast(`🌈 ${key.toUpperCase()} が限界突破（9999）に到達しました！`);
-        }
-        return next - prev;
-      }
-
-      function applyStatMult(key, mult) {
-        const prev = G.stats[key];
-        const next = clamp(Math.round(prev * mult), 1, 9999);
-        G.stats[key] = next;
-        if (prev < 9999 && next === 9999) {
-          SFX.limitBreak();
-          flashScreen('linear-gradient(135deg, rgba(255,51,102,0.85), rgba(255,215,0,0.85), rgba(0,255,136,0.85))');
-          shakeApp();
-          floatText(`🌈 ${key.toUpperCase()} 9999 LIMIT BREAK!!`, '#ffd700', -10);
-        } else if (mult > 1) {
-          SFX.mult();
-          floatText(`⚡ ${key.toUpperCase()} ×${mult.toFixed(2)}!`, '#fde047', -4);
-        }
-        return next - prev;
-      }
-
-      // =========================================================================
-      // 7. Forecast & Event Pools
-      // =========================================================================
-      const FORECAST_POOL = {
-        daily: [
-          { icon:'📰', title:'不穏なニュース速報' },
-          { icon:'⛈️', title:'季節外れの雷雨予報' },
-          { icon:'🎟️', title:'ジャンボ宝くじ最終日' },
-          { icon:'💼', title:'急な残業の予感' },
-          { icon:'🌌', title:'満月の夜・謎の光' }
-        ],
-        island: [
-          { icon:'⛈️', title:'猛烈な台風接近' },
-          { icon:'🦈', title:'浜辺に巨大サメ' },
-          { icon:'📦', title:'謎の漂流物到来' },
-          { icon:'🍄', title:'不思議なキノコ群生' },
-          { icon:'🛸', title:'空に謎の発光体' }
-        ],
-        room: [
-          { icon:'⚡', title:'計画停電の予告' },
-          { icon:'📱', title:'SNSデマ大拡散' },
-          { icon:'🚪', title:'隣人からの物々交換' },
-          { icon:'📦', title:'緊急配給トラック' },
-          { icon:'📡', title:'Wi-Fi不安定化' }
-        ],
-        shelter: [
-          { icon:'🚪', title:'外から激しいノック' },
-          { icon:'🤖', title:'管理AIの異常警告' },
-          { icon:'☣️', title:'外気汚染ピーク' },
-          { icon:'🔋', title:'発電機オーバーヒート' },
-          { icon:'👥', title:'武装集団の接近' }
-        ],
-        space: [
-          { icon:'☄️', title:'隕石群の接近' },
-          { icon:'🤖', title:'船内AIの反乱兆候' },
-          { icon:'👽', title:'未確認飛行物体と遭遇' },
-          { icon:'⚡', title:'太陽フレア直撃' },
-          { icon:'🌀', title:'ワームホール発生' }
-        ],
-        arena: [
-          { icon:'🥊', title:'強敵とのタイトル戦' },
-          { icon:'💰', title:'闇の八百長オファー' },
-          { icon:'🔑', title:'看守の巡回手薄' },
-          { icon:'🔥', title:'賞金2倍デスマッチ' },
-          { icon:'🩺', title:'闇医者の来訪' }
-        ],
-        sengoku: [
-          { icon:'⚔️', title:'大合戦の火蓋' },
-          { icon:'🏯', title:'大名への謁見機会' },
-          { icon:'⛈️', title:'時空の歪み・雷雨' },
-          { icon:'🥷', title:'忍びの夜襲警戒' },
-          { icon:'🍚', title:'兵糧不足の危機' }
-        ],
-        normal: [
-          { icon:'📊', title:'地獄の大型納期' },
-          { icon:'💸', title:'家賃引き落とし日' },
-          { icon:'🍻', title:'断れない飲み会' },
-          { icon:'🎟️', title:'商店街の大福引き' },
-          { icon:'📈', title:'副業バズの好機' }
-        ],
-        lottery: [
-          { icon:'👨‍👩‍👧', title:'自称・親戚が襲来' },
-          { icon:'🕵️', title:'週刊誌の張り込み' },
-          { icon:'💼', title:'怪しい投資話の勧誘' },
-          { icon:'🥷', title:'プロの窃盗団接近' },
-          { icon:'💎', title:'超VIPオークション' }
-        ],
-        isekai: [
-          { icon:'🐉', title:'古龍の襲来予告' },
-          { icon:'👑', title:'国王からの緊急勅命' },
-          { icon:'🧪', title:'魔力暴走フェスティバル' },
-          { icon:'👹', title:'魔王軍幹部との遭遇' },
-          { icon:'🎰', title:'女神の気まぐれ祝福' }
-        ]
-      };
-
-      function generateForecast() {
-        G.forecast = [];
-        const pool = FORECAST_POOL[G.world] || FORECAST_POOL.daily;
-        for (let d = G.day + 1; d <= Math.min(20, G.day + 3); d++) {
-          if (d === 6 && G.world === 'daily') {
-            G.forecast.push({ day: 6, icon: '🌀', title: '運命の世界線分岐！' });
-          } else if (d === 14) {
-            G.forecast.push({ day: 14, icon: '🔥', title: 'オーバードライブ解禁' });
-          } else if (d === 20) {
-            G.forecast.push({ day: 20, icon: '🏁', title: '最終日・運命の決着' });
-          } else {
-            const p = pool[(d * 7 + G.stats.luk) % pool.length];
-            G.forecast.push({ day: d, icon: p.icon, title: p.title });
-          }
-        }
-      }
-
-      // =========================================================================
-      // 8. Action & Event Generators (Dynamic every day!)
-      // =========================================================================
-      function getDailyActions() {
-        const pool = [
-          {
-            title: '🏕️ アウトドア用品＆旅行準備',
-            desc: 'サバイバルナイフを購入し体を動かす。無人島傾向UP。',
-            tags: ['STR+5', 'DEX+5', '💴-8千', '🏝️予兆'],
-            stat: 'dex',
-            exec(res) {
-              G.money -= 8000; G.hp = clamp(G.hp - 8, 0, 100);
-              G.tendency.island += 2; addItem('サバイバルナイフ');
-              const m = res === 'crit' ? 2 : 1;
-              applyStatDelta('str', 5 * m); applyStatDelta('dex', 6 * m);
-              return 'キャンプ道具を一式揃えた！なぜか潮騒が聞こえる気がする…';
-            }
-          },
-          {
-            title: '🛒 非常食買いだめ＆ニュース確認',
-            desc: '部屋に食料を積み上げ情報収集。ワンルーム・シェルター傾向UP。',
-            tags: ['INT+6', '体力+5', '💴-6千', '🚪予兆'],
-            stat: 'int',
-            exec(res) {
-              G.money -= 6000; G.hp = clamp(G.hp + 5, 0, 100);
-              G.tendency.room += 2; G.tendency.shelter += 1; addItem('非常食');
-              const m = res === 'crit' ? 2 : 1;
-              applyStatDelta('int', 6 * m); G.gauge = clamp(G.gauge + 6, 0, 100);
-              return '棚いっぱいのカップ麺と水を見て妙な安心感を覚えた。';
-            }
-          },
-          {
-            title: '🏋️ 限界筋トレ＆格闘動画研究',
-            desc: 'ジムで肉体を追い込む。プロテイン入手。地下格闘傾向UP。',
-            tags: ['STR+9', '体力-15', '💴-3千', '🥊予兆'],
-            stat: 'str',
-            exec(res) {
-              G.money -= 3000; G.hp = clamp(G.hp - 15, 0, 100);
-              G.tendency.arena += 2; addItem('プロテイン');
-              const m = res === 'crit' ? 2 : 1;
-              applyStatDelta('str', 9 * m);
-              return '筋肉が悲鳴を上げている！路地裏で怪しい男と目が合った気がする。';
-            }
-          },
-          {
-            title: '⛩️ 神社参拝＆ジャンボ宝くじ購入',
-            desc: '徳を積み宝くじを購入！LUK大幅UP。★レア①100億の鍵。',
-            tags: ['LUK+9', '💴-5千', '🎲運気UP', '★レア予兆'],
-            stat: 'luk',
-            exec(res) {
-              G.money -= 5000; G.flags.lotteryTicket = true; G.flags.shrine = true;
-              G.tendency.sengoku += 1; addItem('宝くじ券');
-              const m = res === 'crit' ? 2 : 1;
-              applyStatDelta('luk', 9 * m);
-              return 'おみくじは大吉！ポケットの宝くじ券が妙に熱く感じる…！';
-            }
-          },
-          {
-            title: '🌌 深夜の創作没頭＆夜空散歩',
-            desc: '睡眠を削って創作＆深夜外出。★レア②異世界・宇宙船の鍵。',
-            tags: ['INT+7', 'DEX+6', '体力-18', '★レア予兆'],
-            stat: 'int',
-            exec(res) {
-              G.hp = clamp(G.hp - 18, 0, 100);
-              G.flags.creative = true; G.flags.lateNight = true;
-              addStatus('睡眠不足'); G.tendency.space += 2;
-              const m = res === 'crit' ? 2 : 1;
-              applyStatDelta('int', 7 * m); applyStatDelta('dex', 6 * m);
-              return '深夜の交差点で不思議な白い光を見た気がした…眠い。';
-            }
-          },
-          {
-            title: '📜 骨董市で古地図＆歴史書を読む',
-            desc: '古い地図と救急箱を入手。戦国・シェルター傾向UP。',
-            tags: ['INT+6', 'LUK+4', '💴-5千', '⚔️予兆'],
-            stat: 'int',
-            exec(res) {
-              G.money -= 5000; G.tendency.sengoku += 2; G.tendency.shelter += 1;
-              addItem('古地図'); addItem('救急箱');
-              const m = res === 'crit' ? 2 : 1;
-              applyStatDelta('int', 6 * m); applyStatDelta('luk', 4 * m);
-              return '古地図を広げた瞬間、遠くで雷鳴が轟いた。';
-            }
-          },
-          {
-            title: '💼 普通に仕事＆しっかり睡眠',
-            desc: '所持金と体力を堅実に回復。スマホ充電OK。',
-            tags: ['体力+22', '💴+2.5万', '平穏+8'],
-            stat: 'dex',
-            exec(res) {
-              G.hp = clamp(G.hp + 22, 0, 100);
-              G.money += res === 'crit' ? 40000 : 25000;
-              removeStatus('睡眠不足'); addItem('スマホ(残3)');
-              G.gauge = clamp(G.gauge + 8, 0, 100);
-              applyStatDelta('dex', 3);
-              return '定時で帰りぐっすり眠った。明日も平和だといいのだが。';
-            }
-          },
-          {
-            title: '💸 怪しい高収入治験＆FX勝負',
-            desc: '大金か借金かのギャンブル！宇宙船・地下格闘傾向UP。',
-            tags: ['🎲ハイリスク', 'LUK判定', '🚀🥊予兆'],
-            stat: 'luk',
-            exec(res) {
-              G.tendency.space += 1; G.tendency.arena += 1;
-              if (res === 'crit' || res === 'ok') {
-                G.money += 80000; applyStatDelta('luk', 6);
-                return '見事に大勝ち！臨時収入8万円を手に入れた！';
-              } else {
-                G.money -= 65000; addStatus('借金督促');
-                return '大暴落！口座がマイナスに転落し、怪しい黒服から着信が…';
-              }
-            }
-          }
-        ];
-        // Pick 4 varied actions
-        const shuffled = pool.slice().sort(() => Math.random() - 0.5);
-        return shuffled.slice(0, 4);
-      }
-
-      function getWorldActions() {
-        const w = G.world;
-        const isOD = G.day >= 14;
-        const baseGain = G.day < 10 ? 18 : 45;
-        const actions = [];
-
-        // 1. Safe Recovery / Maintenance
-        actions.push({
-          title: w === 'lottery' ? '🕶️ 地味に牛丼を食べて潜伏' : '🛌 休息＆態勢の立て直し',
-          desc: w === 'lottery' ? '体力回復＆警戒度を下げる堅実行動。' : '体力を回復し、世界固有ゲージを整える。',
-          tags: ['❤️体力+26', w === 'lottery' ? '警戒度-18' : `${WORLDS[w].gauge}+10`],
-          stat: 'dex',
-          exec(res) {
-            const bonus = res === 'crit' ? 12 : 0;
-            G.hp = clamp(G.hp + 26 + bonus, 0, 100);
-            removeStatus('負傷'); removeStatus('睡眠不足');
-            if (w === 'lottery') G.gauge = clamp(G.gauge - 18 - bonus, 0, 100);
-            else G.gauge = clamp(G.gauge + 10 + bonus, 0, 100);
-            return 'しっかり休んでコンディションを整えた！';
-          }
-        });
-
-        // 2. World-specific Growth / Investment (Compound Buff!)
-        const investMap = {
-          island:  { title:'🔥 拠点クラフト＆罠システム構築', stat:'dex', buff:['毎ターンDEX×1.20','dex',1.20], txt:'自動罠と拠点が完成！毎ターン器用さが複利で伸びる！' },
-          room:    { title:'📡 情報網＆ベランダ水耕栽培', stat:'int', buff:['毎ターンINT×1.20','int',1.20], txt:'完璧な籠城システムを構築！毎ターン知能が複利で伸びる！' },
-          shelter: { title:'🛡️ 隔壁強化＆自動迎撃システム', stat:'int', buff:['毎ターンINT×1.22','int',1.22], txt:'セキュリティと解析網が稼働！毎ターンINTが複利上昇！' },
-          space:   { title:'🤖 AI演算コア直結チューニング', stat:'int', buff:['毎ターンINT×1.28','int',1.28], txt:'AIの演算力を取り込んだ！毎ターンINTが爆速で複利上昇！' },
-          arena:   { title:'🥊 連戦の闘気覚醒トレーニング', stat:'str', buff:['毎ターンSTR×1.26','str',1.26], txt:'実戦の闘気が体に定着！毎ターンSTRが複利で跳ね上がる！' },
-          sengoku: { title:'🏯 現代知識で領地＆軍団経営', stat:'str', buff:['毎ターンSTR×1.22','str',1.22], txt:'現代式軍隊を組織！毎ターンSTRと歴史影響度が上昇！' },
-          normal:  { title:'📚 朝活・副業・筋トレの習慣化', stat:'dex', buff:['毎ターン全ステ×1.14','all',1.14], txt:'最強のルーティンが完成！毎ターン全能力が複利で伸びる！' },
-          lottery: { title:'💎 超VIP人脈＆知識を金で買う', stat:'luk', buff:['毎ターンLUK×1.28','luk',1.28], txt:'1億円を投じて最強の顧問団を契約！毎ターンLUKが複利上昇！' },
-          isekai:  { title:'✨ 古代魔導書のチートスキル習得', stat:'all', buff:['毎ターン全ステ×1.22','all',1.22], txt:'禁断の成長チートを習得！毎ターン全能力が指数関数的に伸びる！' }
-        };
-        const inv = investMap[w] || investMap.normal;
-        actions.push({
-          title: inv.title,
-          desc: `序盤〜中盤の投資行動。永続の複利バフを獲得する！`,
-          tags: ['🔄複利バフ', '❤️体力-14', `基礎+${baseGain}`],
-          stat: inv.stat === 'all' ? 'int' : inv.stat,
-          exec(res) {
-            G.hp = clamp(G.hp - 14, 0, 100);
-            if (w === 'lottery') { G.money -= 100000000; G.gauge = clamp(G.gauge + 14, 0, 100); }
-            else G.gauge = clamp(G.gauge + 12, 0, 100);
-            const g = res === 'crit' ? baseGain * 2 : baseGain;
-            if (inv.stat === 'all') {
-              ['str','int','dex','luk'].forEach(k => applyStatDelta(k, g));
-            } else {
-              applyStatDelta(inv.stat, g);
-            }
-            addBuff(inv.buff[0], inv.buff[1], inv.buff[2]);
-            return inv.txt;
-          }
-        });
-
-        // 3. Tactical Risk Action (Money / Stat Spike)
-        const tacStat = pick(['str', 'int', 'dex', 'luk']);
-        actions.push({
-          title: `⚔️ 危険地帯へ強行突破（${tacStat.toUpperCase()}勝負）`,
-          desc: `${tacStat.toUpperCase()}と運を信じて大リターンを狙う！`,
-          tags: [`${tacStat.toUpperCase()}判定`, '⚡乗算×1.55', '❤️体力-18'],
-          stat: tacStat,
-          exec(res) {
-            G.hp = clamp(G.hp - 18, 0, 100);
-            if (res === 'fail') {
-              G.hp = clamp(G.hp - 12, 0, 100);
-              addStatus('負傷');
-              return '手痛い反撃を受けて負傷した…だが経験は積んだ！';
-            }
-            const mult = res === 'crit' ? 1.95 : 1.55;
-            applyStatDelta(tacStat, baseGain);
-            applyStatMult(tacStat, mult);
-            G.money += w === 'lottery' ? 200000000 : 60000;
-            return `見事な突破！${tacStat.toUpperCase()}が爆発的に跳ね上がった！`;
-          }
-        });
-
-        // 4. Overdrive (Day 14~20) OR Wildcard Gamble
-        if (isOD) {
-          const odType = rand(0, 2);
-          if (odType === 0) {
-            const k = pick(['str', 'int', 'dex', 'luk']);
-            actions.push({
-              od: true,
-              title: `🔥【極限覚醒】体力を削り${k.toUpperCase()}を2.4倍！`,
-              desc: '終盤限定オーバードライブ！9999カンストへの最短ルート。',
-              tags: ['⚡乗算×2.4', '❤️体力-25', '🔥9999狙い'],
-              stat: k,
-              exec(res) {
-                G.hp = clamp(G.hp - 25, 0, 100);
-                const m = res === 'crit' ? 3.0 : (res === 'fail' ? 1.6 : 2.4);
-                applyStatMult(k, m);
-                return `限界を振り切るオーバードライブ！${k.toUpperCase()}が×${m}に膨れ上がった！！`;
-              }
-            });
-          } else if (odType === 1) {
-            const fromK = pick(['str', 'int', 'dex', 'luk']);
-            const toK = pick(['str', 'int', 'dex', 'luk'].filter(x => x !== fromK));
-            actions.push({
-              od: true,
-              title: `⚡【能力変換コンボ】${fromK.toUpperCase()}の数値を${toK.toUpperCase()}に全加算！`,
-              desc: `現在の${fromK.toUpperCase()}(${G.stats[fromK]})をそのまま${toK.toUpperCase()}へ上乗せするぶっ壊れコンボ！`,
-              tags: ['⚡ステ変換', '❤️体力-15', '🔥コンボ'],
-              stat: fromK,
-              exec(res) {
-                G.hp = clamp(G.hp - 15, 0, 100);
-                const add = Math.round(G.stats[fromK] * (res === 'crit' ? 1.5 : 1.0));
-                applyStatDelta(toK, add);
-                return `能力変換コンボ炸裂！${toK.toUpperCase()}が +${add} 跳ね上がった！！`;
-              }
-            });
-          } else {
-            actions.push({
-              od: true,
-              title: '🎰【運命のオールイン】全能力×2.0 or 体力大ダメージ',
-              desc: 'LUKが高いほど大成功！当たれば一気に全ステ神域へ。',
-              tags: ['🎲超運試し', '⚡全ステ×2.0', 'LUK有利'],
-              stat: 'luk',
-              exec(res) {
-                if (res === 'fail') {
-                  G.hp = clamp(G.hp - 32, 0, 100);
-                  return 'オールイン失敗！激しい反動で体力を大きく削られた！';
-                }
-                const m = res === 'crit' ? 2.6 : 2.0;
-                ['str','int','dex','luk'].forEach(k => applyStatMult(k, m));
-                return `奇跡のオールイン成功！！全能力が ×${m} に激増した！！`;
-              }
-            });
-          }
-        } else {
-          actions.push({
-            title: '🎲 運命のワイルドカード（運試し探索）',
-            desc: '何が起きるかわからない！LUKが高いと奇跡の大当たり。',
-            tags: ['🎲高運気', 'LUK+15', '珍事あり'],
-            stat: 'luk',
-            exec(res) {
-              if (res === 'crit') {
-                ['str','int','dex','luk'].forEach(k => applyStatDelta(k, baseGain));
-                G.money += 150000;
-                return '✨ 奇跡の大当たり！謎の宝箱から全能力大幅UP＆臨時収入！';
-              } else if (res === 'weird') {
-                const k = pick(['str','int','dex','luk']);
-                applyStatMult(k, 1.7);
-                G.hp = clamp(G.hp - 10, 0, 100);
-                return `🌀 謎の仙人に絡まれ、なぜか${k.toUpperCase()}だけ1.7倍になった！`;
-              } else if (res === 'fail') {
-                G.hp = clamp(G.hp - 16, 0, 100);
-                return '💀 落とし穴にハマった…ついてない日だ。';
-              } else {
-                applyStatDelta('luk', 15);
-                G.money += 40000;
-                return '思わぬ掘り出し物を発見！LUKと所持金がアップした。';
-              }
-            }
-          });
-        }
-
-        return actions;
-      }
-
-      // Random Special Events (Triggered ~35% of days after Day 2)
-      function maybeBuildRandomEvent(force = false) {
-        if (!force && (G.day === 1 || G.day === 6 || Math.random() > 0.36)) return null;
-        const events = [
-          {
-            title: '🕵️ 怪しい闇商人が現れた',
-            desc: '「ヒヒヒ…あんたの体力か所持金を少し分けてくれたら、禁断の強化薬を売ってやるぜ」',
-            choices: [
-              {
-                title: '🧪 禁断の乗算エリクサーを買う（体力-20）',
-                desc: 'ランダムな能力値1つを2.0倍にする！',
-                tags: ['⚡乗算×2.0', '❤️体力-20'],
-                stat: 'luk',
-                exec() {
-                  G.hp = clamp(G.hp - 20, 0, 100);
-                  const k = pick(['str','int','dex','luk']);
-                  applyStatMult(k, 2.0);
-                  return `怪しい薬を一気飲み！${k.toUpperCase()}が2.0倍に暴走した！`;
-                }
-              },
-              {
-                title: '💰 資金を投じて全ステ底上げ',
-                desc: '所持金を消費して全能力を大幅強化！',
-                tags: ['全ステUP', '💴消費'],
-                stat: 'int',
-                exec() {
-                  G.money -= G.world === 'lottery' ? 300000000 : 20000;
-                  const g = G.day >= 12 ? 90 : 25;
-                  ['str','int','dex','luk'].forEach(k => applyStatDelta(k, g));
-                  return '商人の秘蔵アイテムを買い占め、全能力がグッと伸びた！';
-                }
-              },
-              {
-                title: '👊 商人を追い払って荷物を拝借',
-                desc: 'STR判定！成功すればタダで体力とLUK回復。',
-                tags: ['STR判定', '🎲リスク'],
-                stat: 'str',
-                exec(res) {
-                  if (res === 'fail') { G.hp = clamp(G.hp - 18, 0, 100); return '商人がめちゃくちゃ強かった！返り討ちに遭った…'; }
-                  G.hp = clamp(G.hp + 20, 0, 100); applyStatDelta('luk', 25);
-                  return '商人を一喝して撃退！落としていった回復薬をありがたく頂いた。';
-                }
-              }
-            ]
-          },
-          {
-            title: '🎰 時空のルーレット・突発チャンス！',
-            desc: '目の前に光り輝くルーレットが出現した。「さあ、運命を回せ！」',
-            choices: [
-              {
-                title: '🌈 全力スピン！（ハイリスク＆超リターン）',
-                desc: '大成功で全ステ×1.8、失敗で体力-22。',
-                tags: ['🎲LUK勝負', '⚡全ステ×1.8'],
-                stat: 'luk',
-                exec(res) {
-                  if (res === 'fail') { G.hp = clamp(G.hp - 22, 0, 100); return 'ハズレのドクロマーク！雷が落ちて大ダメージ！'; }
-                  const m = res === 'crit' ? 2.2 : 1.8;
-                  ['str','int','dex','luk'].forEach(k => applyStatMult(k, m));
-                  return `大当たり！！光に包まれ全ステータスが ×${m} に激増！`;
-                }
-              },
-              {
-                title: '🍀 安全にLUKだけ吸収する',
-                desc: 'リスクなしでLUKを大きく伸ばす。',
-                tags: ['LUK大幅UP', '安全'],
-                stat: 'luk',
-                exec() {
-                  applyStatDelta('luk', G.day >= 12 ? 120 : 22);
-                  return 'ルーレットの幸運オーラだけを丁寧に吸い取った！';
-                }
-              },
-              {
-                title: '❤️ 体力を全回復して立ち去る',
-                desc: '体力を+35回復する。',
-                tags: ['❤️体力+35', '安定'],
-                stat: 'dex',
-                exec() {
-                  G.hp = clamp(G.hp + 35, 0, 100);
-                  return '欲張らずに回復を選択。心身ともにリフレッシュした！';
-                }
-              }
-            ]
-          },
-          {
-            title: '🌪️ 突発ハプニング！大ピンチ到来',
-            desc: '予測不能なアクシデントが発生！どう切り抜ける？',
-            choices: [
-              {
-                title: '💪 物理で正面から粉砕する（STR判定）',
-                desc: '成功でSTR大幅UP＆固有ゲージ改善。',
-                tags: ['STR判定', '⚡STR×1.4'],
-                stat: 'str',
-                exec(res) {
-                  if (res === 'fail') { G.hp = clamp(G.hp - 20, 0, 100); return '勢いが足りず吹き飛ばされた！痛い！'; }
-                  applyStatMult('str', 1.4); applyStatDelta('str', 25);
-                  return '圧倒的なパワーで危機を正面突破！会場（？）が沸いた！';
-                }
-              },
-              {
-                title: '🧠 冷静に弱点を解析して回避（INT判定）',
-                desc: '成功でINT大幅UP＆複利バフ獲得のチャンス。',
-                tags: ['INT判定', '⚡INT×1.4'],
-                stat: 'int',
-                exec(res) {
-                  if (res === 'fail') { G.hp = clamp(G.hp - 15, 0, 100); return '計算がわずかに狂った！かすり傷を負った。'; }
-                  applyStatMult('int', 1.4); applyStatDelta('int', 25);
-                  return '完璧な読みで無傷回避！さらに洞察力が研ぎ澄まされた！';
-                }
-              },
-              {
-                title: '🏃 華麗な身のこなしで逃走（DEX判定）',
-                desc: '安全に逃げ切りDEXを伸ばす。',
-                tags: ['DEX判定', '❤️体力+10'],
-                stat: 'dex',
-                exec() {
-                  G.hp = clamp(G.hp + 10, 0, 100); applyStatDelta('dex', 30);
-                  return '目にも留まらぬ速さで離脱成功！逃げ足も立派な才能だ。';
-                }
-              }
-            ]
-          }
-        ];
-        return pick(events);
-      }
-
-      // =========================================================================
-      // 9. Day 6 World Branching Logic
-      // =========================================================================
-      function decideWorldBranch() {
-        // Priority 1: ★Rare 1 - Lottery 10 Billion
-        if (G.flags.lotteryTicket && (G.stats.luk >= 18 || G.flags.shrine || Math.random() < 0.25)) {
-          return 'lottery';
-        }
-        // Priority 2: ★Rare 2 - Isekai Reincarnation
-        if ((G.flags.creative || G.flags.lateNight) && (G.statuses.includes('睡眠不足') || G.hp <= 60)) {
-          return 'isekai';
-        }
-        // Priority 3: Debt -> Underground Arena
-        if (G.money < 0) {
-          return 'arena';
-        }
-        // Priority 4: Highest Tendency among 6 normal worlds
-        let bestW = 'normal';
-        let bestScore = 1; // need >= 2 to leave normal daily life
-        for (const [k, v] of Object.entries(G.tendency)) {
-          if (v > bestScore) { bestScore = v; bestW = k; }
-        }
-        return bestW;
-      }
-
-      function enterWorld(worldId) {
-        G.world = worldId;
-        G.day = 6;
-        document.body.setAttribute('data-world', worldId);
-
-        if (!save.worlds.includes(worldId)) {
-          save.worlds.push(worldId);
-          persistSave();
-        }
-
-        // World entry bonuses
-        if (worldId === 'lottery') {
-          G.money = 10000000000; // 100億円!
-          G.gauge = 20; // 警戒度スタート低め
-          SFX.shift(true);
-          flashScreen('rgba(255, 215, 0, 0.85)');
-        } else if (worldId === 'isekai') {
-          G.gauge = 50;
-          // Cheat multiplier on highest stat!
-          const keys = ['str','int','dex','luk'];
-          const topK = keys.reduce((a, b) => G.stats[a] >= G.stats[b] ? a : b);
-          applyStatMult(topK, 6.0);
-          SFX.shift(true);
-          flashScreen('rgba(255, 255, 255, 0.92)');
-        } else {
-          G.gauge = 50;
-          SFX.shift(false);
-          flashScreen('rgba(56, 189, 248, 0.4)');
-        }
-
-        const w = WORLDS[worldId];
-        $('cutin-tag').textContent = w.rare ? '★ RARE WORLD SHIFT ★' : 'DAY 6 — WORLD SHIFT';
-        $('cutin-title').textContent = `${w.icon} ${w.name}`;
-        $('cutin-desc').textContent = w.desc + (worldId === 'isekai' ? '\n\n✨【転生チート発動】あなたの最高能力値が6倍に覚醒した！' : '') + (worldId === 'lottery' ? '\n\n💰【1等当選】所持金が100億円に跳ね上がった！警戒度に注意せよ！' : '');
-        $('cutin-overlay').classList.remove('hidden');
-      }
-
-      // =========================================================================
-      // 10. Turn Resolution & Compound Buffs
-      // =========================================================================
-      function rollOutcome(statKey) {
-        const sVal = G.stats[statKey] || 10;
-        const luk = G.stats.luk;
-        const score = Math.random() * 100 + Math.min(35, Math.log10(sVal + 1) * 12) + Math.min(30, Math.log10(luk + 1) * 10);
-        if (score >= 102) return 'crit';
-        if (score >= 42) return 'ok';
-        if (score >= 24) return 'weird';
-        return 'fail';
-      }
-
-      function executeChoice(choice) {
-        if (G.ended) return;
-        SFX.click();
-        const res = rollOutcome(choice.stat || 'luk');
-        const msg = choice.exec(res);
-
-        // Apply compound buffs at end of turn
-        let buffLogs = [];
-        G.buffs.forEach(b => {
-          if (b.stat === 'all') {
-            ['str','int','dex','luk'].forEach(k => { G.stats[k] = clamp(Math.round(G.stats[k] * b.mult), 1, 9999); });
-          } else {
-            G.stats[b.stat] = clamp(Math.round(G.stats[b.stat] * b.mult), 1, 9999);
-          }
-          buffLogs.push(b.label);
-        });
-
-        // Sound & Float FX
-        const logEl = $('last-log');
-        logEl.style.display = 'block';
-        logEl.className = 'log-box';
-        let prefix = '⭕ ';
-        if (res === 'crit') { SFX.crit(); logEl.classList.add('crit'); prefix = '✨【奇跡の大成功】'; floatText('✨ GREAT!!', '#ffd700', -6); }
-        else if (res === 'fail') { SFX.fail(); logEl.classList.add('fail'); prefix = '💀【失敗】'; shakeApp(); floatText('💀 MISS...', '#ef4444', -6); }
-        else if (res === 'weird') { SFX.up(); logEl.classList.add('weird'); prefix = '🌀【珍事】'; floatText('🌀 WEIRD!', '#c084fc', -6); }
-        else { SFX.up(); }
-
-        logEl.innerHTML = `<b>${prefix}</b>${msg}` + (buffLogs.length ? `<br><span style="color:#86efac;font-size:0.7rem;">🔄 複利発動: ${buffLogs.join(' / ')}</span>` : '');
-
-        // Check early death (HP <= 0)
-        if (G.hp <= 0) {
-          G.hp = 0;
-          renderHUD();
-          triggerEnding(true);
-          return;
-        }
-
-        // Advance day
-        if (G.day === 5) {
-          const nextW = decideWorldBranch();
-          enterWorld(nextW);
-          generateForecast();
-          renderHUD();
-          return;
-        }
-
-        if (G.day >= 20) {
-          renderHUD();
-          triggerEnding(false);
-          return;
-        }
-
-        G.day++;
-        G.todayEvent = maybeBuildRandomEvent(false);
-        generateForecast();
-        renderAll();
-      }
-
-      // =========================================================================
-      // 11. 100 Endings Evaluation Logic
-      // =========================================================================
-      function evaluateEnding(isDead) {
-        const { str, int, dex, luk } = G.stats;
-        const maxCount = [str, int, dex, luk].filter(v => v >= 9999).length;
-        const topStatVal = Math.max(str, int, dex, luk);
-        const w = G.world;
-
-        // 1. Common Early Death (Day 1~5)
-        if (isDead && G.day <= 5) {
-          return G.money < 0 ? 2 : 1;
-        }
-
-        // 2. Common 9999 Transcendence (Survived Day 20)
-        if (!isDead) {
-          if (maxCount >= 4 || (save.worlds.length >= 9 && topStatVal >= 3000)) return 5;
-          if (maxCount >= 2) return 4;
-          if (maxCount === 1 && Math.random() < 0.55) return 3;
-        }
-
-        // 3. Per-World Branching
-        if (w === 'island') {
-          if (isDead) return G.gauge < 20 ? 8 : (luk < 15 ? 6 : 7);
-          if (str >= 3000 || maxCount >= 1) return 16;
-          if (int >= 600 && G.items.includes('古地図')) return 15;
-          if (G.money >= 100000) return 14;
-          if (str >= 500) return 13;
-          if (G.gauge >= 85) return 12;
-          if (luk >= int && luk >= dex && luk >= 100) return 11;
-          if (dex >= 100) return 10;
-          return 9;
-        }
-        if (w === 'room') {
-          if (isDead) return G.gauge < 20 ? 18 : (int < 20 ? 19 : 17);
-          if (int >= 3000 || maxCount >= 1) return 27;
-          if (luk >= 600) return 26;
-          if (G.money >= 500000) return 25;
-          if (str >= 500) return 24;
-          if (G.gauge >= 85) return 23;
-          if (int >= dex && int >= 100) return 22;
-          if (dex >= 100) return 21;
-          return 20;
-        }
-        if (w === 'shelter') {
-          if (isDead) return G.gauge < 25 ? 28 : (int < 20 ? 30 : 29);
-          if (topStatVal >= 3000 || maxCount >= 1) return 38;
-          if (int >= 800 && G.gauge >= 70) return 37;
-          if (luk >= 700) return 36;
-          if (dex >= 500) return 35;
-          if (str >= 500) return 34;
-          if (G.gauge >= 85) return 32;
-          if (int >= 120 || luk >= 120) return 33;
-          return 31;
-        }
-        if (w === 'space') {
-          if (isDead) return G.gauge < 25 ? 39 : (G.gauge < 45 ? 41 : 40);
-          if (topStatVal >= 3000 || maxCount >= 1) return 49;
-          if (G.money >= 200000 && topStatVal >= 500) return 48;
-          if (G.gauge >= 85 && int >= 500) return 47;
-          if (str >= 500) return 46;
-          if (luk >= 500) return 45;
-          if (dex >= int && dex >= 100) return 44;
-          if (int >= 100) return 43;
-          return 42;
-        }
-        if (w === 'arena') {
-          if (isDead) return G.gauge < 20 ? 52 : (str < 30 ? 50 : 51);
-          if (str >= 3000 || maxCount >= 1) return 60;
-          if (G.money >= 1000000) return 59;
-          if (str >= 800) return 58;
-          if (luk >= 500) return 57;
-          if (int >= 300 || G.money >= 300000) return 56;
-          if (dex >= 150) return 55;
-          if (G.gauge >= 80) return 54;
-          return 53;
-        }
-        if (w === 'sengoku') {
-          if (isDead) return G.gauge >= 90 ? 63 : (G.gauge < 30 ? 62 : 61);
-          if (topStatVal >= 3000 || maxCount >= 1) return 71;
-          if (int >= 1000 && dex >= 500) return 70;
-          if (luk >= 600) return 69;
-          if (G.gauge >= 80) return 68;
-          if (dex >= 500) return 67;
-          if (str >= int && str >= 150) return 66;
-          if (int >= 150) return 65;
-          return 64;
-        }
-        if (w === 'normal') {
-          if (isDead) return G.money < 0 ? 73 : (G.gauge < 20 ? 74 : 72);
-          if (topStatVal >= 3000 || maxCount >= 1) return 82;
-          if (G.gauge >= 75 && topStatVal >= 400) return 81;
-          if (luk >= 600) return 80;
-          if (int >= 500) return 79;
-          if (str >= 500) return 78;
-          if (G.money >= 300000) return 77;
-          if (G.gauge >= 80) return 76;
-          return 75;
-        }
-        if (w === 'lottery') {
-          if (isDead) return G.gauge >= 60 ? 83 : 84;
-          if (topStatVal >= 3000 || maxCount >= 1) return 91;
-          if (luk >= 1000) return 90;
-          if (G.money >= 8000000000 && topStatVal >= 400) return 89;
-          if (str >= 500) return 88;
-          if (int >= 500) return 87;
-          if (G.gauge <= 35) return 85;
-          return 86;
-        }
-        if (w === 'isekai') {
-          if (isDead) return G.gauge < 20 ? 93 : 92;
-          if (topStatVal >= 3000 || maxCount >= 1) return 100;
-          if (G.money >= 500000 && topStatVal >= 500) return 99;
-          if (G.gauge >= 85 && int >= 800) return 98;
-          if (luk >= str && luk >= int && luk >= dex) return 97;
-          if (dex >= str && dex >= int) return 96;
-          if (int >= str) return 95;
-          return 94;
-        }
-        return 75;
-      }
-
-      function triggerEnding(isDead) {
-        G.ended = true;
-        const endId = evaluateEnding(isDead);
-        const endObj = ENDINGS.find(e => e.id === endId) || ENDINGS[0];
-        G.lastEnding = endObj;
-
-        if (!save.endings.includes(endId)) {
-          save.endings.push(endId);
-        }
-        save.plays++;
-        persistSave();
-
-        SFX.ending(isDead);
-        showEndingModal(endObj);
-      }
-
-      function showEndingModal(endObj) {
-        $('res-rarity').className = `rarity-badge r-${endObj.rarity}`;
-        $('res-rarity').textContent = endObj.rarity;
-        $('res-no').textContent = `No.${String(endObj.id).padStart(3, '0')}`;
-        $('res-title').textContent = endObj.title;
-        $('res-tags').textContent = endObj.tags;
-        $('res-desc').textContent = endObj.desc;
-
-        const dataUrl = generateShareCard(endObj);
-        $('share-img-preview').src = dataUrl;
-
-        $('btn-share-x').onclick = () => {
-          const wName = WORLDS[G.world] ? WORLDS[G.world].name : '日常生活';
-          const text = `【世界線20DAYS】${wName}で結末に到達！\nEnding No.${String(endObj.id).padStart(3,'0')} [${endObj.rarity}]『${endObj.title}』\nSTR:${G.stats.str} INT:${G.stats.int} DEX:${G.stats.dex} LUK:${G.stats.luk}\n図鑑:${save.endings.length}/100\n\n#世界線20DAYS #サバイバル9999`;
-          window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
-        };
-        $('btn-save-png').onclick = () => {
-          const a = document.createElement('a');
-          a.href = dataUrl;
-          a.download = `sekaisen20days_no${String(endObj.id).padStart(3,'0')}.png`;
-          a.click();
-          toast('🖼️ 戦績画像を保存しました！');
-        };
-
-        $('result-overlay').classList.remove('hidden');
-      }
-
-      // =========================================================================
-      // 12. 1200x630 X Share Card PNG Generator
-      // =========================================================================
-      function generateShareCard(endObj) {
-        const c = $('share-canvas');
-        const ctx = c.getContext('2d');
-        const W = 1200, H = 630;
-        const wObj = WORLDS[G.world] || WORLDS.daily;
-
-        const bg = ctx.createLinearGradient(0, 0, W, H);
-        bg.addColorStop(0, '#0b1020');
-        bg.addColorStop(1, '#1a1030');
-        ctx.fillStyle = bg;
-        ctx.fillRect(0, 0, W, H);
-
-        // Accent Border
-        ctx.strokeStyle = wObj.color;
-        ctx.lineWidth = 10;
-        ctx.strokeRect(18, 18, W - 36, H - 36);
-
-        // Header
-        ctx.fillStyle = wObj.color;
-        ctx.font = '900 28px sans-serif';
-        ctx.fillText(`世界線20DAYS ― 9999サバイバル ―  |  ${wObj.icon} ${wObj.name}`, 56, 78);
-
-        // Ending Number & Rarity
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = '900 36px monospace';
-        ctx.fillText(`ENDING No.${String(endObj.id).padStart(3, '0')}  [${endObj.rarity}]`, 56, 150);
-
-        // Title
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '900 56px sans-serif';
-        ctx.fillText(endObj.title, 56, 232);
-
-        // Tags & Money
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '700 26px sans-serif';
-        ctx.fillText(`系統: ${endObj.tags}   /   最終所持金: ${formatMoney(G.money)}   /   図鑑: ${save.endings.length}/100`, 56, 290);
-
-        // 4 Stats Boxes
-        const statList = [
-          { k:'STR', v:G.stats.str },
-          { k:'INT', v:G.stats.int },
-          { k:'DEX', v:G.stats.dex },
-          { k:'LUK', v:G.stats.luk }
-        ];
-        statList.forEach((s, i) => {
-          const x = 56 + i * 276;
-          const y = 345;
-          ctx.fillStyle = 'rgba(255,255,255,0.06)';
-          ctx.fillRect(x, y, 254, 155);
-          ctx.strokeStyle = s.v >= 9999 ? '#ffd700' : 'rgba(255,255,255,0.18)';
-          ctx.lineWidth = s.v >= 9999 ? 4 : 2;
-          ctx.strokeRect(x, y, 254, 155);
-
-          ctx.fillStyle = '#94a3b8';
-          ctx.font = '800 24px monospace';
-          ctx.fillText(s.k, x + 22, y + 42);
-
-          if (s.v >= 9999) {
-            const rg = ctx.createLinearGradient(x, y, x + 240, y);
-            rg.addColorStop(0, '#ff3366');
-            rg.addColorStop(0.5, '#ffd700');
-            rg.addColorStop(1, '#00ff88');
-            ctx.fillStyle = rg;
-          } else if (s.v >= 1000) {
-            ctx.fillStyle = '#fbbf24';
-          } else if (s.v >= 100) {
-            ctx.fillStyle = '#38bdf8';
-          } else {
-            ctx.fillStyle = '#ffffff';
-          }
-          ctx.font = '900 58px monospace';
-          ctx.fillText(String(s.v), x + 22, y + 118);
-
-          if (s.v >= 9999) {
-            ctx.fillStyle = '#ffd700';
-            ctx.font = '900 18px monospace';
-            ctx.fillText('LIMIT BREAK!', x + 22, y + 144);
-          }
-        });
-
-        ctx.fillStyle = '#64748b';
-        ctx.font = '700 22px sans-serif';
-        ctx.fillText('#世界線20DAYS  #サバイバル9999', 56, 572);
-
-        return c.toDataURL('image/png');
-      }
-
-      // =========================================================================
-      // 13. UI Rendering
-      // =========================================================================
-      function updateMetaUI() {
-        $('hdr-dex-cnt').textContent = `${save.endings.length}/100`;
-        $('title-dex').textContent = `${save.endings.length} / 100`;
-        $('title-worlds').textContent = `${save.worlds.length} / 9`;
-      }
-
-      function renderHUD() {
-        const w = WORLDS[G.world] || WORLDS.daily;
-        $('hdr-day').textContent = `DAY ${G.day}/20`;
-        $('hdr-world').textContent = `${w.icon} ${w.name}`;
-
-        $('val-hp-txt').textContent = `${G.hp}/100`;
-        $('bar-hp').style.width = `${G.hp}%`;
-        $('bar-hp').style.background = G.hp <= 25 ? '#ef4444' : (G.hp <= 55 ? '#f59e0b' : '#22c55e');
-
-        $('val-money').textContent = formatMoney(G.money);
-        $('val-money').style.color = G.money < 0 ? '#ef4444' : (G.money >= 100000000 ? '#ffd700' : '#f8fafc');
-
-        $('lbl-gauge').textContent = w.gauge;
-        $('val-gauge-txt').textContent = G.gauge;
-        $('bar-gauge').style.width = `${G.gauge}%`;
-        $('bar-gauge').style.background = w.id === 'lottery' ? (G.gauge >= 70 ? '#ef4444' : '#f59e0b') : 'var(--accent)';
-
-        ['str','int','dex','luk'].forEach(k => {
-          const val = G.stats[k];
-          const t = statTier(val);
-          $(`card-${k}`).className = `stat-card ${t.cls}`;
-          $(`val-${k}`).textContent = val;
-          $(`rank-${k}`).textContent = t.name;
-        });
-
-        // Tags strip
-        const strip = $('tags-strip');
-        strip.innerHTML = '';
-        G.items.forEach(it => {
-          const s = document.createElement('span'); s.className = 'chip item'; s.textContent = `🎒${it}`; strip.appendChild(s);
-        });
-        G.buffs.forEach(b => {
-          const s = document.createElement('span'); s.className = 'chip buff'; s.textContent = `🔄${b.label}`; strip.appendChild(s);
-        });
-        G.statuses.forEach(st => {
-          const s = document.createElement('span'); s.className = 'chip status'; s.textContent = `⚠️${st}`; strip.appendChild(s);
-        });
-
-        // Forecast
-        const fb = $('forecast-bar');
-        fb.innerHTML = '';
-        G.forecast.forEach(f => {
-          const d = document.createElement('div');
-          d.className = 'fc-item';
-          d.innerHTML = `<div class="fc-day">DAY ${f.day}</div><div class="fc-txt">${f.icon} ${f.title}</div>`;
-          fb.appendChild(d);
-        });
-      }
-
-      function renderChoices() {
-        const list = $('choices-list');
-        list.innerHTML = '';
-        let choices;
-        if (G.todayEvent) {
-          $('story-badge').className = 'story-badge event';
-          $('story-badge').textContent = '🎲 突発イベント発生！';
-          $('story-title').textContent = G.todayEvent.title;
-          $('story-desc').textContent = G.todayEvent.desc;
-          choices = G.todayEvent.choices;
-        } else if (G.day <= 5) {
-          $('story-badge').className = 'story-badge';
-          $('story-badge').textContent = `日常フェーズ（分岐まであと${6 - G.day}日）`;
-          $('story-title').textContent = `${G.day}日目の朝 — 今日はどう過ごす？`;
-          $('story-desc').textContent = '選んだ行動・所持金・アイテムによって、6日目に突入する世界線（全9種）が変わります。';
-          choices = getDailyActions();
-        } else {
-          const isOD = G.day >= 14;
-          $('story-badge').className = isOD ? 'story-badge od' : 'story-badge';
-          $('story-badge').textContent = isOD ? '🔥 オーバードライブ解禁（9999狙い）' : `${WORLDS[G.world].icon} サバイバル ${G.day}日目`;
-          $('story-title').textContent = `${WORLDS[G.world].name} — ${G.day}日目の決断`;
-          $('story-desc').textContent = isOD ? '終盤突入！乗算コンボや能力変換で9999 LIMIT BREAKを狙え！' : '体力を管理しつつ、投資（複利バフ）とリスク行動を使い分けろ。';
-          choices = getWorldActions();
-        }
-
-        choices.forEach(ch => {
-          const btn = document.createElement('button');
-          btn.className = 'choice-btn' + (ch.od ? ' od-card' : '');
-          const tagsHtml = (ch.tags || []).map(t => {
-            let cls = 'ctag';
-            if (t.includes('×') || t.includes('変換')) cls += ' mult';
-            else if (t.includes('複利')) cls += ' buff';
-            else if (t.includes('-') && !t.includes('警戒')) cls += ' cost';
-            else if (t.includes('🎲') || t.includes('LUK') || t.includes('レア')) cls += ' luck';
-            return `<span class="${cls}">${t}</span>`;
-          }).join('');
-          btn.innerHTML = `
-            <div class="choice-top"><span class="choice-title">${ch.title}</span></div>
-            <div class="choice-desc">${ch.desc}</div>
-            <div class="choice-tags">${tagsHtml}</div>
-          `;
-          btn.onclick = () => executeChoice(ch);
-          list.appendChild(btn);
-        });
-      }
-
-      function renderAll() {
-        renderHUD();
-        renderChoices();
-      }
-
-      // =========================================================================
-      // 14. Encyclopedia (Dex) UI
-      // =========================================================================
-      let currentDexTab = 'common';
-      function openDex() {
-        $('dex-progress').textContent = `${save.endings.length}/100`;
-        $('dex-bar').style.width = `${save.endings.length}%`;
-
-        const tabsDef = [
-          { id:'common', label:'共通/9999' },
-          { id:'island', label:'🏝️無人島' },
-          { id:'room', label:'🚪ワンルーム' },
-          { id:'shelter', label:'☢️シェルター' },
-          { id:'space', label:'🚀宇宙船' },
-          { id:'arena', label:'🥊格闘技場' },
-          { id:'sengoku', label:'⚔️戦国' },
-          { id:'normal', label:'🏢日常' },
-          { id:'lottery', label: save.worlds.includes('lottery') ? '★100億円' : '🔒 ???', locked: !save.worlds.includes('lottery') },
-          { id:'isekai', label: save.worlds.includes('isekai') ? '★異世界' : '🔒 ???', locked: !save.worlds.includes('isekai') }
-        ];
-
-        const tabsEl = $('dex-tabs');
-        tabsEl.innerHTML = '';
-        tabsDef.forEach(t => {
-          const b = document.createElement('button');
-          b.className = 'dex-tab' + (currentDexTab === t.id ? ' active' : '');
-          b.textContent = t.label;
-          b.onclick = () => {
-            if (t.locked) { toast('🔒 まだ到達していない★レア世界線です！'); return; }
-            currentDexTab = t.id;
-            openDex();
-          };
-          tabsEl.appendChild(b);
-        });
-
-        const listEl = $('dex-list');
-        listEl.innerHTML = '';
-        ENDINGS.filter(e => e.world === currentDexTab).forEach(e => {
-          const unlocked = save.endings.includes(e.id);
-          const div = document.createElement('div');
-          div.className = 'dex-item' + (unlocked ? '' : ' locked');
-          if (unlocked) {
-            div.innerHTML = `
-              <div><span class="rarity-badge r-${e.rarity}">${e.rarity}</span><b>No.${String(e.id).padStart(3,'0')} ${e.title}</b></div>
-              <div style="font-size:0.72rem;color:#94a3b8;margin-top:2px;">${e.tags} — タップで詳細＆シェア</div>
-            `;
-            div.onclick = () => {
-              $('dex-overlay').classList.add('hidden');
-              showEndingModal(e);
-            };
-          } else {
-            div.innerHTML = `
-              <div><span class="rarity-badge r-${e.rarity}">${e.rarity}</span><b>No.${String(e.id).padStart(3,'0')} ？？？？？</b></div>
-              <div style="font-size:0.7rem;color:#64748b;margin-top:2px;">ヒント: ${e.hint}</div>
-            `;
-          }
-          listEl.appendChild(div);
-        });
-
-        if (save.plays >= 1) {
-          $('dex-hints-box').style.display = 'block';
-          $('dex-hints-text').textContent = '★100億円：1〜5日目に「神社参拝＆宝くじ」でLUK上げ ／ ★異世界転生：「深夜創作」で睡眠不足＋体力低下 ／ 借金(所持金マイナス)で地下格闘技場！';
-        } else {
-          $('dex-hints-box').style.display = 'none';
-        }
-
-        $('dex-overlay').classList.remove('hidden');
-      }
-
-      // =========================================================================
-      // 15. Start / Reset Game & Event Bindings
-      // =========================================================================
-      function startNewGame() {
-        SFX.init(); SFX.click();
-        G.day = 1;
-        G.world = 'daily';
-        document.body.setAttribute('data-world', 'daily');
-        G.hp = 80;
-        G.money = 30000;
-        G.gauge = 50;
-        G.stats = { str: rand(5,9), int: rand(5,9), dex: rand(5,9), luk: rand(5,9) };
-        G.items = [];
-        G.statuses = [];
-        G.buffs = [];
-        G.tendency = { island:0, room:0, shelter:0, space:0, arena:0, sengoku:0 };
-        G.flags = {};
-        G.todayEvent = null;
-        G.ended = false;
-        $('last-log').style.display = 'none';
-        $('title-overlay').classList.add('hidden');
-        $('result-overlay').classList.add('hidden');
-        $('cutin-overlay').classList.add('hidden');
-        generateForecast();
-        renderAll();
-      }
-
-      // Bindings
-      $('btn-start').onclick = startNewGame;
-      $('btn-replay').onclick = startNewGame;
-      $('btn-cutin-go').onclick = () => {
-        $('cutin-overlay').classList.add('hidden');
-        G.todayEvent = null;
-        renderAll();
-      };
-      $('btn-dex').onclick = openDex;
-      $('btn-title-dex').onclick = openDex;
-      $('btn-res-dex').onclick = () => { $('result-overlay').classList.add('hidden'); openDex(); };
-      $('btn-dex-close').onclick = () => $('dex-overlay').classList.add('hidden');
-
-      $('btn-mute').onclick = () => {
-        SFX.muted = !SFX.muted;
-        $('btn-mute').textContent = SFX.muted ? '🔇' : '🔊';
-        toast(SFX.muted ? '🔇 サウンド OFF' : '🔊 サウンド ON');
-      };
-
-      // Debug Panel
-      $('btn-debug').onclick = () => $('debug-panel').classList.toggle('hidden');
-      $('dbg-close').onclick = () => $('debug-panel').classList.add('hidden');
-      document.querySelectorAll('[data-warp]').forEach(btn => {
-        btn.onclick = () => {
-          $('title-overlay').classList.add('hidden');
-          $('result-overlay').classList.add('hidden');
-          G.ended = false;
-          enterWorld(btn.dataset.warp);
-          generateForecast();
-          renderHUD();
-          $('debug-panel').classList.add('hidden');
-        };
-      });
-      $('dbg-day19').onclick = () => { G.day = 19; G.todayEvent = null; generateForecast(); renderAll(); toast('⏩ 19日目へジャンプしました'); };
-      $('dbg-force-ev').onclick = () => { G.todayEvent = maybeBuildRandomEvent(true); renderChoices(); toast('🎲 ランダムイベントを強制発生'); };
-      $('dbg-add100').onclick = () => { ['str','int','dex','luk'].forEach(k => applyStatDelta(k, 100)); renderHUD(); };
-      $('dbg-mul5').onclick = () => { ['str','int','dex','luk'].forEach(k => applyStatMult(k, 5)); renderHUD(); };
-      $('dbg-max9999').onclick = () => { ['str','int','dex','luk'].forEach(k => applyStatDelta(k, 9999)); renderHUD(); };
-      $('dbg-hp5').onclick = () => { G.hp = 5; renderHUD(); toast('💀 HPを5にしました'); };
-      $('dbg-m1m').onclick = () => { G.money += 1000000; renderHUD(); };
-      $('dbg-debt').onclick = () => { G.money = -500000; renderHUD(); };
-      $('dbg-m100b').onclick = () => { G.money = 10000000000; renderHUD(); };
-      $('dbg-unlock-all').onclick = () => {
-        save.endings = ENDINGS.map(e => e.id);
-        save.worlds = Object.keys(WORLDS).filter(k => k !== 'daily');
-        save.plays = Math.max(1, save.plays);
-        persistSave();
-        toast('📖 全100エンディング＆全9世界を図鑑開放しました！');
-      };
-      $('dbg-reset').onclick = () => {
-        localStorage.removeItem(SAVE_KEY);
-        save = { endings:[], worlds:[], plays:0 };
-        persistSave();
-        toast('🗑 セーブデータを初期化しました');
-      };
-
-      // Boot
-      window.onload = () => {
-        updateMetaUI();
-        generateForecast();
-        renderHUD();
-      };
-    })();
-  </script>
+    };
+  }
+
+  for (let i = 0; i < 4; i++) {
+    const btn = $('c' + i);
+    const ch = currentChoices[i];
+    btn.querySelector('.choice-icon').textContent = ch.icon;
+    btn.querySelector('.choice-label').textContent = ch.label;
+    btn.classList.toggle('event-choice', !!ch.isEvent);
+  }
+}
+
+function choose(idx) {
+  if (busy || !G) return;
+  busy = true;
+  const ch = currentChoices[idx];
+  SFX.tap();
+
+  // Execute action
+  const hpBefore = G.hp;
+  const msg = ch.fn(G);
+  G.mult = +(G.mult + 0.06).toFixed(2);
+
+  if (G.hp < hpBefore - 15) { SFX.bad(); shakeScreen(); flashScreen('rgba(244,63,94,0.28)'); }
+  else { SFX.good(); burstParticles(WORLDS[G.world].color, 14); }
+
+  $('stage-emoji').textContent = ch.icon;
+  $('stage-emoji').style.transform = 'scale(1.25)';
+  setTimeout(() => { $('stage-emoji').style.transform = 'scale(1)'; }, 180);
+  $('stage-msg').textContent = msg;
+  updateHUD();
+
+  // Check HP 0 death
+  if (G.hp <= 0) {
+    setTimeout(() => { busy = false; finishGame(true); }, 550);
+    return;
+  }
+
+  // Advance day
+  if (G.day >= 20) {
+    setTimeout(() => { busy = false; finishGame(false); }, 550);
+    return;
+  }
+
+  G.day++;
+
+  setTimeout(() => {
+    if (G.day === 6) {
+      enterWorld(decideWorldOnDay6());
+    } else if (G.day >= 8 && rand() < 0.16) {
+      triggerChaosEvent();
+    }
+    updateHUD();
+    nextChoices();
+    busy = false;
+  }, 420);
+}
+
+// =========================================================================
+// 8. ENDING EVALUATION (UNCOLLECTED PRIORITY LOGIC)
+// =========================================================================
+function evaluateEnding(isDead) {
+  const s = G.s;
+  const maxStat = Math.max(s.str, s.int, s.dex, s.luk);
+  const maxCount = ['str','int','dex','luk'].filter(k => s[k] >= 9999).length;
+  const candidates = [];
+
+  if (isDead) {
+    if (G.day <= 5) return ENDINGS.find(e => e.id === 1);
+    const worldDeath = ENDINGS.find(e => e.w === G.world && e.cat === '珍死');
+    return worldDeath || ENDINGS[0];
+  }
+
+  // 9999 Transcendence endings
+  if (maxCount >= 2) candidates.push(5);
+  if (s.str >= 9999) candidates.push(2);
+  if (s.int >= 9999) candidates.push(3);
+  if (s.dex >= 9999 || s.luk >= 9999) candidates.push(4);
+
+  // World-specific endings
+  const wEnds = ENDINGS.filter(e => e.w === G.world && e.cat !== '珍死');
+  wEnds.forEach(e => {
+    if (e.cat === '通常') candidates.push(e.id);
+    if (e.cat === '超越' && maxStat >= 2000) candidates.push(e.id);
+    if (e.cat === 'ビルド' && maxStat >= 450) candidates.push(e.id);
+    if (e.cat === '隠し' && (s.luk >= 200 || s.int >= 250)) candidates.push(e.id);
+    if (e.cat === 'ネタ') candidates.push(e.id);
+  });
+
+  // Low HP survival special
+  if (G.hp <= 25) {
+    const lowHpEnd = ENDINGS.find(e => e.w === G.world && e.hint.includes('体力'));
+    if (lowHpEnd) candidates.push(lowHpEnd.id);
+  }
+
+  // Deduplicate & Prioritize UNCOLLECTED endings!
+  const uniqueIds = [...new Set(candidates)];
+  const uncollected = uniqueIds.filter(id => !memSave.endings.includes(id));
+  const pool = uncollected.length > 0 ? uncollected : uniqueIds;
+  const chosenId = pool.length > 0 ? pick(pool) : 73;
+  return ENDINGS.find(e => e.id === chosenId) || ENDINGS[0];
+}
+
+function finishGame(isDead) {
+  const endObj = evaluateEnding(isDead);
+  const isNew = !memSave.endings.includes(endObj.id);
+  if (isNew) memSave.endings.push(endObj.id);
+  memSave.plays++;
+  persistSave();
+
+  const lines = build3LineChronicle(endObj);
+  $('res-emoji').textContent = endObj.e;
+  $('res-no').textContent = `No.${String(endObj.id).padStart(3,'0')} [${endObj.cat}]${isNew ? ' ✨NEW!' : ''}`;
+  $('res-title').textContent = endObj.title;
+  $('res-desc').textContent = endObj.desc;
+  $('res-chronicle').innerHTML = lines.map(l => `<div class="chronicle-line">${l}</div>`).join('');
+
+  const dataUrl = generateShareCard(endObj, lines);
+  $('share-img-preview').src = dataUrl;
+
+  $('btn-share-x').onclick = () => {
+    const dailyTag = G.isDaily ? `📅${G.dailyDate} ` : '';
+    const txt = `${dailyTag}『20日間生きてみた』\n${lines.join('\n')}\n\n結果：【No.${String(endObj.id).padStart(3,'0')} ${endObj.title}】\nSTR:${G.s.str} INT:${G.s.int} DEX:${G.s.dex} LUK:${G.s.luk} (図鑑${memSave.endings.length}/100)\n#20日間生きてみた`;
+    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+  };
+  $('btn-save-png').onclick = () => {
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `20days_no${String(endObj.id).padStart(3,'0')}.png`;
+    a.click();
+    showToast('🖼 画像を保存しました！');
+  };
+
+  $('result-screen').classList.remove('hidden');
+}
+
+// =========================================================================
+// 9. 1200x630 PNG SHARE CARD GENERATOR
+// =========================================================================
+function generateShareCard(endObj, lines) {
+  const c = $('share-canvas');
+  const ctx = c.getContext('2d');
+  const W = 1200, H = 630;
+  const w = WORLDS[G.world] || WORLDS.daily;
+
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, '#070b14');
+  grad.addColorStop(1, '#16102b');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = w.color;
+  ctx.lineWidth = 12;
+  ctx.strokeRect(18, 18, W - 36, H - 36);
+
+  // Header
+  ctx.fillStyle = w.color;
+  ctx.font = '900 30px sans-serif';
+  ctx.fillText(`20日間生きてみた  |  ${w.icon} ${w.name}`, 56, 76);
+
+  if (G.isDaily) {
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillRect(W - 310, 40, 250, 44);
+    ctx.fillStyle = '#000';
+    ctx.font = '900 24px sans-serif';
+    ctx.fillText(`📅 ${G.dailyDate}`, W - 285, 70);
+  }
+
+  // Ending Title
+  ctx.fillStyle = '#fbbf24';
+  ctx.font = '900 28px monospace';
+  ctx.fillText(`No.${String(endObj.id).padStart(3,'0')}  [${endObj.cat}]`, 56, 134);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 54px sans-serif';
+  ctx.fillText(`${endObj.e} ${endObj.title}`, 56, 200);
+
+  // 3-Line Chronicle Box
+  ctx.fillStyle = 'rgba(255,255,255,0.06)';
+  ctx.fillRect(56, 234, W - 112, 206);
+  ctx.strokeStyle = 'rgba(56,189,248,0.45)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(56, 234, W - 112, 206);
+
+  ctx.fillStyle = '#e2e8f0';
+  ctx.font = '800 30px sans-serif';
+  lines.forEach((line, i) => {
+    ctx.fillText(line, 84, 294 + i * 58);
+  });
+
+  // Footer Stats
+  const stats = [
+    ['STR', G.s.str], ['INT', G.s.int], ['DEX', G.s.dex], ['LUK', G.s.luk]
+  ];
+  stats.forEach(([k, v], i) => {
+    const x = 56 + i * 215;
+    ctx.fillStyle = v >= 9999 ? '#fbbf24' : '#38bdf8';
+    ctx.font = '900 32px monospace';
+    ctx.fillText(`${k} ${v >= 9999 ? '9999★' : v}`, x, 505);
+  });
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '800 26px sans-serif';
+  ctx.fillText(`所持金：${formatMoney(G.money)}   /   図鑑：${memSave.endings.length}/100`, 56, 560);
+
+  ctx.fillStyle = w.color;
+  ctx.font = '900 28px sans-serif';
+  ctx.fillText('#20日間生きてみた', W - 320, 560);
+
+  return c.toDataURL('image/png');
+}
+
+// =========================================================================
+// 10. UI RENDERING, VISUAL FX & DEX
+// =========================================================================
+function updateHUD() {
+  if (!G) return;
+  const w = WORLDS[G.world] || WORLDS.intro;
+  document.documentElement.style.setProperty('--accent', w.color);
+  $('hud-day').textContent = `DAY ${G.day}/20`;
+  $('hud-world').textContent = `${w.icon} ${w.name}`;
+
+  $('hp-bar').style.width = `${G.hp}%`;
+  $('hp-bar').style.background = G.hp <= 25
+    ? 'linear-gradient(90deg, #dc2626, #f43f5e)'
+    : 'linear-gradient(90deg, #16a34a, #4ade80)';
+  $('hp-text').textContent = `HP ${G.hp} / 100`;
+
+  $('money-val').textContent = formatMoney(G.money);
+  $('money-val').classList.toggle('debt', G.money < 0);
+
+  ['str','int','dex','luk'].forEach(k => {
+    const v = G.s[k];
+    const numEl = $('val-' + k);
+    const cellEl = $('cell-' + k);
+    numEl.textContent = v >= 9999 ? 'MAX' : v.toLocaleString();
+    numEl.className = 'stat-num ' + (v >= 9999 ? 'rank-max' : v >= 5000 ? 'rank-3' : v >= 1000 ? 'rank-2' : v >= 100 ? 'rank-1' : 'rank-0');
+    cellEl.classList.toggle('cell-max', v >= 9999);
+  });
+
+  // Badges
+  let bHtml = `<span class="s-badge trait">特性:${G.trait.name}</span>`;
+  if (G.money < 0) bHtml += `<span class="s-badge debuff">借金</span>`;
+  if (G.mult >= 1.5) bHtml += `<span class="s-badge buff">覚醒×${G.mult.toFixed(1)}</span>`;
+  G.badges.forEach(b => { bHtml += `<span class="s-badge debuff">${b}</span>`; });
+  $('stage-badges').innerHTML = bHtml;
+}
+
+function renderWorldBG(wid) {
+  $('stage-bg').innerHTML = getWorldSVG(wid);
+}
+
+function spawnPopups(list) {
+  const layer = $('popup-layer');
+  list.forEach((p, idx) => {
+    const d = document.createElement('div');
+    d.className = 'float-pop' + (p.big ? ' big' : '');
+    d.style.color = p.color;
+    d.style.left = `${50 + (idx % 2 === 0 ? -12 : 12) + (Math.random()*10-5)}%`;
+    d.style.top = `${52 - idx * 10}%`;
+    d.textContent = p.text;
+    layer.appendChild(d);
+    setTimeout(() => d.remove(), 1200);
+  });
+}
+
+function shakeScreen() {
+  const app = $('app');
+  app.classList.remove('shake');
+  void app.offsetWidth;
+  app.classList.add('shake');
+}
+
+function flashScreen(color) {
+  const fl = $('flash-layer');
+  fl.style.background = color;
+  fl.style.opacity = '1';
+  setTimeout(() => { fl.style.opacity = '0'; }, 180);
+}
+
+function showCutin(icon, sub, title, color, isRare) {
+  $('cutin-icon').textContent = icon;
+  $('cutin-sub').textContent = sub;
+  $('cutin-title').textContent = title;
+  $('cutin-title').style.color = color;
+  $('cutin').classList.add('show');
+  burstParticles(color, isRare ? 50 : 28);
+  setTimeout(() => $('cutin').classList.remove('show'), 1350);
+}
+
+function triggerLimitBreak(statName) {
+  SFX.max();
+  flashScreen('rgba(255,255,255,0.5)');
+  showCutin('🌈', 'LIMIT BREAK!!', `${statName} 9999 カンスト!`, '#fbbf24', true);
+  addChronicle(G.day, `${statName}が9999カンスト突破！`, 5);
+}
+
+function showToast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+// Particle Loop
+const fxC = $('fx-canvas'), fxCtx = fxC.getContext('2d');
+function resizeFX() {
+  const r = $('stage').getBoundingClientRect();
+  fxC.width = r.width; fxC.height = r.height;
+}
+function burstParticles(color, count) {
+  const w = fxC.width || 360, h = fxC.height || 300;
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: w * 0.5, y: h * 0.55,
+      vx: (Math.random() - 0.5) * 9, vy: (Math.random() - 0.7) * 9,
+      size: 3 + Math.random() * 4, color, life: 1
+    });
+  }
+}
+function animFX() {
+  fxCtx.clearRect(0, 0, fxC.width, fxC.height);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.life -= 0.025;
+    if (p.life <= 0) { particles.splice(i, 1); continue; }
+    fxCtx.globalAlpha = p.life;
+    fxCtx.fillStyle = p.color;
+    fxCtx.fillRect(p.x, p.y, p.size, p.size);
+  }
+  fxCtx.globalAlpha = 1;
+  requestAnimationFrame(animFX);
+}
+
+// Dex Rendering
+let currentDexTab = 'common';
+function updateTitleDex() {
+  $('title-dex-cnt').textContent = memSave.endings.length;
+}
+function openDex() {
+  $('dex-progress').textContent = `${memSave.endings.length} / 100`;
+  const tabs = [
+    { id:'common', label:'共通' },
+    { id:'island', label:'無人島' },
+    { id:'room', label:'ワンルーム' },
+    { id:'shelter', label:'シェルター' },
+    { id:'space', label:'宇宙船' },
+    { id:'arena', label:'格闘技場' },
+    { id:'sengoku', label:'戦国' },
+    { id:'daily', label:'日常' },
+    { id:'lottery', label: memSave.worlds.includes('lottery') ? '★100億' : '🔒 ???' },
+    { id:'isekai', label: memSave.worlds.includes('isekai') ? '★異世界' : '🔒 ???' }
+  ];
+  $('dex-tabs').innerHTML = tabs.map(t =>
+    `<button class="dex-tab ${currentDexTab===t.id?'active':''}" data-tab="${t.id}">${t.label}</button>`
+  ).join('');
+  $('dex-tabs').querySelectorAll('.dex-tab').forEach(b => {
+    b.onclick = () => { currentDexTab = b.dataset.tab; openDex(); };
+  });
+
+  const list = ENDINGS.filter(e => e.w === currentDexTab);
+  $('dex-list').innerHTML = list.map(e => {
+    const unlocked = memSave.endings.includes(e.id);
+    return `<div class="dex-item ${unlocked?'':'locked'}">
+      <div class="dex-item-top">
+        <span>No.${String(e.id).padStart(3,'0')} ${unlocked ? `${e.e} ${e.title}` : '？？？'}</span>
+        <span style="color:var(--accent);">[${e.cat}]</span>
+      </div>
+      <div class="dex-item-sub">${unlocked ? e.desc : `ヒント：${e.hint}`}</div>
+    </div>`;
+  }).join('');
+  $('dex-screen').classList.remove('hidden');
+}
+
+// =========================================================================
+// 11. EVENT WIRING & VERIFY PANEL
+// =========================================================================
+function init() {
+  resizeFX();
+  window.addEventListener('resize', resizeFX);
+  updateTitleDex();
+  renderWorldBG('intro');
+  requestAnimationFrame(animFX);
+
+  $('btn-start').onclick = () => startGame(false);
+  $('btn-daily').onclick = () => startGame(true);
+  $('btn-again').onclick = () => startGame(G ? G.isDaily : false);
+  $('btn-title-dex').onclick = openDex;
+  $('btn-dex').onclick = openDex;
+  $('btn-dex-close').onclick = () => $('dex-screen').classList.add('hidden');
+
+  $('btn-mute').onclick = () => {
+    SFX.muted = !SFX.muted;
+    $('btn-mute').textContent = SFX.muted ? '🔇' : '🔊';
+  };
+
+  for (let i = 0; i < 4; i++) {
+    $('c' + i).onclick = () => choose(i);
+  }
+
+  // Verify Panel
+  const openVerify = () => $('verify-screen').classList.remove('hidden');
+  $('btn-verify').onclick = openVerify;
+  $('btn-title-verify').onclick = openVerify;
+  $('btn-verify-close').onclick = () => $('verify-screen').classList.add('hidden');
+
+  const warpKeys = ['island','room','shelter','space','arena','sengoku','daily','lottery','isekai'];
+  $('dbg-warps').innerHTML = warpKeys.map(k =>
+    `<button class="dbg-btn" data-w="${k}">${WORLDS[k].icon} ${WORLDS[k].name}</button>`
+  ).join('');
+  $('dbg-warps').querySelectorAll('.dbg-btn').forEach(b => {
+    b.onclick = () => {
+      if (!G) startGame(false);
+      $('verify-screen').classList.add('hidden');
+      $('title-screen').classList.add('hidden');
+      G.day = 6;
+      enterWorld(b.dataset.w);
+      nextChoices();
+    };
+  });
+
+  $('dbg-chaos').onclick = () => { if (!G) startGame(false); $('verify-screen').classList.add('hidden'); triggerChaosEvent(); };
+  $('dbg-9999').onclick = () => {
+    if (!G) startGame(false);
+    $('verify-screen').classList.add('hidden');
+    G.s = { str:9999, int:9999, dex:9999, luk:9999 };
+    updateHUD();
+    triggerLimitBreak('ALL');
+  };
+  $('dbg-day19').onclick = () => {
+    if (!G) startGame(false);
+    $('verify-screen').classList.add('hidden');
+    G.day = 19;
+    updateHUD();
+    nextChoices();
+    showToast('⏩ 19日目へスキップ');
+  };
+  $('dbg-hp0').onclick = () => {
+    if (!G) startGame(false);
+    $('verify-screen').classList.add('hidden');
+    G.hp = 0;
+    updateHUD();
+    finishGame(true);
+  };
+  $('dbg-alldex').onclick = () => {
+    memSave.endings = ENDINGS.map(e => e.id);
+    memSave.worlds = warpKeys.slice();
+    persistSave();
+    showToast('📖 全100種アンロック！');
+  };
+  $('dbg-reset').onclick = () => {
+    memSave = { endings: [], worlds: [], plays: 0 };
+    persistSave();
+    showToast('🗑 データを初期化しました');
+  };
+}
+
+window.onload = init;
+})();
+</script>
 </body>
 </html>
