@@ -6,671 +6,547 @@
 <title>20日間生きてみた</title>
 <style>
   :root {
-    --bg: #0a0b0e;
-    --surface: rgba(18, 20, 26, 0.86);
-    --surface-2: rgba(28, 32, 42, 0.92);
-    --border: rgba(255, 255, 255, 0.14);
-    --border-strong: rgba(255, 255, 255, 0.34);
-    --text: #f2f4f8;
-    --muted: #848d9f;
-    --accent: #e2e8f0;
-    --accent-dim: rgba(226, 232, 240, 0.14);
-    --up: #34d399;
-    --down: #f43f5e;
-    --gold: #eab308;
+    --bg-outer: #05060a;
+    --bg-frame: #0c1020;
+    --win-bg: #111833;
+    --win-bg-2: #19244a;
+    --win-border: #eef2ff;
+    --win-shadow: #060914;
+    --text: #f4f7ff;
+    --muted: #93a3c7;
+    --accent: #facc15;
+    --up: #4ade80;
+    --down: #fb7185;
     --cyan: #38bdf8;
-    --font-main: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
-    --font-serif: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "MS PMincho", Georgia, serif;
+    --gold: #facc15;
+    --font-ui: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    --world-font: var(--font-main);
-    --world-style: normal;
   }
 
-  /* ==================== WORLD THEMES ==================== */
-  body[data-world="intro"] {
-    --bg: #0a0b0f; --surface: rgba(18, 20, 26, 0.84); --surface-2: rgba(28, 32, 42, 0.92);
-    --accent: #e2e8f0; --accent-dim: rgba(226, 232, 240, 0.12);
-    --world-font: var(--font-main); --world-style: normal;
-  }
-  body[data-world="island"] {
-    --bg: #071422; --surface: rgba(11, 29, 48, 0.84); --surface-2: rgba(17, 42, 68, 0.92);
-    --accent: #e6d3a3; --accent-dim: rgba(230, 211, 163, 0.16);
-    --world-font: var(--font-main); --world-style: normal;
-  }
-  body[data-world="room"] {
-    --bg: #101319; --surface: rgba(22, 27, 36, 0.86); --surface-2: rgba(31, 38, 50, 0.92);
-    --accent: #a5c4d4; --accent-dim: rgba(165, 196, 212, 0.16);
-    --world-font: var(--font-mono); --world-style: normal;
-  }
-  body[data-world="shelter"] {
-    --bg: #151412; --surface: rgba(30, 28, 25, 0.86); --surface-2: rgba(42, 38, 34, 0.92);
-    --accent: #f59e0b; --accent-dim: rgba(245, 158, 11, 0.18);
-    --world-font: var(--font-main); --world-style: normal;
-  }
-  body[data-world="space"] {
-    --bg: #04060b; --surface: rgba(10, 15, 25, 0.86); --surface-2: rgba(16, 24, 38, 0.92);
-    --accent: #38bdf8; --accent-dim: rgba(56, 189, 248, 0.18);
-    --world-font: var(--font-mono); --world-style: normal;
-  }
-  body[data-world="arena"] {
-    --bg: #12080a; --surface: rgba(28, 12, 16, 0.86); --surface-2: rgba(42, 18, 24, 0.92);
-    --accent: #ef4444; --accent-dim: rgba(239, 68, 68, 0.2);
-    --world-font: var(--font-main); --world-style: italic;
-  }
-  body[data-world="sengoku"] {
-    --bg: #14100d; --surface: rgba(30, 24, 20, 0.86); --surface-2: rgba(42, 33, 28, 0.92);
-    --accent: #dc2626; --accent-dim: rgba(220, 38, 38, 0.2);
-    --text: #f4efe6;
-    --world-font: var(--font-serif); --world-style: normal;
-  }
-  body[data-world="daily"] {
-    --bg: #101215; --surface: rgba(23, 26, 30, 0.86); --surface-2: rgba(33, 37, 43, 0.92);
-    --accent: #94a3b8; --accent-dim: rgba(148, 163, 184, 0.16);
-    --world-font: var(--font-main); --world-style: normal;
-  }
-  body[data-world="lottery"] {
-    --bg: #090704; --surface: rgba(22, 17, 9, 0.86); --surface-2: rgba(34, 26, 13, 0.92);
-    --accent: #eab308; --accent-dim: rgba(234, 179, 8, 0.22);
-    --text: #fef9e7;
-    --world-font: var(--font-serif); --world-style: normal;
-  }
-  body[data-world="isekai"] {
-    --bg: #08091a; --surface: rgba(16, 18, 44, 0.86); --surface-2: rgba(24, 28, 66, 0.92);
-    --accent: #c4b5fd; --accent-dim: rgba(196, 181, 253, 0.22);
-    --text: #f5f3ff;
-    --world-font: var(--font-serif); --world-style: normal;
-  }
+  /* World Palettes (Classic RPG Window Colors) */
+  body[data-world="intro"]   { --bg-frame: #0c1020; --win-bg: #111936; --win-bg-2: #1b2852; --accent: #93c5fd; }
+  body[data-world="island"]  { --bg-frame: #061a24; --win-bg: #0b2938; --win-bg-2: #123f54; --accent: #fde047; }
+  body[data-world="room"]    { --bg-frame: #11151c; --win-bg: #1a212d; --win-bg-2: #263142; --accent: #7dd3fc; }
+  body[data-world="shelter"] { --bg-frame: #1a1510; --win-bg: #292118; --win-bg-2: #3b2f21; --accent: #fb923c; }
+  body[data-world="space"]   { --bg-frame: #050814; --win-bg: #0a122b; --win-bg-2: #122048; --accent: #38bdf8; }
+  body[data-world="arena"]   { --bg-frame: #1c080c; --win-bg: #2e0d14; --win-bg-2: #47141f; --accent: #f87171; }
+  body[data-world="sengoku"] { --bg-frame: #1a110c; --win-bg: #2b1b13; --win-bg-2: #40281c; --accent: #f87171; }
+  body[data-world="daily"]   { --bg-frame: #12151a; --win-bg: #1d222b; --win-bg-2: #2b3340; --accent: #cbd5e1; }
+  body[data-world="lottery"] { --bg-frame: #171204; --win-bg: #292008; --win-bg-2: #42330c; --accent: #fde047; }
+  body[data-world="isekai"]  { --bg-frame: #110b24; --win-bg: #1d143d; --win-bg-2: #2d205e; --accent: #d8b4fe; }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
 
   html, body {
     width: 100%; height: 100dvh; overflow: hidden;
-    background: #030406; color: var(--text); font-family: var(--world-font);
+    background: var(--bg-outer); color: var(--text); font-family: var(--font-ui);
     display: flex; justify-content: center; align-items: center;
   }
 
+  /* Retro Handheld Frame */
   #app {
     position: relative; width: 100%; max-width: 460px; height: 100dvh; max-height: 880px;
-    background: var(--bg); display: flex; flex-direction: column; overflow: hidden;
-    border-left: 1px solid var(--border); border-right: 1px solid var(--border);
-    box-shadow: 0 0 90px rgba(0, 0, 0, 0.95);
-    transition: background-color 0.45s ease;
+    background: var(--bg-frame); display: flex; flex-direction: column; overflow: hidden;
+    border-left: 3px solid #000; border-right: 3px solid #000;
+    box-shadow: 0 0 0 2px #262e45, 0 0 60px rgba(0, 0, 0, 0.95);
+    transition: background-color 0.35s ease;
   }
 
-  /* Full-Screen Ambient Canvas */
-  #bg-canvas {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    pointer-events: none; z-index: 0; display: block;
+  /* Subtle CRT Scanline Nuance */
+  #crt-overlay {
+    position: absolute; inset: 0; pointer-events: none; z-index: 40;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, 0) 0px,
+      rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.14) 3px,
+      rgba(0, 0, 0, 0.14) 4px
+    );
   }
 
-  /* Zone Edge Glow Frame */
-  #zone-frame {
-    position: absolute; inset: 0; pointer-events: none; z-index: 18;
-    opacity: 0; transition: opacity 0.3s ease;
-  }
-  #zone-frame.zone-1 {
-    opacity: 1;
-    box-shadow: inset 0 0 0 2px rgba(234, 179, 8, 0.78), inset 0 0 36px rgba(234, 179, 8, 0.28);
-    animation: zonePulse1 1.1s ease-in-out infinite alternate;
-  }
-  #zone-frame.zone-2 {
-    opacity: 1;
-    box-shadow: inset 0 0 0 3px rgba(244, 63, 94, 0.92), inset 0 0 54px rgba(234, 179, 8, 0.42);
-    animation: zonePulse2 0.55s ease-in-out infinite alternate;
-  }
-  @keyframes zonePulse1 {
-    from { box-shadow: inset 0 0 0 2px rgba(234, 179, 8, 0.55), inset 0 0 22px rgba(234, 179, 8, 0.18); }
-    to   { box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.95), inset 0 0 46px rgba(234, 179, 8, 0.4); }
-  }
-  @keyframes zonePulse2 {
-    from { box-shadow: inset 0 0 0 2px rgba(244, 63, 94, 0.75), inset 0 0 34px rgba(244, 63, 94, 0.32); }
-    to   { box-shadow: inset 0 0 0 4px rgba(251, 191, 36, 1), inset 0 0 64px rgba(192, 132, 252, 0.45); }
+  /* Classic Double-Border Pixel Window */
+  .rpg-win {
+    background: var(--win-bg);
+    border: 2px solid var(--win-border);
+    box-shadow:
+      inset 0 0 0 2px var(--win-shadow),
+      0 0 0 2px var(--win-shadow),
+      0 4px 0 0 rgba(0, 0, 0, 0.6);
   }
 
   /* Screen Shake & Flash */
-  @keyframes shakeHard {
+  @keyframes shakePx {
     0%, 100% { transform: translate(0, 0); }
-    15% { transform: translate(-8px, 5px); }
-    30% { transform: translate(8px, -6px); }
-    45% { transform: translate(-6px, -4px); }
-    60% { transform: translate(6px, 4px); }
-    75% { transform: translate(-3px, 2px); }
+    20% { transform: translate(-6px, 4px); }
+    40% { transform: translate(6px, -4px); }
+    60% { transform: translate(-4px, -3px); }
+    80% { transform: translate(4px, 3px); }
   }
-  .shake { animation: shakeHard 0.34s cubic-bezier(.36,.07,.19,.97) both; }
+  .shake { animation: shakePx 0.28s steps(4) both; }
 
   #flash-layer {
     position: absolute; inset: 0; pointer-events: none; z-index: 75; opacity: 0;
-    transition: opacity 0.2s ease-out;
+    transition: opacity 0.15s ease-out;
   }
 
-  /* ==================== 1. UPPER HUD AREA (~42%) ==================== */
-  #hud {
-    position: relative; z-index: 10; flex: 0 0 42%; min-height: 256px;
-    padding: 10px 12px 8px;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
-    border-bottom: 1px solid var(--border);
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.14) 100%);
+  /* ==================== 1. TOP SECTION (~33%): RETRO BAR + PIXEL STAGE ==================== */
+  #top-section {
+    flex: 0 0 33%; min-height: 196px; max-height: 280px;
+    padding: 6px 8px 4px; display: flex; flex-direction: column; gap: 5px;
+    position: relative; z-index: 10;
   }
 
-  .hud-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
-  .day-group { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-  .day-line { display: flex; align-items: baseline; gap: 7px; }
-  #hud-day {
-    font-family: var(--font-mono); font-size: 1.32rem; font-weight: 900;
-    letter-spacing: 0.04em; line-height: 1; font-variant-numeric: tabular-nums;
+  /* 1-Line Compact Retro Header Bar */
+  #top-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 5px;
+    padding: 4px 7px; background: var(--win-bg);
+    border: 2px solid var(--win-border);
+    box-shadow: inset 0 0 0 2px #000, 0 2px 0 #000;
+    font-family: var(--font-mono); font-size: 0.7rem; font-weight: 900;
+    white-space: nowrap;
   }
-  #hud-day span { font-size: 0.8rem; color: var(--muted); font-weight: 700; }
-  #hud-daily-tag {
-    font-family: var(--font-mono); font-size: 0.6rem; font-weight: 900;
-    padding: 2px 5px; background: var(--text); color: #050507; display: none;
-  }
-  #hud-daily-tag.show { display: inline-block; }
-
-  .world-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .bar-left { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  #hud-day { color: #fff; letter-spacing: 0.02em; }
   #hud-world {
-    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em;
-    padding: 2px 6px; border: 1px solid var(--accent); color: var(--accent);
-    background: var(--accent-dim); font-style: var(--world-style);
+    background: var(--accent); color: #05070e; padding: 1px 5px;
+    font-family: var(--font-ui); font-size: 0.64rem; font-weight: 900;
+    max-width: 96px; overflow: hidden; text-overflow: ellipsis;
   }
-  #hud-zone-badge {
-    font-family: var(--font-mono); font-size: 0.66rem; font-weight: 900;
-    letter-spacing: 0.06em; padding: 2px 6px; display: none;
+  .bar-mid { display: flex; align-items: center; gap: 6px; flex: 1; justify-content: center; }
+  .hp-wrap { display: flex; align-items: center; gap: 3px; }
+  .hp-lbl { color: var(--up); font-size: 0.64rem; }
+  .hp-px-track {
+    width: 44px; height: 8px; background: #05070e;
+    border: 1px solid #eef2ff; padding: 1px;
   }
-  #hud-zone-badge.z1 {
-    display: inline-block; background: rgba(234, 179, 8, 0.22);
-    border: 1px solid var(--gold); color: #fde047;
-    box-shadow: 0 0 12px rgba(234, 179, 8, 0.45);
-  }
-  #hud-zone-badge.z2 {
-    display: inline-block; background: linear-gradient(90deg, rgba(244,63,94,0.35), rgba(234,179,8,0.35));
-    border: 1px solid #fbbf24; color: #fff;
-    box-shadow: 0 0 16px rgba(244, 63, 94, 0.65);
-  }
-
-  .hud-actions { display: flex; gap: 4px; flex-shrink: 0; }
-  .mini-btn {
-    padding: 4px 8px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
-    color: var(--muted); font-family: var(--font-mono); font-size: 0.66rem; font-weight: 800;
-    letter-spacing: 0.06em; cursor: pointer; transition: border-color 0.15s, color 0.15s;
-  }
-  .mini-btn:active, .mini-btn:hover { border-color: var(--accent); color: var(--text); }
-
-  /* Resources Row */
-  .res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-  .res-card {
-    background: var(--surface); border: 1px solid var(--border);
-    padding: 5px 9px 4px; display: flex; flex-direction: column; gap: 2px;
-  }
-  .res-head { display: flex; justify-content: space-between; align-items: baseline; }
-  .res-lbl { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.12em; color: var(--muted); }
-  .res-val {
-    font-family: var(--font-mono); font-size: 1.04rem; font-weight: 900;
-    font-variant-numeric: tabular-nums; line-height: 1.1;
-  }
-  .res-val.debt { color: var(--down); }
-  .hp-track { width: 100%; height: 4px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-top: 2px; }
-  #hp-bar { height: 100%; width: 80%; background: var(--text); transition: width 0.22s ease, background-color 0.22s; }
+  #hp-bar { height: 100%; width: 80%; background: var(--up); transition: width 0.18s steps(6); }
   #hp-bar.low { background: var(--down); }
+  #val-hp { font-size: 0.68rem; min-width: 20px; text-align: right; }
+  #val-money { color: var(--gold); font-size: 0.68rem; }
+  #val-money.debt { color: var(--down); }
 
-  /* 2x2 Hero Stats Grid */
-  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; flex: 1; }
-  .stat-card {
-    background: var(--surface); border: 1px solid var(--border);
-    padding: 6px 9px 4px; display: flex; flex-direction: column; justify-content: center;
-    transition: border-color 0.25s, box-shadow 0.25s;
+  .bar-right { display: flex; gap: 3px; flex-shrink: 0; }
+  .px-mini-btn {
+    background: var(--win-bg-2); color: #fff;
+    border: 1px solid var(--win-border); box-shadow: 0 2px 0 #000;
+    padding: 2px 5px; font-family: var(--font-ui); font-size: 0.6rem; font-weight: 900;
+    cursor: pointer;
   }
-  .stat-card.cell-max {
-    border-color: var(--gold);
-    box-shadow: inset 0 0 14px rgba(234, 179, 8, 0.24);
-  }
-  .stat-top { display: flex; justify-content: space-between; align-items: baseline; }
-  .stat-lbl {
-    font-family: var(--font-mono); font-size: 0.68rem; font-weight: 800;
-    letter-spacing: 0.14em; color: var(--muted);
-  }
-  .stat-rank-tag {
-    font-family: var(--font-mono); font-size: 0.56rem; font-weight: 900;
-    letter-spacing: 0.08em; color: var(--muted); opacity: 0.8;
-  }
-  .stat-val {
-    font-family: var(--font-mono); font-size: 1.78rem; font-weight: 900;
-    font-variant-numeric: tabular-nums; line-height: 1.05; margin-top: 1px;
-    letter-spacing: -0.02em;
-  }
+  .px-mini-btn:active { transform: translateY(2px); box-shadow: none; }
 
-  /* Stat Rank Styling */
-  .rank-0 { color: var(--text); }
-  .rank-1 { color: var(--cyan); text-shadow: 0 0 12px rgba(56, 189, 248, 0.45); }
-  .rank-2 { color: var(--gold); text-shadow: 0 0 14px rgba(234, 179, 8, 0.5); }
-  @keyframes subtleVibe {
-    0%, 100% { transform: translate(0, 0); }
-    25% { transform: translate(0.7px, -0.5px); }
-    75% { transform: translate(-0.7px, 0.5px); }
+  /* Native 192x84 Pixel Art Live Stage */
+  #stage-frame {
+    position: relative; flex: 1; width: 100%; min-height: 120px;
+    background: #060913;
+    border: 3px solid var(--win-border);
+    box-shadow: inset 0 0 0 2px #000, 0 0 0 2px #000, 0 4px 0 #000;
+    overflow: hidden;
   }
-  .rank-3 {
-    background: linear-gradient(135deg, #f43f5e, #fbbf24);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    animation: subtleVibe 0.28s infinite;
+  #stage-frame.zone-1 {
+    border-color: #facc15;
+    box-shadow: inset 0 0 0 2px #000, 0 0 0 2px #000, 0 0 18px rgba(250, 204, 21, 0.75);
   }
-  @keyframes auroraShimmer {
-    0% { background-position: 0% 50%; }
-    100% { background-position: 200% 50%; }
-  }
-  .rank-max {
-    background: linear-gradient(90deg, #f43f5e, #fbbf24, #34d399, #38bdf8, #c084fc, #f43f5e);
-    background-size: 200% auto;
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    animation: auroraShimmer 1.6s linear infinite;
+  #stage-frame.zone-2 {
+    border-color: #fb7185;
+    box-shadow: inset 0 0 0 2px #000, 0 0 0 2px #000, 0 0 24px rgba(251, 113, 133, 0.9);
   }
 
-  /* Fixed Delta Slot beneath every Resource & Stat */
-  .delta-slot {
-    font-family: var(--font-mono); font-size: 0.74rem; font-weight: 900;
-    font-variant-numeric: tabular-nums; min-height: 1.05em; line-height: 1.05;
-    margin-top: 2px; color: rgba(255, 255, 255, 0.18); letter-spacing: 0.03em;
-  }
-  .delta-slot.d-up { color: var(--up); }
-  .delta-slot.d-down { color: var(--down); }
-  .delta-slot.d-gold { color: var(--gold); }
-  @keyframes deltaPop {
-    0% { transform: scale(1.3); opacity: 0.4; }
-    100% { transform: scale(1); opacity: 1; }
-  }
-  .delta-pop { animation: deltaPop 0.2s cubic-bezier(.16,.84,.44,1); }
-
-  /* ==================== 2. MIDDLE EVENT & DOPAMINE STAGE (~26%) ==================== */
-  #stage {
-    position: relative; z-index: 10; flex: 1 1 26%; min-height: 130px;
-    padding: 10px 16px; display: flex; flex-direction: column; justify-content: center;
-    gap: 6px; overflow: hidden;
+  #pixel-canvas {
+    width: 100%; height: 100%; display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
   }
 
-  /* Burst FX Canvas (Speed lines + Particles inside middle stage) */
-  #fx-canvas {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    pointer-events: none; z-index: 2; display: block;
+  /* Stage Corner Tags (Trait / Zone / Daily) */
+  #stage-tags {
+    position: absolute; top: 4px; left: 5px; right: 5px;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    pointer-events: none; z-index: 4;
   }
+  .st-pill {
+    background: rgba(5, 7, 14, 0.85); border: 1px solid #eef2ff;
+    color: #fff; font-family: var(--font-mono); font-size: 0.58rem; font-weight: 900;
+    padding: 1px 5px; letter-spacing: 0.04em;
+  }
+  .st-pill.z1 { background: #facc15; color: #05070e; border-color: #fff; }
+  .st-pill.z2 { background: #fb7185; color: #fff; border-color: #fde047; }
 
-  #status-tags {
-    position: relative; z-index: 3; display: flex; flex-wrap: wrap; gap: 5px; min-height: 18px;
-  }
-  .s-tag {
-    font-family: var(--font-mono); font-size: 0.6rem; font-weight: 800;
-    letter-spacing: 0.08em; padding: 1px 6px;
-    border: 1px solid var(--border-strong); color: var(--muted); background: rgba(0,0,0,0.3);
-  }
-  .s-tag.t-trait { border-color: var(--accent); color: var(--accent); }
-  .s-tag.t-warn { border-color: var(--down); color: var(--down); }
-  .s-tag.t-buff { border-color: var(--gold); color: var(--gold); }
-
-  #event-text {
-    position: relative; z-index: 3;
-    font-size: 1.02rem; font-weight: 800; line-height: 1.48;
-    letter-spacing: 0.02em; color: var(--text); font-style: var(--world-style);
-  }
-  @keyframes textEnter {
-    0% { opacity: 0; transform: translateY(5px); }
-    100% { opacity: 1; transform: translateY(0); }
-  }
-  .text-enter { animation: textEnter 0.16s ease-out; }
-  #event-text.t-calm { color: #cbd5e1; font-weight: 600; font-size: 0.96rem; }
-  #event-text.t-impact { color: var(--accent); font-weight: 900; font-size: 1.1rem; }
-
-  /* Center Dopamine Burst Overlay (Breaks through middle stage) */
-  #burst-layer {
+  /* Arcade 8-bit Dopamine Burst Overlay on Pixel Stage */
+  #burst-overlay {
     position: absolute; inset: 0; z-index: 6; pointer-events: none;
     display: flex; flex-direction: column; justify-content: center; align-items: center;
-    text-align: center; opacity: 0; transition: opacity 0.16s ease;
-    background: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.25) 100%);
+    text-align: center; opacity: 0; transition: opacity 0.12s;
+    background: rgba(5, 7, 14, 0.48);
   }
-  #burst-layer.show { opacity: 1; }
+  #burst-overlay.show { opacity: 1; }
   #burst-kicker {
-    font-family: var(--font-mono); font-size: 0.78rem; font-weight: 900;
-    letter-spacing: 0.22em; color: #fde047; margin-bottom: 2px;
+    font-family: var(--font-mono); font-size: 0.68rem; font-weight: 900;
+    color: #fde047; letter-spacing: 0.16em; text-shadow: 2px 2px 0 #000;
   }
   #burst-main {
-    font-family: var(--font-mono); font-size: 2.35rem; font-weight: 900;
-    line-height: 1.05; letter-spacing: -0.02em; color: #fff;
-    text-shadow: 0 0 24px rgba(234, 179, 8, 0.9), 0 0 8px rgba(255, 255, 255, 0.8);
+    font-family: var(--font-mono); font-size: 1.85rem; font-weight: 900;
+    color: #fff; line-height: 1.05;
+    text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
   }
-  @keyframes burstSlam {
-    0% { transform: scale(1.65); opacity: 0; }
-    65% { transform: scale(0.95); opacity: 1; }
+  @keyframes arcadePop {
+    0% { transform: scale(1.6); opacity: 0; }
+    60% { transform: scale(0.92); opacity: 1; }
     100% { transform: scale(1); opacity: 1; }
   }
-  #burst-main.slam { animation: burstSlam 0.22s cubic-bezier(.16,.84,.44,1) forwards; }
+  #burst-main.pop { animation: arcadePop 0.2s steps(4) forwards; }
   #burst-sub {
-    font-family: var(--font-mono); font-size: 0.95rem; font-weight: 900;
-    color: var(--up); margin-top: 3px; letter-spacing: 0.06em;
+    font-family: var(--font-mono); font-size: 0.78rem; font-weight: 900;
+    color: var(--up); text-shadow: 2px 2px 0 #000; margin-top: 2px;
   }
 
   /* Zone Judge Banner */
   #judge-banner {
-    position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%);
-    z-index: 7; pointer-events: none; padding: 3px 12px;
-    font-family: var(--font-mono); font-size: 0.78rem; font-weight: 900;
-    letter-spacing: 0.14em; opacity: 0; transition: opacity 0.18s;
-    white-space: nowrap;
+    position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
+    z-index: 7; pointer-events: none; padding: 2px 10px;
+    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 900;
+    border: 2px solid #000; opacity: 0; transition: opacity 0.14s; white-space: nowrap;
   }
   #judge-banner.show { opacity: 1; }
-  #judge-banner.j-cont { background: rgba(234, 179, 8, 0.92); color: #050507; }
-  #judge-banner.j-revive { background: linear-gradient(90deg, #f43f5e, #eab308); color: #fff; }
-  #judge-banner.j-end { background: rgba(30, 34, 44, 0.92); border: 1px solid var(--border-strong); color: var(--muted); }
+  #judge-banner.j-cont { background: #facc15; color: #05070e; }
+  #judge-banner.j-revive { background: #fb7185; color: #fff; }
+  #judge-banner.j-end { background: #1e293b; color: #cbd5e1; border-color: #94a3b8; }
 
-  /* ==================== 3. BOTTOM 2x2 CHOICES (~32%) ==================== */
+  /* ==================== 2. MIDDLE GOLDEN EYE-LINE ZONE (~43%): RPG MSG + 2x2 COMMANDS ==================== */
+  #mid-section {
+    flex: 1 1 43%; min-height: 230px;
+    padding: 4px 8px 6px; display: flex; flex-direction: column; gap: 7px;
+    position: relative; z-index: 10;
+  }
+
+  /* 2-Line Fixed Classic RPG Message Window */
+  #msg-window {
+    flex: 0 0 64px; padding: 8px 11px;
+    display: flex; align-items: center;
+    position: relative; overflow: hidden;
+  }
+  #event-text {
+    font-size: 0.94rem; font-weight: 800; line-height: 1.42;
+    color: #fff; text-shadow: 1px 1px 0 #000;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  #event-text.t-impact { color: #fde047; }
+
+  /* 2x2 Tactile Beveled Pixel Command Grid */
   #controls {
-    position: relative; z-index: 10; flex: 0 0 32%; min-height: 168px; max-height: 236px;
-    padding: 9px 11px 13px;
-    background: rgba(0, 0, 0, 0.46); border-top: 1px solid var(--border);
-    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px;
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+    gap: 8px; padding-bottom: 4px;
   }
 
   .choice-btn {
-    background: var(--surface); border: 1px solid var(--border);
-    color: var(--text); font-family: var(--world-font); font-style: var(--world-style);
-    font-size: 0.93rem; font-weight: 800; line-height: 1.3; letter-spacing: 0.03em;
-    padding: 10px; cursor: pointer; overflow: hidden;
-    display: flex; align-items: center; justify-content: center; text-align: center;
-    transition: transform 0.08s, border-color 0.15s, background-color 0.15s;
     position: relative;
+    background: var(--win-bg-2);
+    border: 2px solid var(--win-border);
+    box-shadow:
+      inset 2px 2px 0 rgba(255, 255, 255, 0.2),
+      inset -2px -2px 0 rgba(0, 0, 0, 0.45),
+      0 5px 0 0 #05070e,
+      0 5px 0 2px rgba(255, 255, 255, 0.22);
+    color: #fff; font-family: var(--font-ui); font-size: 0.88rem; font-weight: 900;
+    line-height: 1.28; text-align: left; text-shadow: 1px 1px 0 #000;
+    padding: 8px 10px 8px 22px; cursor: pointer;
+    display: flex; align-items: center;
+    transition: transform 0.05s, box-shadow 0.05s;
   }
-  .choice-btn:active { transform: scale(0.95); background: var(--surface-2); border-color: var(--accent); }
-  .choice-btn:disabled { opacity: 0.42; pointer-events: none; }
+  .choice-btn::before {
+    content: "▶"; position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+    font-size: 0.68rem; color: var(--accent); opacity: 0.85;
+  }
+  .choice-btn:active {
+    transform: translateY(4px);
+    box-shadow:
+      inset 2px 2px 0 rgba(0, 0, 0, 0.45),
+      0 1px 0 0 #05070e;
+  }
+  .choice-btn:disabled { opacity: 0.45; pointer-events: none; }
 
-  /* Subtle Temperature Variations (No Text Hints) */
+  /* Subtle Temperature Differences (No Text Spoilers) */
   .choice-btn.aura-danger {
-    border-color: rgba(244, 63, 94, 0.55);
-    font-style: italic;
-    box-shadow: inset 0 0 12px rgba(244, 63, 94, 0.12);
+    border-color: #fda4af;
+    background: linear-gradient(180deg, var(--win-bg-2) 0%, #3a1220 100%);
   }
-  @keyframes goldEdge {
-    0%, 100% { border-color: rgba(234, 179, 8, 0.42); box-shadow: inset 0 0 8px rgba(234, 179, 8, 0.12); }
-    50%      { border-color: rgba(250, 204, 21, 0.92); box-shadow: inset 0 0 16px rgba(234, 179, 8, 0.26); }
-  }
+  .choice-btn.aura-danger::before { color: #fb7185; }
   .choice-btn.aura-boost {
-    border-style: double; border-width: 3px;
-    animation: goldEdge 1.6s ease-in-out infinite;
+    border-color: #fde047;
+    background: linear-gradient(180deg, var(--win-bg-2) 0%, #3d300a 100%);
+  }
+  .choice-btn.aura-boost::before { color: #fde047; }
+
+  /* ==================== 3. BOTTOM PERIPHERAL ZONE (~24%): COMPACT RPG STATUS ==================== */
+  #bottom-section {
+    flex: 0 0 24%; min-height: 112px; max-height: 158px;
+    padding: 2px 8px 10px; display: flex; flex-direction: column;
+    position: relative; z-index: 10;
   }
 
-  /* Tap Light Ripple */
-  .ripple {
-    position: absolute; border-radius: 50%; pointer-events: none;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, transparent 70%);
-    transform: scale(0); animation: rippleAnim 0.4s ease-out forwards;
+  #status-window {
+    flex: 1; padding: 7px 6px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    align-items: center;
   }
-  @keyframes rippleAnim {
-    to { transform: scale(3.2); opacity: 0; }
+
+  .stat-col {
+    height: 100%; background: rgba(5, 7, 14, 0.55);
+    border: 1px solid rgba(238, 242, 255, 0.25);
+    padding: 5px 3px 4px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
   }
+  .stat-col.col-max {
+    border-color: #fde047;
+    background: rgba(250, 204, 21, 0.14);
+  }
+  .stat-lbl {
+    font-family: var(--font-mono); font-size: 0.64rem; font-weight: 900;
+    letter-spacing: 0.08em; color: var(--muted);
+  }
+  .stat-val {
+    font-family: var(--font-mono); font-size: 1.24rem; font-weight: 900;
+    font-variant-numeric: tabular-nums; line-height: 1.15; margin: 2px 0 1px;
+    text-shadow: 2px 2px 0 #000;
+  }
+
+  /* Stat Rank Colors */
+  .rank-0 { color: #f8fafc; }
+  .rank-1 { color: #38bdf8; }
+  .rank-2 { color: #facc15; }
+  .rank-3 { color: #fb7185; }
+  @keyframes pxRainbow {
+    0% { color: #fb7185; } 25% { color: #facc15; } 50% { color: #4ade80; } 75% { color: #38bdf8; } 100% { color: #fb7185; }
+  }
+  .rank-max { animation: pxRainbow 0.9s steps(4) infinite; }
+
+  /* Fixed Delta Slot beneath each stat */
+  .delta-slot {
+    font-family: var(--font-mono); font-size: 0.68rem; font-weight: 900;
+    font-variant-numeric: tabular-nums; min-height: 1.1em; line-height: 1.1;
+    color: rgba(255, 255, 255, 0.2);
+  }
+  .delta-slot.d-up { color: var(--up); }
+  .delta-slot.d-down { color: var(--down); }
+  .delta-slot.d-gold { color: var(--gold); }
+  @keyframes dPop { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+  .delta-pop { animation: dPop 0.18s steps(3); }
 
   /* ==================== RARE BLACKOUT OVERLAY (心拍暗転 / すかし) ==================== */
   #blackout-overlay {
-    position: absolute; inset: 0; z-index: 65;
-    background: #020305; display: flex; flex-direction: column;
-    justify-content: center; align-items: center; padding: 28px; text-align: center;
-    opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    position: absolute; inset: 0; z-index: 65; background: #030408;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 26px; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.18s;
   }
   #blackout-overlay.show { opacity: 1; pointer-events: auto; }
   #bo-furi {
-    font-size: 1.04rem; font-weight: 700; letter-spacing: 0.08em; line-height: 1.65;
-    color: #cbd5e1; opacity: 0; transition: opacity 0.22s;
+    font-size: 0.98rem; font-weight: 800; line-height: 1.65; color: #cbd5e1;
+    opacity: 0; transition: opacity 0.2s;
   }
   #bo-furi.vis { opacity: 1; }
   #bo-kicker {
-    font-family: var(--font-mono); font-size: 0.78rem; font-weight: 900;
-    letter-spacing: 0.28em; color: var(--muted); margin-bottom: 10px; display: none;
+    font-family: var(--font-mono); font-size: 0.76rem; font-weight: 900;
+    letter-spacing: 0.22em; color: var(--gold); margin-bottom: 8px; display: none;
   }
   #bo-ochi {
-    font-size: 2.2rem; font-weight: 900; line-height: 1.2; letter-spacing: 0.04em;
-    color: var(--accent); display: none;
+    font-size: 1.95rem; font-weight: 900; line-height: 1.25; color: #fff;
+    text-shadow: 3px 3px 0 #000; display: none;
   }
-  #bo-ochi.slam { display: block; animation: burstSlam 0.22s cubic-bezier(.16,.84,.44,1) forwards; }
-  #bo-ochi.sukashi {
-    display: block; font-size: 1.05rem; font-weight: 700; color: #94a3b8;
-    letter-spacing: 0.06em; animation: textEnter 0.25s ease-out forwards;
-  }
-  #bo-sub {
-    margin-top: 14px; font-size: 0.9rem; font-weight: 700; color: #cbd5e1;
-    line-height: 1.5; display: none;
-  }
-  #bo-skip-hint {
+  #bo-ochi.slam { display: block; animation: arcadePop 0.22s steps(4) forwards; }
+  #bo-ochi.sukashi { display: block; font-size: 1rem; font-weight: 700; color: #94a3b8; }
+  #bo-sub { margin-top: 12px; font-size: 0.86rem; font-weight: 700; color: #e2e8f0; display: none; }
+  #bo-skip {
     position: absolute; bottom: 26px; font-family: var(--font-mono);
-    font-size: 0.65rem; letter-spacing: 0.18em; color: rgba(255,255,255,0.28);
-    display: none;
+    font-size: 0.65rem; letter-spacing: 0.16em; color: rgba(255, 255, 255, 0.35); display: none;
   }
 
-  /* ==================== ENDING CURTAIN (暗転幕引き) ==================== */
+  /* ==================== ENDING CURTAIN ==================== */
   #curtain-screen {
-    position: absolute; inset: 0; z-index: 68;
-    background: #020305; display: flex; flex-direction: column;
-    justify-content: center; align-items: center; padding: 30px; text-align: center;
-    cursor: pointer;
+    position: absolute; inset: 0; z-index: 68; background: #030408;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    padding: 28px; text-align: center; cursor: pointer;
   }
   #curtain-screen.hidden { display: none; }
-  #curtain-no {
-    font-family: var(--font-mono); font-size: 0.85rem; font-weight: 900;
-    letter-spacing: 0.28em; color: var(--muted); margin-bottom: 12px;
-  }
-  #curtain-title {
-    font-family: var(--font-serif); font-size: 2.05rem; font-weight: 900;
-    line-height: 1.3; color: #f8fafc; margin-bottom: 18px;
-    animation: burstSlam 0.35s ease-out;
-  }
-  #curtain-line {
-    font-size: 0.94rem; font-weight: 700; line-height: 1.65; color: #cbd5e1;
-    max-width: 340px;
-  }
-  #curtain-tap {
-    position: absolute; bottom: 34px; font-family: var(--font-mono);
-    font-size: 0.7rem; letter-spacing: 0.22em; color: rgba(255, 255, 255, 0.42);
-    animation: zonePulse1 1.4s ease-in-out infinite alternate;
-  }
+  #curtain-no { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 900; color: var(--gold); letter-spacing: 0.2em; margin-bottom: 10px; }
+  #curtain-title { font-size: 1.8rem; font-weight: 900; line-height: 1.3; color: #fff; margin-bottom: 16px; text-shadow: 3px 3px 0 #000; }
+  #curtain-line { font-size: 0.9rem; font-weight: 700; line-height: 1.65; color: #cbd5e1; max-width: 340px; }
+  #curtain-tap { position: absolute; bottom: 32px; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.2em; color: var(--accent); }
 
   /* ==================== OVERLAYS (TITLE / RESULT / DEX / TEST) ==================== */
   .overlay {
-    position: absolute; inset: 0; z-index: 50;
-    background: rgba(6, 7, 11, 0.94);
+    position: absolute; inset: 0; z-index: 50; background: rgba(6, 9, 18, 0.95);
     display: flex; flex-direction: column; justify-content: center; align-items: center;
-    padding: 20px 18px; overflow-y: auto;
+    padding: 16px; overflow-y: auto;
   }
   .overlay.hidden { display: none; }
 
-  #title-screen { justify-content: space-between; padding: 18px 22px 34px; background: rgba(6, 7, 11, 0.78); }
-  .title-top { width: 100%; display: flex; justify-content: flex-end; gap: 6px; }
-  .title-center { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
-  .title-kicker {
-    font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800;
-    letter-spacing: 0.34em; color: var(--muted);
+  #title-screen { justify-content: space-between; padding: 14px 16px 26px; background: var(--bg-frame); }
+  .title-top { width: 100%; display: flex; justify-content: flex-end; }
+  .title-hero { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #title-canvas-wrap {
+    width: 100%; height: 150px; border: 3px solid var(--win-border);
+    box-shadow: inset 0 0 0 2px #000, 0 4px 0 #000; overflow: hidden; background: #060913;
   }
+  #title-canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
   .title-logo {
-    font-family: var(--font-serif); font-size: 2.5rem; font-weight: 900;
-    letter-spacing: 0.08em; line-height: 1.15; color: #f8fafc;
-    text-shadow: 0 0 30px rgba(255, 255, 255, 0.14);
+    font-size: 2.15rem; font-weight: 900; letter-spacing: 0.06em; color: #fff;
+    text-shadow: 4px 4px 0 #000, 0 0 0 #000;
   }
-  .title-rule { width: 48px; height: 2px; background: var(--text); opacity: 0.55; }
-  .title-btns { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .title-sub-bar { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 900; color: var(--gold); letter-spacing: 0.22em; }
 
-  .btn-primary {
-    width: 100%; padding: 15px; background: #f8fafc; color: #050608;
-    border: 1px solid #f8fafc; font-family: var(--font-main);
-    font-size: 1rem; font-weight: 900; letter-spacing: 0.14em; cursor: pointer;
-    transition: transform 0.08s, opacity 0.15s;
+  .title-btns { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .px-btn {
+    width: 100%; padding: 13px 12px;
+    background: var(--win-bg-2); color: #fff;
+    border: 2px solid var(--win-border);
+    box-shadow: inset 2px 2px 0 rgba(255,255,255,0.2), 0 4px 0 #000;
+    font-family: var(--font-ui); font-size: 0.96rem; font-weight: 900; letter-spacing: 0.1em;
+    cursor: pointer; text-align: center; text-shadow: 1px 1px 0 #000;
   }
-  .btn-primary:active { transform: scale(0.98); opacity: 0.86; }
-  .btn-outline {
-    width: 100%; padding: 13px; background: rgba(0, 0, 0, 0.35); color: var(--text);
-    border: 1px solid var(--border-strong); font-family: var(--font-main);
-    font-size: 0.9rem; font-weight: 800; letter-spacing: 0.1em; cursor: pointer;
-  }
-  .btn-outline:active { transform: scale(0.98); border-color: var(--text); }
-  .btn-gold {
-    width: 100%; padding: 13px; background: rgba(234, 179, 8, 0.08); color: var(--gold);
-    border: 1px solid rgba(234, 179, 8, 0.58); font-family: var(--font-main);
-    font-size: 0.9rem; font-weight: 800; letter-spacing: 0.1em; cursor: pointer;
-  }
+  .px-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
+  .px-btn.primary { background: #facc15; color: #05070e; text-shadow: none; border-color: #fff; }
+  .px-btn.daily { border-color: #38bdf8; color: #7dd3fc; }
 
   .modal-card {
     width: 100%; max-height: 92dvh; overflow-y: auto;
-    background: #101218; border: 1px solid var(--border-strong);
-    padding: 16px 15px; display: flex; flex-direction: column; gap: 11px;
+    padding: 14px; display: flex; flex-direction: column; gap: 10px;
   }
   .modal-head {
     display: flex; justify-content: space-between; align-items: center;
-    padding-bottom: 9px; border-bottom: 1px solid var(--border);
+    padding-bottom: 8px; border-bottom: 2px solid rgba(255, 255, 255, 0.2);
   }
-  .modal-title { font-size: 0.92rem; font-weight: 900; letter-spacing: 0.12em; }
+  .modal-title { font-family: var(--font-mono); font-size: 0.88rem; font-weight: 900; letter-spacing: 0.1em; }
 
-  .res-meta { display: flex; justify-content: space-between; align-items: center; }
-  .res-no { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 900; color: var(--muted); }
-  .res-stamp {
-    font-family: var(--font-mono); font-size: 0.68rem; font-weight: 900;
-    letter-spacing: 0.12em; padding: 2px 8px;
-    border: 1px solid var(--accent); color: var(--accent);
-  }
-  .res-title { font-family: var(--font-serif); font-size: 1.42rem; font-weight: 900; line-height: 1.25; }
-  .res-desc {
-    font-size: 0.84rem; line-height: 1.58; color: #cbd5e1;
-    padding: 9px 11px; background: rgba(0, 0, 0, 0.35); border-left: 2px solid var(--accent);
-  }
-  .chronicle-box {
-    display: flex; flex-direction: column; gap: 4px;
-    padding: 9px 11px; border: 1px solid var(--border); background: rgba(0, 0, 0, 0.25);
-  }
-  .chronicle-line { font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; color: #e2e8f0; }
-  #share-preview { width: 100%; border: 1px solid var(--border); display: block; }
+  .res-meta { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 900; }
+  .res-stamp { padding: 2px 7px; border: 2px solid var(--gold); color: var(--gold); }
+  .res-title { font-size: 1.32rem; font-weight: 900; line-height: 1.28; color: #fff; text-shadow: 2px 2px 0 #000; }
+  .res-desc { font-size: 0.82rem; line-height: 1.55; color: #dbeafe; padding: 8px 10px; background: rgba(0, 0, 0, 0.45); border-left: 3px solid var(--accent); }
+  .chronicle-box { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255,255,255,0.22); }
+  .chronicle-line { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800; color: #f8fafc; }
+  #share-preview { width: 100%; border: 2px solid var(--win-border); display: block; }
 
-  .dex-tabs { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; }
+  .dex-tabs { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; }
   .dex-tab {
-    flex-shrink: 0; padding: 5px 9px; background: transparent;
-    border: 1px solid var(--border); color: var(--muted);
-    font-size: 0.72rem; font-weight: 800; cursor: pointer;
+    flex-shrink: 0; padding: 4px 8px; background: rgba(0,0,0,0.45);
+    border: 1px solid rgba(255,255,255,0.3); color: var(--muted);
+    font-size: 0.7rem; font-weight: 900; cursor: pointer;
   }
-  .dex-tab.active { background: var(--text); color: #050507; border-color: var(--text); }
+  .dex-tab.active { background: var(--gold); color: #05070e; border-color: #fff; }
   .dex-list { display: flex; flex-direction: column; gap: 6px; max-height: 58dvh; overflow-y: auto; }
-  .dex-item { padding: 8px 10px; border: 1px solid var(--border); background: rgba(0, 0, 0, 0.25); }
+  .dex-item { padding: 8px 9px; background: rgba(0,0,0,0.42); border: 1px solid rgba(255,255,255,0.24); }
   .dex-item.locked { opacity: 0.5; }
-  .dex-item-top { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 800; gap: 6px; }
-  .dex-item-sub { font-size: 0.7rem; color: var(--muted); margin-top: 3px; line-height: 1.42; }
+  .dex-item-top { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 900; gap: 6px; }
+  .dex-item-sub { font-size: 0.68rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
 
   .test-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .test-btn {
-    padding: 8px 6px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--border);
-    color: var(--text); font-family: var(--font-mono); font-size: 0.72rem; font-weight: 800;
-    cursor: pointer; text-align: center;
+    padding: 8px 6px; background: rgba(0,0,0,0.48); border: 1px solid rgba(255,255,255,0.35);
+    color: #fff; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 900; cursor: pointer;
   }
-  .test-btn:active { border-color: var(--accent); }
-  .test-btn.gold { color: var(--gold); border-color: rgba(234, 179, 8, 0.45); }
-  .test-btn.danger { color: var(--down); border-color: rgba(244, 63, 94, 0.45); }
+  .test-btn.gold { color: var(--gold); border-color: var(--gold); }
+  .test-btn.danger { color: var(--down); border-color: var(--down); }
 
   #toast {
-    position: absolute; top: 48px; left: 50%; transform: translateX(-50%);
-    background: #0a0b0f; border: 1px solid var(--text); color: var(--text);
-    padding: 6px 14px; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 800;
-    z-index: 95; opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: nowrap;
+    position: absolute; top: 44px; left: 50%; transform: translateX(-50%);
+    background: #05070e; border: 2px solid var(--gold); color: #fff;
+    padding: 5px 12px; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 900;
+    z-index: 95; opacity: 0; pointer-events: none; transition: opacity 0.18s; white-space: nowrap;
   }
   #toast.show { opacity: 1; }
 </style>
 </head>
 <body data-world="intro">
 <div id="app">
-  <canvas id="bg-canvas"></canvas>
-  <div id="zone-frame"></div>
+  <div id="crt-overlay"></div>
   <div id="flash-layer"></div>
   <div id="toast"></div>
 
-  <!-- 1. UPPER HUD (~42%) -->
-  <section id="hud">
-    <div class="hud-top">
-      <div class="day-group">
-        <div class="day-line">
-          <div id="hud-day">DAY 01 <span>/ 20</span></div>
-          <span id="hud-daily-tag">DAILY</span>
-        </div>
-        <div class="world-row">
-          <span id="hud-world">日常</span>
-          <span id="hud-zone-badge"></span>
-        </div>
+  <!-- ==================== 1. TOP SECTION (~33%): RETRO BAR + PIXEL STAGE ==================== -->
+  <section id="top-section">
+    <div id="top-bar">
+      <div class="bar-left">
+        <span id="hud-day">D01/20</span>
+        <span id="hud-world">日常</span>
       </div>
-      <div class="hud-actions">
-        <button class="mini-btn" id="btn-dex">図鑑</button>
-        <button class="mini-btn" id="btn-mute">SE ON</button>
-        <button class="mini-btn" id="btn-test">TEST</button>
+      <div class="bar-mid">
+        <div class="hp-wrap">
+          <span class="hp-lbl">HP</span>
+          <div class="hp-px-track"><div id="hp-bar"></div></div>
+          <span id="val-hp">80</span>
+        </div>
+        <span id="val-money">30,000円</span>
+      </div>
+      <div class="bar-right">
+        <button class="px-mini-btn" id="btn-dex">図鑑</button>
+        <button class="px-mini-btn" id="btn-mute">音</button>
+        <button class="px-mini-btn" id="btn-test">TEST</button>
       </div>
     </div>
 
-    <div class="res-grid">
-      <div class="res-card">
-        <div class="res-head">
-          <span class="res-lbl">体力</span>
-          <span class="res-val" id="val-hp">80</span>
-        </div>
-        <div class="hp-track"><div id="hp-bar"></div></div>
-        <div class="delta-slot" id="delta-hp">—</div>
+    <div id="stage-frame">
+      <canvas id="pixel-canvas" width="192" height="84"></canvas>
+      <div id="stage-tags">
+        <span class="st-pill" id="tag-left" style="display:none;"></span>
+        <span class="st-pill" id="tag-right" style="display:none;"></span>
       </div>
-      <div class="res-card">
-        <div class="res-head">
-          <span class="res-lbl">所持金</span>
-          <span class="res-val" id="val-money">30,000円</span>
-        </div>
-        <div style="height:4px;"></div>
-        <div class="delta-slot" id="delta-money">—</div>
+      <div id="burst-overlay">
+        <div id="burst-kicker"></div>
+        <div id="burst-main"></div>
+        <div id="burst-sub"></div>
       </div>
+      <div id="judge-banner"></div>
     </div>
+  </section>
 
-    <div class="stats-grid">
-      <div class="stat-card" id="cell-str">
-        <div class="stat-top"><span class="stat-lbl">STR</span><span class="stat-rank-tag" id="rtag-str"></span></div>
-        <div class="stat-val rank-0" id="val-str">10</div>
-        <div class="delta-slot" id="delta-str">—</div>
+  <!-- ==================== 2. MIDDLE GOLDEN EYE-LINE ZONE (~43%): RPG MSG + 2x2 COMMANDS ==================== -->
+  <section id="mid-section">
+    <div id="msg-window" class="rpg-win">
+      <div id="event-text">何気ない1日目が始まった。</div>
+    </div>
+    <div id="controls">
+      <button class="choice-btn" id="c0"></button>
+      <button class="choice-btn" id="c1"></button>
+      <button class="choice-btn" id="c2"></button>
+      <button class="choice-btn" id="c3"></button>
+    </div>
+  </section>
+
+  <!-- ==================== 3. BOTTOM PERIPHERAL ZONE (~24%): COMPACT RPG STATUS ==================== -->
+  <section id="bottom-section">
+    <div id="status-window" class="rpg-win">
+      <div class="stat-col" id="col-str">
+        <span class="stat-lbl">STR</span>
+        <span class="stat-val rank-0" id="val-str">10</span>
+        <span class="delta-slot" id="delta-str">—</span>
       </div>
-      <div class="stat-card" id="cell-int">
-        <div class="stat-top"><span class="stat-lbl">INT</span><span class="stat-rank-tag" id="rtag-int"></span></div>
-        <div class="stat-val rank-0" id="val-int">10</div>
-        <div class="delta-slot" id="delta-int">—</div>
+      <div class="stat-col" id="col-int">
+        <span class="stat-lbl">INT</span>
+        <span class="stat-val rank-0" id="val-int">10</span>
+        <span class="delta-slot" id="delta-int">—</span>
       </div>
-      <div class="stat-card" id="cell-dex">
-        <div class="stat-top"><span class="stat-lbl">DEX</span><span class="stat-rank-tag" id="rtag-dex"></span></div>
-        <div class="stat-val rank-0" id="val-dex">10</div>
-        <div class="delta-slot" id="delta-dex">—</div>
+      <div class="stat-col" id="col-dex">
+        <span class="stat-lbl">DEX</span>
+        <span class="stat-val rank-0" id="val-dex">10</span>
+        <span class="delta-slot" id="delta-dex">—</span>
       </div>
-      <div class="stat-card" id="cell-luk">
-        <div class="stat-top"><span class="stat-lbl">LUK</span><span class="stat-rank-tag" id="rtag-luk"></span></div>
-        <div class="stat-val rank-0" id="val-luk">10</div>
-        <div class="delta-slot" id="delta-luk">—</div>
+      <div class="stat-col" id="col-luk">
+        <span class="stat-lbl">LUK</span>
+        <span class="stat-val rank-0" id="val-luk">10</span>
+        <span class="delta-slot" id="delta-luk">—</span>
       </div>
     </div>
   </section>
 
-  <!-- 2. MIDDLE EVENT & DOPAMINE STAGE (~26%) -->
-  <section id="stage">
-    <canvas id="fx-canvas"></canvas>
-    <div id="status-tags"></div>
-    <div id="event-text">何気ない1日目が始まった。</div>
-    <div id="burst-layer">
-      <div id="burst-kicker"></div>
-      <div id="burst-main"></div>
-      <div id="burst-sub"></div>
-    </div>
-    <div id="judge-banner"></div>
-  </section>
-
-  <!-- 3. BOTTOM 2x2 CHOICES (~32%) -->
-  <section id="controls">
-    <button class="choice-btn" id="c0"></button>
-    <button class="choice-btn" id="c1"></button>
-    <button class="choice-btn" id="c2"></button>
-    <button class="choice-btn" id="c3"></button>
-  </section>
-
-  <!-- RARE BLACKOUT OVERLAY (心拍暗転 / すかし) -->
+  <!-- RARE BLACKOUT OVERLAY -->
   <div id="blackout-overlay">
     <div id="bo-furi"></div>
     <div id="bo-kicker"></div>
     <div id="bo-ochi"></div>
     <div id="bo-sub"></div>
-    <div id="bo-skip-hint">TAP TO SKIP</div>
+    <div id="bo-skip">TAP TO SKIP</div>
   </div>
 
-  <!-- ENDING CURTAIN (暗転幕引き) -->
+  <!-- ENDING CURTAIN -->
   <div id="curtain-screen" class="hidden">
     <div id="curtain-no">END No.001</div>
     <div id="curtain-title">エンディング</div>
@@ -678,58 +554,60 @@
     <div id="curtain-tap">TAP TO CONTINUE</div>
   </div>
 
-  <!-- TITLE OVERLAY -->
+  <!-- TITLE SCREEN -->
   <div id="title-screen" class="overlay">
     <div class="title-top">
-      <button class="mini-btn" id="btn-title-test">TEST</button>
+      <button class="px-mini-btn" id="btn-title-test">TEST</button>
     </div>
-    <div class="title-center">
-      <div class="title-kicker">20 DAYS SURVIVAL</div>
+    <div class="title-hero">
+      <div class="title-sub-bar">RETRO 20-DAY SURVIVAL</div>
       <h1 class="title-logo">20日間生きてみた</h1>
-      <div class="title-rule"></div>
+      <div id="title-canvas-wrap">
+        <canvas id="title-canvas" width="192" height="84"></canvas>
+      </div>
     </div>
     <div class="title-btns">
-      <button class="btn-primary" id="btn-start">通常プレイ</button>
-      <button class="btn-gold" id="btn-daily">今日の20日間</button>
-      <button class="btn-outline" id="btn-title-dex">図鑑 <span id="title-dex-cnt">0 / 100</span></button>
+      <button class="px-btn primary" id="btn-start">▶ はじめる</button>
+      <button class="px-btn daily" id="btn-daily">▶ 今日の20日間</button>
+      <button class="px-btn" id="btn-title-dex">▶ 図鑑 <span id="title-dex-cnt">0 / 100</span></button>
     </div>
   </div>
 
-  <!-- RESULT OVERLAY -->
+  <!-- RESULT SCREEN -->
   <div id="result-screen" class="overlay hidden">
-    <div class="modal-card">
+    <div class="modal-card rpg-win">
       <div class="res-meta">
-        <span class="res-no" id="res-no">No.001</span>
+        <span id="res-no">No.001</span>
         <span class="res-stamp" id="res-stamp">CLEAR</span>
       </div>
       <div class="res-title" id="res-title">エンディング</div>
       <div class="res-desc" id="res-desc"></div>
       <div class="chronicle-box" id="res-chronicle"></div>
       <img id="share-preview" alt="戦績カード">
-      <button class="btn-primary" id="btn-share-x">X にポストする</button>
-      <button class="btn-outline" id="btn-save-png">画像を保存 (PNG)</button>
-      <button class="btn-outline" id="btn-again">もう1回生きる</button>
+      <button class="px-btn primary" id="btn-share-x">X にポストする</button>
+      <button class="px-btn" id="btn-save-png">画像を保存 (PNG)</button>
+      <button class="px-btn" id="btn-again">もう1回生きる</button>
     </div>
   </div>
 
-  <!-- DEX OVERLAY -->
+  <!-- DEX SCREEN -->
   <div id="dex-screen" class="overlay hidden">
-    <div class="modal-card">
+    <div class="modal-card rpg-win">
       <div class="modal-head">
         <span class="modal-title">図鑑 <span id="dex-progress">0 / 100</span></span>
-        <button class="mini-btn" id="btn-dex-close">閉じる</button>
+        <button class="px-mini-btn" id="btn-dex-close">閉じる</button>
       </div>
       <div class="dex-tabs" id="dex-tabs"></div>
       <div class="dex-list" id="dex-list"></div>
     </div>
   </div>
 
-  <!-- TEST OVERLAY -->
+  <!-- TEST SCREEN -->
   <div id="test-screen" class="overlay hidden">
-    <div class="modal-card">
+    <div class="modal-card rpg-win">
       <div class="modal-head">
         <span class="modal-title">TEST PANEL</span>
-        <button class="mini-btn" id="btn-test-close">閉じる</button>
+        <button class="px-mini-btn" id="btn-test-close">閉じる</button>
       </div>
       <div class="test-grid" id="test-warps"></div>
       <div class="test-grid">
@@ -755,7 +633,7 @@
   // =========================================================================
   // 1. SAFE STORAGE & DETERMINISTIC RNG (DAILY MODE)
   // =========================================================================
-  const SAVE_KEY = 'lived20days_v4_zone';
+  const SAVE_KEY = 'lived20days_v5_pixel';
   let memSave = { endings: [], worlds: [], plays: 0 };
 
   function loadSave() {
@@ -802,7 +680,7 @@
   }
 
   // =========================================================================
-  // 2. WEB AUDIO SYNTH (ZERO EXTERNAL FILES)
+  // 2. 8-BIT CHIPTUNE WEB AUDIO SYNTH (SQUARE / TRIANGLE / NOISE)
   // =========================================================================
   const SFX = {
     ctx: null, muted: false,
@@ -816,7 +694,7 @@
         if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
       } catch (e) {}
     },
-    tone(freq, type, dur, vol = 0.1, slide = null, delay = 0) {
+    tone(freq, type, dur, vol = 0.08, slide = null, delay = 0) {
       if (this.muted) return;
       this.init();
       if (!this.ctx) return;
@@ -833,237 +711,428 @@
         osc.start(now); osc.stop(now + dur);
       } catch (e) {}
     },
-    tap() { this.tone(420, 'triangle', 0.04, 0.055, 260); },
+    tap() { this.tone(660, 'square', 0.045, 0.05, 880); },
     upChime() {
-      this.tone(523.25, 'sine', 0.08, 0.08, 659.25);
-      this.tone(783.99, 'sine', 0.11, 0.08, 1046.5, 0.05);
+      this.tone(523.3, 'square', 0.07, 0.06, null, 0);
+      this.tone(659.3, 'square', 0.07, 0.06, null, 0.055);
+      this.tone(1046.5, 'square', 0.14, 0.07, null, 0.11);
     },
-    damage() { this.tone(180, 'sawtooth', 0.16, 0.09, 75); },
+    damage() {
+      this.tone(180, 'sawtooth', 0.08, 0.09, 90, 0);
+      this.tone(110, 'square', 0.14, 0.08, 55, 0.06);
+    },
     heartbeat() {
-      this.tone(62, 'sine', 0.14, 0.22, 34, 0);
-      this.tone(54, 'sine', 0.16, 0.18, 28, 0.16);
-      this.tone(62, 'sine', 0.14, 0.22, 34, 0.44);
-      this.tone(54, 'sine', 0.16, 0.18, 28, 0.60);
+      this.tone(72, 'triangle', 0.12, 0.24, 38, 0);
+      this.tone(60, 'triangle', 0.14, 0.2, 30, 0.16);
+      this.tone(72, 'triangle', 0.12, 0.24, 38, 0.44);
+      this.tone(60, 'triangle', 0.14, 0.2, 30, 0.60);
     },
     sukashi() {
-      this.tone(330, 'sine', 0.14, 0.1, 240, 0);
+      this.tone(392, 'square', 0.09, 0.07, null, 0);
+      this.tone(261.6, 'square', 0.18, 0.07, 220, 0.09);
     },
     impact() {
-      this.tone(95, 'sawtooth', 0.42, 0.22, 30);
-      this.tone(145, 'triangle', 0.34, 0.18, 42);
+      this.tone(120, 'square', 0.35, 0.15, 36, 0);
+      this.tone(90, 'sawtooth', 0.4, 0.14, 28, 0.04);
     },
     zoneFanfare(streak = 1, superZone = false) {
-      const pitch = Math.pow(1.06, Math.min(streak, 10));
-      const notes = superZone ? [523.3, 659.3, 784.0, 1046.5, 1318.5] : [440, 554.4, 659.3, 880];
-      notes.forEach((f, i) => {
-        this.tone(f * pitch, 'triangle', 0.22, 0.11, null, i * 0.055);
-      });
+      const p = Math.pow(1.06, Math.min(streak, 10));
+      const notes = superZone ? [523.3, 659.3, 784, 1046.5, 1318.5] : [440, 554.4, 659.3, 880];
+      notes.forEach((f, i) => this.tone(f * p, 'square', 0.12, 0.07, null, i * 0.05));
     },
     limitBreak() {
-      [523.3, 659.3, 784.0, 1046.5, 1318.5, 1568.0].forEach((f, i) => {
-        this.tone(f, 'triangle', 0.34, 0.13, null, i * 0.05);
+      [523.3, 659.3, 784, 1046.5, 1318.5, 1568, 2093].forEach((f, i) => {
+        this.tone(f, 'square', 0.16, 0.08, null, i * 0.045);
       });
     }
   };
 
   // =========================================================================
-  // 3. FULL-SCREEN AMBIENT CANVAS + MIDDLE BURST FX CANVAS
+  // 3. NATIVE 192x84 PIXEL ART RENDERER (10 WORLDS + HERO + ANIMATIONS)
   // =========================================================================
   const $ = id => document.getElementById(id);
-  const bgCanvas = $('bg-canvas');
-  const bgCtx = bgCanvas.getContext('2d');
-  const fxCanvas = $('fx-canvas');
-  const fxCtx = fxCanvas.getContext('2d');
+  const pxCanvas = $('pixel-canvas');
+  const pxCtx = pxCanvas.getContext('2d');
+  const titleCanvas = $('title-canvas');
+  const titleCtx = titleCanvas.getContext('2d');
 
-  let ambParticles = [];
-  let burstParticles = [];
-  let speedLinesAlpha = 0;
-  let sweepAngle = 0;
+  let heroAnim = { state: 'idle', timer: 0 }; // idle | jump | hurt
+  let pxSparks = [];
+  let pxSpeedLines = 0;
 
-  function resizeCanvases() {
-    const appRect = $('app').getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    bgCanvas.width = appRect.width * dpr;
-    bgCanvas.height = appRect.height * dpr;
-    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  // Starfield / Particles pre-seeded for pixel canvas
+  const pxStars = Array.from({ length: 28 }, (_, i) => ({
+    x: (i * 37) % 192, y: (i * 23) % 64, spd: 0.25 + (i % 3) * 0.25, sz: i % 4 === 0 ? 2 : 1
+  }));
+  const pxBills = Array.from({ length: 14 }, (_, i) => ({
+    x: (i * 19) % 192, y: (i * 13) % 84, spd: 0.45 + (i % 3) * 0.2
+  }));
 
-    const stRect = $('stage').getBoundingClientRect();
-    fxCanvas.width = stRect.width * dpr;
-    fxCanvas.height = stRect.height * dpr;
-    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  function initAmbientParticles() {
-    ambParticles = [];
-    for (let i = 0; i < 42; i++) {
-      ambParticles.push({
-        x: Math.random() * 460,
-        y: Math.random() * 880,
-        vx: (Math.random() - 0.5) * 0.5,
-        vy: 0.4 + Math.random() * 1.4,
-        size: 1 + Math.random() * 2.4,
-        alpha: 0.15 + Math.random() * 0.55,
-        phase: Math.random() * Math.PI * 2
-      });
-    }
-  }
-
-  function triggerBurstFX(color, count = 34) {
-    speedLinesAlpha = 0.95;
-    const w = $('stage').clientWidth;
-    const h = $('stage').clientHeight;
+  function spawnPixelBurst(color, count = 24) {
+    pxSpeedLines = 14;
     for (let i = 0; i < count; i++) {
-      const ang = Math.random() * Math.PI * 2;
-      const spd = 2.5 + Math.random() * 7.5;
-      burstParticles.push({
-        x: w * 0.5, y: h * 0.5,
-        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-        size: 2 + Math.random() * 4,
-        color: i % 3 === 0 ? '#ffffff' : color,
-        life: 1.0
+      const a = Math.random() * Math.PI * 2;
+      const spd = 1.2 + Math.random() * 3.2;
+      pxSparks.push({
+        x: 96, y: 46, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+        c: i % 3 === 0 ? '#ffffff' : color, life: 18 + Math.floor(Math.random() * 12)
       });
     }
   }
 
-  function renderLoop(now) {
-    const w = $('app').clientWidth;
-    const h = $('app').clientHeight;
-    const world = G ? G.world : 'intro';
-    const zone = G ? G.zone : 0; // 0: none, 1: 覚醒, 2: 超・覚醒
+  function pxRect(ctx, x, y, w, h, c) {
+    ctx.fillStyle = c;
+    ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
+  }
 
-    bgCtx.clearRect(0, 0, w, h);
-    sweepAngle += 0.014;
-
-    // World-specific subtle atmospheric overlays
-    if (world === 'room') {
-      bgCtx.fillStyle = 'rgba(255,255,255,0.025)';
-      for (let y = 0; y < h; y += 6) bgCtx.fillRect(0, y, w, 1);
-      const siren = (Math.sin(now * 0.004) + 1) * 0.5;
-      bgCtx.fillStyle = `rgba(244, 63, 94, ${siren * 0.07})`;
-      bgCtx.fillRect(0, 0, 8, h);
-      bgCtx.fillRect(w - 8, 0, 8, h);
+  function drawWorldBg(ctx, world, tick, rareOmen) {
+    const W = 192, H = 84;
+    if (world === 'intro' || world === 'daily') {
+      // Cozy room + window with drifting clouds
+      pxRect(ctx, 0, 0, W, H, '#1b2338');
+      pxRect(ctx, 0, 62, W, 22, '#2d241e'); // Floor
+      pxRect(ctx, 0, 62, W, 2, '#4a3b31');
+      // Window
+      pxRect(ctx, 18, 10, 56, 36, '#0b1020');
+      pxRect(ctx, 20, 12, 52, 32, rareOmen === 'isekai' ? '#2e1065' : (rareOmen === 'lottery' ? '#422006' : '#38bdf8'));
+      // Clouds
+      const cx = Math.floor((tick * 0.15) % 60);
+      pxRect(ctx, 20 + cx - 10, 18, 16, 5, '#e0f2fe');
+      pxRect(ctx, 20 + ((cx + 28) % 60) - 10, 27, 12, 4, '#bae6fd');
+      // Rare Omen in window on Day 4-5!
+      if (rareOmen === 'lottery') {
+        if (Math.floor(tick / 6) % 2 === 0) {
+          pxRect(ctx, 38, 14, 2, 28, '#fde047');
+          pxRect(ctx, 30, 24, 18, 2, '#fde047');
+        }
+      } else if (rareOmen === 'isekai') {
+        pxRect(ctx, 42, 14, 3, 28, '#e879f9');
+        pxRect(ctx, 45, 20, 2, 16, '#ffffff');
+      }
+      // Window frame
+      pxRect(ctx, 45, 12, 2, 32, '#0b1020');
+      pxRect(ctx, 20, 27, 52, 2, '#0b1020');
+      // Desk & Lamp on right
+      pxRect(ctx, 134, 44, 44, 18, '#3f2e21');
+      pxRect(ctx, 132, 42, 48, 3, '#6b4f39');
+      pxRect(ctx, 144, 30, 18, 12, '#0f172a'); // Monitor
+      pxRect(ctx, 146, 32, 14, 8, Math.floor(tick / 20) % 2 === 0 ? '#38bdf8' : '#7dd3fc');
+    } else if (world === 'island') {
+      // Sky + Sun + Animated Waves + Palm Tree
+      pxRect(ctx, 0, 0, W, 46, '#0284c7');
+      pxRect(ctx, 0, 32, W, 14, '#38bdf8');
+      pxRect(ctx, 148, 10, 14, 14, '#fde047'); // Sun
+      // Sea
+      pxRect(ctx, 0, 46, W, 18, '#0369a1');
+      const wave = Math.floor(tick * 0.2) % 16;
+      for (let x = -16; x < W; x += 16) {
+        pxRect(ctx, x + wave, 50, 8, 2, '#7dd3fc');
+        pxRect(ctx, x - wave + 8, 56, 6, 2, '#38bdf8');
+      }
+      // Sand beach
+      pxRect(ctx, 0, 62, W, 22, '#eab308');
+      pxRect(ctx, 0, 62, W, 3, '#fde047');
+      // Palm tree on left
+      const sway = Math.round(Math.sin(tick * 0.08));
+      pxRect(ctx, 24, 34, 5, 30, '#78350f');
+      pxRect(ctx, 26, 24, 5, 12, '#92400e');
+      pxRect(ctx, 12 + sway, 18, 16, 4, '#22c55e');
+      pxRect(ctx, 28 + sway, 16, 18, 4, '#16a34a');
+      pxRect(ctx, 16 + sway, 22, 12, 3, '#4ade80');
+    } else if (world === 'room') {
+      // Lockdown One-Room: Barricaded window, rain, blinking red siren
+      pxRect(ctx, 0, 0, W, H, '#111827');
+      pxRect(ctx, 0, 62, W, 22, '#1f2937');
+      // Barricaded window
+      pxRect(ctx, 22, 10, 52, 34, '#0f172a');
+      // Rain outside
+      for (let i = 0; i < 8; i++) {
+        const rx = 25 + (i * 6);
+        const ry = 12 + ((tick * 2 + i * 7) % 28);
+        pxRect(ctx, rx, ry, 1, 5, '#64748b');
+      }
+      // Wooden planks
+      pxRect(ctx, 20, 18, 56, 5, '#78350f');
+      pxRect(ctx, 20, 32, 56, 5, '#78350f');
+      // Siren glow
+      if (Math.floor(tick / 14) % 2 === 0) {
+        pxRect(ctx, 22, 10, 52, 34, 'rgba(244,63,94,0.22)');
+      }
+      // Cardboard boxes
+      pxRect(ctx, 138, 44, 22, 18, '#92400e');
+      pxRect(ctx, 162, 50, 18, 12, '#b45309');
     } else if (world === 'shelter') {
-      const sx = (Math.sin(sweepAngle) * 0.5 + 0.5) * w;
-      const grad = bgCtx.createLinearGradient(sx - 90, 0, sx + 90, 0);
-      grad.addColorStop(0, 'transparent');
-      grad.addColorStop(0.5, 'rgba(245, 158, 11, 0.07)');
-      grad.addColorStop(1, 'transparent');
-      bgCtx.fillStyle = grad;
-      bgCtx.fillRect(0, 0, w, h);
+      // Heavy Steel Bunker Door + Rotating Amber/Red Lamp
+      pxRect(ctx, 0, 0, W, H, '#1c1917');
+      pxRect(ctx, 0, 62, W, 22, '#292524');
+      // Concrete bricks
+      for (let y = 8; y < 60; y += 12) pxRect(ctx, 0, y, W, 1, '#0c0a09');
+      // Blast Door
+      pxRect(ctx, 20, 16, 44, 46, '#44403c');
+      pxRect(ctx, 24, 20, 36, 38, '#57534e');
+      pxRect(ctx, 36, 34, 12, 12, '#292524'); // Wheel
+      // Hazard stripes
+      for (let x = 130; x < 186; x += 8) {
+        pxRect(ctx, x, 54, 4, 8, '#f59e0b');
+        pxRect(ctx, x + 4, 54, 4, 8, '#0c0a09');
+      }
+      // Flashing alarm light
+      const alarmOn = Math.floor(tick / 12) % 2 === 0;
+      pxRect(ctx, 92, 4, 8, 6, alarmOn ? '#ef4444' : '#7f1d1d');
+      if (alarmOn) pxRect(ctx, 82, 10, 28, 4, 'rgba(239,68,68,0.28)');
     } else if (world === 'space') {
-      const blink = Math.sin(now * 0.006) > 0.3 ? 0.25 : 0.05;
-      bgCtx.strokeStyle = `rgba(239, 68, 68, ${blink})`;
-      bgCtx.lineWidth = 1;
-      bgCtx.strokeRect(14, 14, w - 28, h - 28);
+      // Deep Space + Scrolling Stars + Planet + Cockpit Console
+      pxRect(ctx, 0, 0, W, H, '#030712');
+      pxStars.forEach(s => {
+        const sx = (s.x - tick * s.spd + 1920) % 192;
+        pxRect(ctx, sx, s.y, s.sz, s.sz, '#e0f2fe');
+      });
+      // Blue Planet
+      pxRect(ctx, 138, 12, 24, 24, '#0284c7');
+      pxRect(ctx, 142, 16, 10, 8, '#4ade80');
+      pxRect(ctx, 136, 18, 28, 2, '#bae6fd'); // Ring
+      // Ship floor & console
+      pxRect(ctx, 0, 62, W, 22, '#1e293b');
+      pxRect(ctx, 0, 62, W, 2, '#38bdf8');
+      pxRect(ctx, 14, 46, 36, 16, '#0f172a');
+      pxRect(ctx, 18, 50, 8, 4, Math.floor(tick / 10) % 2 === 0 ? '#4ade80' : '#065f46');
+      pxRect(ctx, 30, 50, 8, 4, Math.floor(tick / 7) % 2 === 0 ? '#f43f5e' : '#881337');
     } else if (world === 'arena') {
-      const spotX = w * 0.5 + Math.sin(sweepAngle * 1.3) * (w * 0.25);
-      const grad = bgCtx.createRadialGradient(spotX, 0, 10, spotX, h * 0.45, w * 0.6);
-      grad.addColorStop(0, 'rgba(239, 68, 68, 0.14)');
-      grad.addColorStop(1, 'transparent');
-      bgCtx.fillStyle = grad;
-      bgCtx.fillRect(0, 0, w, h);
+      // Underground Cage + Spotlights + Crowd
+      pxRect(ctx, 0, 0, W, H, '#17070a');
+      // Cage fence
+      for (let x = 8; x < W; x += 12) pxRect(ctx, x, 10, 1, 52, '#3f1d24');
+      for (let y = 14; y < 60; y += 12) pxRect(ctx, 0, y, W, 1, '#3f1d24');
+      // Sweeping spotlight
+      const spX = 96 + Math.round(Math.sin(tick * 0.05) * 48);
+      pxRect(ctx, spX - 18, 0, 36, 62, 'rgba(251, 113, 133, 0.14)');
+      // Crowd silhouettes
+      for (let x = 4; x < W; x += 14) {
+        const bob = (Math.floor(tick / 8) + x) % 2;
+        pxRect(ctx, x, 50 + bob, 10, 12, '#090204');
+      }
+      // Ring mat
+      pxRect(ctx, 0, 62, W, 22, '#450a0a');
+      pxRect(ctx, 0, 62, W, 3, '#ef4444');
+    } else if (world === 'sengoku') {
+      // Full Moon + Castle Silhouette + Rising Embers
+      pxRect(ctx, 0, 0, W, H, '#1c100b');
+      pxRect(ctx, 142, 8, 20, 20, '#fef08a'); // Moon
+      // Castle silhouette
+      pxRect(ctx, 22, 34, 34, 28, '#0c0604');
+      pxRect(ctx, 16, 38, 46, 4, '#0c0604');
+      pxRect(ctx, 26, 22, 26, 12, '#0c0604');
+      pxRect(ctx, 22, 24, 34, 3, '#0c0604');
+      pxRect(ctx, 34, 14, 10, 8, '#0c0604');
+      // Ground
+      pxRect(ctx, 0, 62, W, 22, '#291a12');
+      // Rising embers
+      pxStars.slice(0, 14).forEach(s => {
+        const ey = (64 - ((tick * s.spd * 1.4 + s.y) % 64));
+        pxRect(ctx, s.x, ey, 2, 2, '#f97316');
+      });
+    } else if (world === 'lottery') {
+      // Luxury Night Skyline + Falling Bills + Paparazzi Flash
+      pxRect(ctx, 0, 0, W, H, '#0f0c05');
+      // Skyscrapers
+      [12, 36, 64, 126, 152, 174].forEach((bx, i) => {
+        const bh = 28 + (i % 3) * 12;
+        pxRect(ctx, bx, 62 - bh, 16, bh, '#1f1a0d');
+        pxRect(ctx, bx + 3, 66 - bh, 3, 3, '#fde047');
+        pxRect(ctx, bx + 10, 72 - bh, 3, 3, '#fde047');
+      });
+      // Gold carpet floor
+      pxRect(ctx, 0, 62, W, 22, '#422006');
+      pxRect(ctx, 0, 62, W, 3, '#facc15');
+      // Falling bills
+      pxBills.forEach(b => {
+        const by = (b.y + tick * b.spd) % 72;
+        pxRect(ctx, b.x, by, 5, 3, '#4ade80');
+        pxRect(ctx, b.x + 1, by + 1, 3, 1, '#fef08a');
+      });
+      // Paparazzi flash
+      if (tick % 47 === 0) pxRect(ctx, 0, 0, W, H, 'rgba(255,255,255,0.45)');
     } else if (world === 'isekai') {
-      bgCtx.strokeStyle = 'rgba(196, 181, 253, 0.08)';
-      bgCtx.lineWidth = 1;
-      bgCtx.beginPath();
-      bgCtx.arc(w * 0.5, h * 0.48, 120 + Math.sin(sweepAngle) * 8, 0, Math.PI * 2);
-      bgCtx.stroke();
+      // Twin Moons + Floating Castle + Rising Mana
+      pxRect(ctx, 0, 0, W, H, '#120a29');
+      pxRect(ctx, 148, 8, 16, 16, '#e9d5ff');
+      pxRect(ctx, 132, 16, 9, 9, '#f472b6');
+      // Floating Island & Castle
+      const fy = Math.round(Math.sin(tick * 0.06) * 2);
+      pxRect(ctx, 22, 28 + fy, 34, 8, '#3b0764');
+      pxRect(ctx, 28, 36 + fy, 22, 6, '#581c87');
+      pxRect(ctx, 30, 14 + fy, 18, 14, '#c084fc');
+      pxRect(ctx, 36, 8 + fy, 6, 6, '#f5d0fe');
+      // Grass plain
+      pxRect(ctx, 0, 62, W, 22, '#1e1b4b');
+      pxRect(ctx, 0, 62, W, 3, '#a855f7');
+      // Rising mana particles
+      pxStars.slice(0, 16).forEach(s => {
+        const my = 66 - ((tick * s.spd * 1.2 + s.y) % 66);
+        pxRect(ctx, s.x, my, 2, 2, '#d8b4fe');
+      });
+    }
+  }
+
+  function drawHero(ctx, world, tick, zone) {
+    let hx = 88;
+    let hy = 40;
+    const bounce = Math.floor(tick / 14) % 2;
+
+    if (heroAnim.state === 'jump' && heroAnim.timer > 0) {
+      hy -= Math.round(Math.sin((heroAnim.timer / 16) * Math.PI) * 12);
+    } else if (heroAnim.state === 'hurt' && heroAnim.timer > 0) {
+      hx += (heroAnim.timer % 2 === 0 ? -4 : 4);
+    } else {
+      hy += bounce;
     }
 
-    // Ambient particles per world (accelerated during Zone!)
-    const speedMult = zone === 2 ? 4.8 : (zone === 1 ? 2.8 : 1.0);
-    for (let i = 0; i < ambParticles.length; i++) {
-      const p = ambParticles[i];
-      if (zone > 0) {
-        p.y -= p.vy * speedMult;
-        if (p.y < -10) { p.y = h + 10; p.x = Math.random() * w; }
-        bgCtx.fillStyle = zone === 2
-          ? `rgba(${i % 2 === 0 ? '251,191,36' : '244,63,94'}, ${p.alpha})`
-          : `rgba(234, 179, 8, ${p.alpha})`;
-        bgCtx.fillRect(p.x, p.y, 1.5, 10 + p.size * 3);
-      } else if (world === 'intro' || world === 'daily') {
-        p.y += p.vy * 2.2;
-        if (p.y > h) { p.y = -12; p.x = Math.random() * w; }
-        bgCtx.fillStyle = `rgba(203, 213, 225, ${p.alpha * 0.35})`;
-        bgCtx.fillRect(p.x, p.y, 1, 9);
-      } else if (world === 'island') {
-        p.x += 0.35; p.y += Math.sin(now * 0.001 + p.phase) * 0.25;
-        if (p.x > w) p.x = -4;
-        bgCtx.fillStyle = `rgba(230, 211, 163, ${p.alpha * 0.4})`;
-        bgCtx.beginPath(); bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2); bgCtx.fill();
-      } else if (world === 'sengoku' || world === 'arena') {
-        p.y -= p.vy * 0.9; p.x += Math.sin(now * 0.002 + p.phase) * 0.4;
-        if (p.y < -8) { p.y = h + 8; p.x = Math.random() * w; }
-        bgCtx.fillStyle = `rgba(239, 68, 68, ${p.alpha * 0.65})`;
-        bgCtx.fillRect(p.x, p.y, p.size, p.size);
-      } else if (world === 'lottery') {
-        p.y += p.vy * 0.55; p.x += Math.cos(now * 0.002 + p.phase) * 0.35;
-        if (p.y > h) { p.y = -6; p.x = Math.random() * w; }
-        bgCtx.fillStyle = `rgba(234, 179, 8, ${p.alpha * 0.7})`;
-        bgCtx.fillRect(p.x, p.y, p.size, p.size);
-      } else if (world === 'isekai') {
-        p.y -= p.vy * 0.85;
-        if (p.y < -8) { p.y = h + 8; p.x = Math.random() * w; }
-        bgCtx.fillStyle = `rgba(196, 181, 253, ${p.alpha * 0.65})`;
-        bgCtx.beginPath(); bgCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2); bgCtx.fill();
-      } else {
-        p.y += p.vy * 0.5;
-        if (p.y > h) { p.y = -4; p.x = Math.random() * w; }
-        bgCtx.fillStyle = `rgba(148, 163, 184, ${p.alpha * 0.4})`;
-        bgCtx.fillRect(p.x, p.y, p.size, p.size);
+    // Zone Fire Aura behind hero
+    if (zone > 0) {
+      const auraC1 = zone === 2 ? '#fb7185' : '#facc15';
+      const auraC2 = zone === 2 ? '#fde047' : '#ffffff';
+      const fl = Math.floor(tick / 3) % 3;
+      pxRect(ctx, hx - 4, hy - 4 - fl, 24, 28 + fl, auraC1);
+      pxRect(ctx, hx - 2, hy - 2 - fl, 20, 24 + fl, auraC2);
+    }
+
+    // Shadow on ground
+    pxRect(ctx, hx + 2, 62, 12, 3, 'rgba(0,0,0,0.45)');
+
+    // Body Colors by World
+    let shirt = '#3b82f6', pants = '#1e293b';
+    if (world === 'island')  { shirt = '#f59e0b'; pants = '#78350f'; }
+    if (world === 'room')    { shirt = '#64748b'; pants = '#334155'; }
+    if (world === 'shelter') { shirt = '#57534e'; pants = '#292524'; }
+    if (world === 'space')   { shirt = '#f8fafc'; pants = '#cbd5e1'; }
+    if (world === 'arena')   { shirt = '#fca5a5'; pants = '#991b1b'; }
+    if (world === 'sengoku') { shirt = '#991b1b'; pants = '#1c1917'; }
+    if (world === 'lottery') { shirt = '#1e1b4b'; pants = '#0f172a'; }
+    if (world === 'isekai')  { shirt = '#2563eb'; pants = '#1e3a8a'; }
+
+    // Cape for Isekai
+    if (world === 'isekai') {
+      const cape = Math.floor(tick / 8) % 2;
+      pxRect(ctx, hx - 3 - cape, hy + 10, 5, 11, '#ef4444');
+    }
+
+    // Legs
+    pxRect(ctx, hx + 4, hy + 18, 3, 5, pants);
+    pxRect(ctx, hx + 9, hy + 18, 3, 5, pants);
+    // Torso
+    pxRect(ctx, hx + 3, hy + 10, 10, 8, shirt);
+    // Arms
+    pxRect(ctx, hx + 1, hy + 11, 2, 6, world === 'arena' ? '#ef4444' : '#fde68a');
+    pxRect(ctx, hx + 13, hy + 11, 2, 6, world === 'arena' ? '#ef4444' : '#fde68a');
+
+    // Head
+    pxRect(ctx, hx + 3, hy + 1, 10, 9, '#fde68a');
+    // Hair
+    pxRect(ctx, hx + 2, hy, 12, 3, '#1e293b');
+    pxRect(ctx, hx + 2, hy + 2, 2, 3, '#1e293b');
+
+    // Eyes (Blink every ~120 frames)
+    const blinking = (tick % 120) > 114;
+    if (!blinking) {
+      pxRect(ctx, hx + 5, hy + 5, 2, 2, '#0f172a');
+      pxRect(ctx, hx + 10, hy + 5, 2, 2, '#0f172a');
+    } else {
+      pxRect(ctx, hx + 5, hy + 6, 2, 1, '#0f172a');
+      pxRect(ctx, hx + 10, hy + 6, 2, 1, '#0f172a');
+    }
+
+    // World-Specific Headgear / Props
+    if (world === 'island') {
+      pxRect(ctx, hx + 2, hy + 2, 12, 2, '#ef4444'); // Headband
+    } else if (world === 'shelter') {
+      pxRect(ctx, hx + 4, hy + 5, 8, 4, '#334155'); // Gas mask
+      pxRect(ctx, hx + 5, hy + 6, 2, 2, '#38bdf8');
+      pxRect(ctx, hx + 9, hy + 6, 2, 2, '#38bdf8');
+    } else if (world === 'space') {
+      pxRect(ctx, hx + 2, hy - 1, 12, 11, 'rgba(186,230,253,0.45)'); // Helmet
+      pxRect(ctx, hx + 2, hy - 1, 12, 1, '#ffffff');
+    } else if (world === 'sengoku') {
+      pxRect(ctx, hx + 2, hy - 1, 12, 3, '#1c1917'); // Kabuto
+      pxRect(ctx, hx + 5, hy - 4, 2, 3, '#facc15');
+      pxRect(ctx, hx + 9, hy - 4, 2, 3, '#facc15');
+    } else if (world === 'lottery') {
+      pxRect(ctx, hx + 4, hy - 3, 8, 3, '#facc15'); // Crown
+      pxRect(ctx, hx + 4, hy - 4, 2, 1, '#fde047');
+      pxRect(ctx, hx + 7, hy - 4, 2, 1, '#fde047');
+      pxRect(ctx, hx + 10, hy - 4, 2, 1, '#fde047');
+    } else if (world === 'isekai') {
+      // Hero Sword
+      pxRect(ctx, hx + 15, hy + 2, 2, 12, '#e2e8f0');
+      pxRect(ctx, hx + 14, hy + 11, 4, 2, '#facc15');
+    }
+  }
+
+  let frameTick = 0;
+  function pixelLoop() {
+    frameTick++;
+    if (heroAnim.timer > 0) {
+      heroAnim.timer--;
+      if (heroAnim.timer === 0) heroAnim.state = 'idle';
+    }
+
+    // 1. Game Stage Canvas
+    const world = G ? G.world : 'intro';
+    const zone = G ? G.zone : 0;
+    let rareOmen = null;
+    if (G && G.day >= 4 && G.day <= 5) {
+      if (G.flags.ticket && (G.wScore.lottery >= 2 || G.s.luk >= 24)) rareOmen = 'lottery';
+      else if (G.wScore.isekai >= 2 && G.tags.has('睡眠不足')) rareOmen = 'isekai';
+    }
+
+    drawWorldBg(pxCtx, world, frameTick, rareOmen);
+    drawHero(pxCtx, world, frameTick, zone);
+
+    // Pixel Speed Lines & Sparks on Burst
+    if (pxSpeedLines > 0) {
+      pxCtx.strokeStyle = '#fde047';
+      pxCtx.lineWidth = 1;
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2 + frameTick * 0.2;
+        pxCtx.beginPath();
+        pxCtx.moveTo(96 + Math.cos(a) * 20, 42 + Math.sin(a) * 14);
+        pxCtx.lineTo(96 + Math.cos(a) * 110, 42 + Math.sin(a) * 70);
+        pxCtx.stroke();
       }
+      pxSpeedLines--;
     }
 
-    // Middle Stage Burst FX Canvas (Speed lines + particles)
-    const sw = $('stage').clientWidth;
-    const sh = $('stage').clientHeight;
-    fxCtx.clearRect(0, 0, sw, sh);
-
-    if (speedLinesAlpha > 0.02) {
-      fxCtx.save();
-      fxCtx.translate(sw * 0.5, sh * 0.5);
-      fxCtx.strokeStyle = `rgba(250, 204, 21, ${speedLinesAlpha * 0.55})`;
-      fxCtx.lineWidth = 1.6;
-      for (let i = 0; i < 24; i++) {
-        const a = (i / 24) * Math.PI * 2 + now * 0.004;
-        fxCtx.beginPath();
-        fxCtx.moveTo(Math.cos(a) * 38, Math.sin(a) * 38);
-        fxCtx.lineTo(Math.cos(a) * sw * 0.7, Math.sin(a) * sw * 0.7);
-        fxCtx.stroke();
-      }
-      fxCtx.restore();
-      speedLinesAlpha *= 0.91;
+    for (let i = pxSparks.length - 1; i >= 0; i--) {
+      const sp = pxSparks[i];
+      sp.x += sp.vx; sp.y += sp.vy; sp.life--;
+      if (sp.life <= 0) { pxSparks.splice(i, 1); continue; }
+      pxRect(pxCtx, sp.x, sp.y, 2, 2, sp.c);
     }
 
-    for (let i = burstParticles.length - 1; i >= 0; i--) {
-      const bp = burstParticles[i];
-      bp.x += bp.vx; bp.y += bp.vy;
-      bp.vx *= 0.95; bp.vy *= 0.95;
-      bp.life -= 0.032;
-      if (bp.life <= 0) { burstParticles.splice(i, 1); continue; }
-      fxCtx.globalAlpha = bp.life;
-      fxCtx.fillStyle = bp.color;
-      fxCtx.fillRect(bp.x, bp.y, bp.size, bp.size);
+    // 2. Title Screen Canvas (Cycles worlds gently)
+    if (!$('title-screen').classList.contains('hidden')) {
+      const demoWorlds = ['intro', 'island', 'space', 'sengoku', 'lottery', 'isekai'];
+      const dw = demoWorlds[Math.floor(frameTick / 150) % demoWorlds.length];
+      drawWorldBg(titleCtx, dw, frameTick, null);
+      drawHero(titleCtx, dw, frameTick, dw === 'lottery' || dw === 'isekai' ? 1 : 0);
     }
-    fxCtx.globalAlpha = 1;
 
-    requestAnimationFrame(renderLoop);
+    requestAnimationFrame(pixelLoop);
   }
 
   // =========================================================================
-  // 4. WORLDS, TRAITS, ACTIONS (WITH TEXT VARIATIONS) & SUKASHI
+  // 4. WORLDS, TRAITS, ACTIONS & SUKASHI
   // =========================================================================
   const WORLDS = {
-    intro:   { id: 'intro',   name: '日常',               color: '#e2e8f0', rare: false, furi: '' },
-    island:  { id: 'island',  name: '無人島',             color: '#e6d3a3', rare: false, furi: '波の音で目が覚めた。見渡す限り、水平線しかない。' },
-    room:    { id: 'room',    name: '都市封鎖ワンルーム', color: '#a5c4d4', rare: false, furi: 'スマホに赤い緊急速報。外から金属製のシャッター音が響く。' },
-    shelter: { id: 'shelter', name: '終末シェルター',     color: '#f59e0b', rare: false, furi: 'サイレンが鳴り止んだ。重厚な鉄のハッチが背後で閉まる。' },
+    intro:   { id: 'intro',   name: '日常',               color: '#93c5fd', rare: false, furi: '' },
+    island:  { id: 'island',  name: '無人島',             color: '#fde047', rare: false, furi: '波の音で目が覚めた。見渡す限り、水平線しかない。' },
+    room:    { id: 'room',    name: '都市封鎖ワンルーム', color: '#7dd3fc', rare: false, furi: 'スマホに赤い緊急速報。外から金属シャッター音が響く。' },
+    shelter: { id: 'shelter', name: '終末シェルター',     color: '#fb923c', rare: false, furi: 'サイレンが鳴り止んだ。重厚な鉄のハッチが背後で閉まる。' },
     space:   { id: 'space',   name: '宇宙船',             color: '#38bdf8', rare: false, furi: '重力が消えた。窓の外に、青く小さな地球が遠ざかっていく。' },
-    arena:   { id: 'arena',   name: '地下格闘技場',       color: '#ef4444', rare: false, furi: '目隠しを外されると、鉄柵の向こうで歓声が渦巻いていた。' },
-    sengoku: { id: 'sengoku', name: '戦国タイムスリップ', color: '#dc2626', rare: false, furi: '落雷の直後、アスファルトが消えた。遠くから法螺貝が響く。' },
-    daily:   { id: 'daily',   name: '日常生活のまま',     color: '#94a3b8', rare: false, furi: '6日目の朝。目覚まし時計が鳴る。何も起きていない。' },
-    lottery: { id: 'lottery', name: '宝くじ100億円の日常', color: '#eab308', rare: true,  furi: '口座残高の桁が、見慣れない長さに伸びていた。' },
-    isekai:  { id: 'isekai',  name: '異世界転生',         color: '#c4b5fd', rare: true,  furi: '深夜の横断歩道。眩しいヘッドライトが迫り、世界が白く溶けた。' }
+    arena:   { id: 'arena',   name: '地下格闘技場',       color: '#f87171', rare: false, furi: '目隠しを外されると、鉄柵の向こうで歓声が渦巻いていた。' },
+    sengoku: { id: 'sengoku', name: '戦国タイムスリップ', color: '#f87171', rare: false, furi: '落雷の直後、アスファルトが消えた。遠くから法螺貝が響く。' },
+    daily:   { id: 'daily',   name: '日常生活のまま',     color: '#cbd5e1', rare: false, furi: '6日目の朝。目覚まし時計が鳴る。何も起きていない。' },
+    lottery: { id: 'lottery', name: '宝くじ100億円の日常', color: '#fde047', rare: true,  furi: '口座残高の桁が、見慣れない長さに伸びていた。' },
+    isekai:  { id: 'isekai',  name: '異世界転生',         color: '#d8b4fe', rare: true,  furi: '深夜の横断歩道。眩しいヘッドライトが迫り、世界が白く溶けた。' }
   };
 
   const TRAITS = [
@@ -1077,7 +1146,7 @@
   ];
 
   const SUKASHI_EVENTS = [
-    { furi: '視界が真っ暗になった。鼓動が耳元で鳴り響く。', ochi: '……ただの立ちくらみだった。足元で10円拾った。', diff: { money: 10 } },
+    { furi: '視界が真っ暗になった。鼓動が耳元で鳴り響く。', ochi: '……ただの気のせいだった。道端で10円拾った。', diff: { money: 10 } },
     { furi: '背後から凄まじい気配が迫る。空気が凍りついた。', ochi: '……隣の洗濯機が止まっただけだった。', diff: { hp: 2 } },
     { furi: '胸の奥で何かが弾けた。運命が動く音がする。', ochi: '……ポケットのレシートがくすぐっただけだった。', diff: { luk: 1 } }
   ];
@@ -1097,7 +1166,6 @@
     { label: '怪しい闇バイトへ',     aura: 'danger', fn: g => { applyDiff(g, { money: 85000, hp: -22, str: 12 }); g.wScore.arena += 3; return '黒服の男が、あなたの体格を値踏みするように笑った。'; } }
   ];
 
-  // Helper for varied outcomes (Great / Normal / Fail)
   function rollOutcome(g, statKey, base, texts, hpCost = -14) {
     const r = rand() + (g.zone > 0 ? 0.22 : 0) + (g.s.luk > 200 ? 0.08 : 0);
     if (r > 0.78) {
@@ -1184,14 +1252,12 @@
   // 5. ALL 100 UNIQUE ENDINGS (COMPLETE, ZERO EMOJI)
   // =========================================================================
   const ENDINGS = [
-    // Common / Early / 9999 (No.001 - No.005)
     { id: 1, w: 'common', cat: '珍死',  title: '5日目までの早すぎる退場', hint: '1〜5日目の日常で体力0になる', desc: '壮大な運命が待ち受けていたはずなのに、日常の無理がたたって5日目までに力尽きた。病院の天井がやけに白い。' },
     { id: 2, w: 'common', cat: '9999',  title: '概念を殴り割る者', hint: 'STR 9999で20日目を突破', desc: 'STRが9999に達した瞬間、壁も運命も物理法則もすべて拳一発で粉砕できるようになった。あなたは歩く天災として語り継がれる。' },
     { id: 3, w: 'common', cat: '9999',  title: '全知の演算神', hint: 'INT 9999で20日目を突破', desc: 'INT 9999の頭脳は世界の構造すら読み解いた。未来の株価も天気も人の心も、すべてあなたの掌の上にある。' },
     { id: 4, w: 'common', cat: '9999',  title: '時を止める神業と豪運', hint: 'DEXまたはLUK 9999で20日目を突破', desc: '神業の器用さと異常な豪運が限界を突破。どんな絶望も奇跡の連鎖でねじ伏せ、世界そのものがあなたを忖度し始めた。' },
     { id: 5, w: 'common', cat: '超越',  title: '全能神・20日間完全制覇', hint: '2つ以上の能力値を9999にして生還', desc: '複数の能力値が9999を突破し、世界の枠組みが崩壊した。あなたは9つの世界線を自在に行き来する真の超越者となった。' },
 
-    // ① 無人島 (No.006 - No.016)
     { id: 6,  w: 'island', cat: '珍死', title: 'ヤシの実直撃エンド', hint: '無人島で体力0になる', desc: 'サバイバルに慣れ始めた矢先、頭上から降ってきた巨大なヤシの実が直撃。南国の潮風に吹かれながら意識を手放した。' },
     { id: 7,  w: 'island', cat: '通常', title: '奇跡の救助船生還', hint: '無人島で20日生還', desc: '20日目の朝、水平線に現れた大型客船があなたの合図を発見。生還後の記者会見で一躍時の人となった。' },
     { id: 8,  w: 'island', cat: '通常', title: '手作りイカダで太平洋横断', hint: '無人島でイカダ強化＆DEX高めで生還', desc: '完璧なイカダで荒波を突破し、自力で本土に漂着。造船メーカーからスカウトが殺到した。' },
@@ -1204,7 +1270,6 @@
     { id: 15, w: 'island', cat: '隠し', title: '巨大ヤシガニと友情エンド', hint: '無人島で体力25以下で生還', desc: 'ボロボロのあなたを助けてくれたのは一匹のヤシガニだった。20日目に一緒に救助され、今も同居している。' },
     { id: 16, w: 'island', cat: '9999', title: '海を割って歩いて帰国', hint: '無人島でいずれかの能力2000以上', desc: 'もはやイカダも船も不要。海面を全力疾走して日本本土まで自力で帰還し、世界中の科学者が頭を抱えた。' },
 
-    // ② 都市封鎖ワンルーム (No.017 - No.027)
     { id: 17, w: 'room', cat: '珍死', title: 'カップ麺のスープ飲みすぎ', hint: 'ワンルームで体力0になる', desc: '塩分と運動不足のコンボに耐えきれず、20日目の夜明け前にベッドで力尽きた。部屋には空き容器の塔が残された。' },
     { id: 18, w: 'room', cat: '通常', title: '封鎖解除・眩しすぎる太陽', hint: 'ワンルームで20日生還', desc: '20日目にようやく封鎖が解除。久しぶりに外へ出た瞬間、コンビニの唐揚げの匂いに涙が止まらなかった。' },
     { id: 19, w: 'room', cat: '通常', title: 'ネットの予言者アカウント', hint: 'ワンルームでINT 500以上で生還', desc: '部屋にいながらデマを次々論破し、フォロワーが300万人を突破。封鎖解除後はテレビのコメンテーターに。' },
@@ -1217,7 +1282,6 @@
     { id: 26, w: 'room', cat: 'レア', title: 'ダンボール城の国王', hint: 'ワンルームで所持金2万円以下で生還', desc: '買いだめた箱で部屋の中に二階建ての城を建築。あまりに快適すぎて封鎖解除後も外に出ない。' },
     { id: 27, w: 'room', cat: '9999', title: '六畳から世界を掌握', hint: 'ワンルームでいずれかの能力2000以上', desc: '一歩も外に出ず、スマホ1台で世界中のネットワークを掌握。あなたは現代の影の支配者となった。' },
 
-    // ③ 終末シェルター (No.028 - No.038)
     { id: 28, w: 'shelter', cat: '珍死', title: '空気清浄機のフィルター詰まり', hint: 'シェルターで体力0になる', desc: '外敵はすべて防いだのに、うっかりフィルター交換を忘れて酸欠ダウン。凡ミスが一番怖い。' },
     { id: 29, w: 'shelter', cat: '通常', title: '新世界の夜明け', hint: 'シェルターで20日生還', desc: '重厚なハッチを開けると、そこには澄み渡る青空が広がっていた。生き残った仲間たちと新しい街を作り始める。' },
     { id: 30, w: 'shelter', cat: '通常', title: '地下帝国の絶対指導者', hint: 'シェルターで統率＆INT高めで生還', desc: '的確な指示とカリスマでシェルターを完全統治。20日目には「地下大統領」として歴史に名を刻んだ。' },
@@ -1230,7 +1294,6 @@
     { id: 37, w: 'shelter', cat: '隠し', title: '外からの訪問者と最強タッグ', hint: 'シェルターでLUK 200以上かつ生還', desc: '危険を承知で招き入れた訪問者が実は天才科学者だった。二人の協力で世界は一瞬で復興した。' },
     { id: 38, w: 'shelter', cat: '9999', title: '終末を拳で終わらせた者', hint: 'シェルターでいずれかの能力2000以上', desc: '地上を覆っていた異常気象を、あなたの規格外のエネルギーで吹き飛ばしてしまった。救世主の誕生である。' },
 
-    // ④ 宇宙船 (No.039 - No.049)
     { id: 39, w: 'space', cat: '珍死', title: 'エアロック誤操作で宇宙の藻屑', hint: '宇宙船で体力0になる', desc: 'トイレのドアと間違えてエアロックを開けてしまった。美しい地球を眺めながら、静かに軌道へ消えた。' },
     { id: 40, w: 'space', cat: '通常', title: '地球帰還・英雄のパレード', hint: '宇宙船で20日生還', desc: 'ボロボロの帰還ポッドが太平洋に着水。20日間の宇宙漂流を生き抜いた伝説の宇宙飛行士として称えられた。' },
     { id: 41, w: 'space', cat: '通常', title: '暴走AIをペット化', hint: '宇宙船でINT 500以上で生還', desc: '反乱を起こしたAIを完全に論破・再教育。今では「ご主人様」と従順にコーヒーを淹れてくれる。' },
@@ -1243,7 +1306,6 @@
     { id: 48, w: 'space', cat: '隠し', title: 'ワープしすぎて1999年へ', hint: '宇宙船でDEX 300以上かつ生還', desc: '計算を1桁間違えた結果、ノストラダムスの大予言の年に帰還。未来知識で悠々自適に暮らしている。' },
     { id: 49, w: 'space', cat: '9999', title: '銀河帝国の新皇帝', hint: '宇宙船でいずれかの能力2000以上', desc: '一隻の宇宙船から始まった旅が、気づけば全銀河を統べる帝国の建国へと繋がってしまった。' },
 
-    // ⑤ 地下格闘技場 (No.050 - No.060)
     { id: 50, w: 'arena', cat: '珍死', title: '1ラウンド3秒でマットの染み', hint: '地下格闘技場で体力0になる', desc: '連戦のダメージが限界を超え、ゴングと同時に崩れ落ちた。観客のヤジが子守唄のように遠く聞こえた。' },
     { id: 51, w: 'arena', cat: '通常', title: '地下トーナメント生還者', hint: '地下格闘技場で20日生還', desc: '20日間の地獄のマッチメイクを生き延び、ついに自由の身に。傷跡は最強の勲章になった。' },
     { id: 52, w: 'arena', cat: '通常', title: '無敗の地下帝国王者', hint: '地下格闘技場でSTR 600以上で生還', desc: '並み居る怪物を全員一撃で沈め、伝説のチャンピオンベルトを奪取。あなたの名を知らぬ者はいない。' },
@@ -1256,7 +1318,6 @@
     { id: 59, w: 'arena', cat: '隠し', title: '八百長組織を警察に丸投げ', hint: '地下格闘技場でINT 250以上かつ生還', desc: '隠しカメラで全試合の証拠を撮影し、20日目に警察を一斉突入させた。報奨金で借金も完済した。' },
     { id: 60, w: 'arena', cat: '9999', title: '地上最強の生物', hint: '地下格闘技場でいずれかの能力2000以上', desc: 'もはや地下どころか地球上に敵がいない。世界各国の軍隊があなたと不可侵条約を結んだ。' },
 
-    // ⑥ 戦国タイムスリップ (No.061 - No.071)
     { id: 61, w: 'sengoku', cat: '珍死', title: 'スマホ充電切れで処刑', hint: '戦国時代で体力0になる', desc: '「妖術を見せろ」と迫られた瞬間にバッテリーが0%に。無情にも打ち首を言い渡された。' },
     { id: 62, w: 'sengoku', cat: '通常', title: '雷鳴とともに現代へ帰還', hint: '戦国時代で20日生還', desc: '20日目の嵐の夜、光に包まれて現代の自室へ帰還。ポケットには本物の小判が一枚残っていた。' },
     { id: 63, w: 'sengoku', cat: '通常', title: '令和の知識で天下統一', hint: '戦国時代でINT 600以上で生還', desc: '天気予知と現代戦術で名だたる大名を圧倒。歴史の教科書にあなたの名前が太字で載ることになった。' },
@@ -1269,7 +1330,6 @@
     { id: 70, w: 'sengoku', cat: '隠し', title: '戦国の姫と現代へ駆け落ち', hint: '戦国時代でLUK 250以上かつ生還', desc: '帰還の光に巻き込まれて戦国の姫も一緒に現代へ。今ではコンビニスイーツに感動しながら仲良く暮らしている。' },
     { id: 71, w: 'sengoku', cat: '9999', title: '歴史そのものを書き換えた神', hint: '戦国時代でいずれかの能力2000以上', desc: '16世紀に宇宙開発とインターネットを誕生させてしまった。現代に戻ったら街が空飛ぶ車で溢れていた。' },
 
-    // ⑦ 日常生活のまま (No.072 - No.082)
     { id: 72, w: 'daily', cat: '珍死', title: '過労と家賃に潰される', hint: '日常のまま体力0になる', desc: '異世界にも宇宙にも行けず、ただ普通に仕事と生活に追われて20日持たずにダウン。現実が一番ハードモードだ。' },
     { id: 73, w: 'daily', cat: '通常', title: '何事もなかった尊い20日間', hint: '日常のまま20日生還', desc: '派手な事件は何一つ起きなかった。でも今日も暖かい布団で眠れる。それだけで実は大勝利なのだ。' },
     { id: 74, w: 'daily', cat: '通常', title: '伝説のスーパー社畜・即昇進', hint: '日常のままINT 500以上で生還', desc: '20日間で3年分の業務を完遂し、社長から直接ヘッドハント。年収が3倍に跳ね上がった。' },
@@ -1282,7 +1342,6 @@
     { id: 81, w: 'daily', cat: '隠し', title: '道端の野良猫と運命の出会い', hint: '日常のままLUK 200以上かつ生還', desc: '疲れて帰る途中で懐いてきた猫を保護。何気ない日常が一瞬で最高の幸せに変わった。' },
     { id: 82, w: 'daily', cat: '9999', title: '日常の皮を被った人外', hint: '日常のままいずれかの能力2000以上', desc: '地球を滅ぼせるレベルの能力値を持ちながら、明日も普通に朝8時の電車に乗って会社へ向かう。' },
 
-    // ⑧ レア：宝くじ100億 (No.083 - No.091)
     { id: 83, w: 'lottery', cat: '珍死', title: '親戚と詐欺師に囲まれダウン', hint: '宝くじ100億で体力0になる', desc: '100億円を持ったまま、連日の訪問者と週刊誌のストレスでノックアウト。金があっても命あっての物種だった。' },
     { id: 84, w: 'lottery', cat: '通常', title: '100億円完全防衛・真の富豪', hint: '宝くじ100億で20日生還', desc: 'あらゆる誘惑と刺客を退け、100億円を守り抜いた。明日から一生働かずに済む自由が確定した。' },
     { id: 85, w: 'lottery', cat: '通常', title: '本当に島を買い上げて建国', hint: '宝くじ100億でLUK 600以上で生還', desc: '南の島を丸ごと購入し、自分だけの独立国家を設立。国民はあなたと飼い猫だけの最高に平和な国。' },
@@ -1293,7 +1352,6 @@
     { id: 90, w: 'lottery', cat: '隠し', title: '税務署と奇跡の完全和解', hint: '宝くじ100億でLUK 300以上かつ生還', desc: '非課税の宝くじであることを完璧に証明し、調査官と握手。清廉潔白な大富豪として認められた。' },
     { id: 91, w: 'lottery', cat: '9999', title: '資本主義の最終到達点', hint: '宝くじ100億でいずれかの能力2000以上', desc: '100億円を種銭に20日間で世界企業の過半数を掌握。もはやお金という概念そのものがあなたの部下になった。' },
 
-    // ⑨ レア：異世界転生 (No.092 - No.100)
     { id: 92, w: 'isekai', cat: '珍死', title: 'スライムに敗北して再転生', hint: '異世界転生で体力0になる', desc: '念願の異世界転生を果たしたのに、油断して初級スライムに完敗。女神が呆れ顔でもう一度送り出してきた。' },
     { id: 93, w: 'isekai', cat: '通常', title: '異世界の英雄として永住', hint: '異世界転生で20日生還', desc: '20日間の冒険を経て王国の英雄に。現代の満員電車を思い出し、そのまま異世界でスローライフを満喫する。' },
     { id: 94, w: 'isekai', cat: '通常', title: '魔王を一撃・伝説の勇者', hint: '異世界転生でSTR 600以上で生還', desc: '魔王城の扉ごと魔王を一撃で吹き飛ばし、世界平和が20日で達成された。銅像が全国に建てられた。' },
@@ -1306,13 +1364,12 @@
   ];
 
   // =========================================================================
-  // 6. GAME STATE, DOPAMINE BURST & HUD RENDERING
+  // 6. GAME STATE, BURST OVERLAY & HUD RENDERING
   // =========================================================================
   let G = null;
   let currentChoices = [];
   let busy = false;
-  let displayStats = { str: 10, int: 10, dex: 10, luk: 10 };
-  let turnBurstInfo = null; // { kicker, main, sub, color }
+  let turnBurstInfo = null;
 
   function clampStat(v) { return Math.max(1, Math.min(9999, Math.round(v))); }
   function scale(g, base) {
@@ -1324,13 +1381,13 @@
   function formatMoney(n) {
     const sign = n < 0 ? '-' : '';
     const a = Math.abs(Math.round(n));
-    if (a >= 100000000) return `${sign}${(a / 100000000).toFixed(1).replace(/\.0$/, '')}億円`;
-    if (a >= 1000000) return `${sign}${Math.round(a / 10000).toLocaleString()}万円`;
+    if (a >= 100000000) return `${sign}${(a / 100000000).toFixed(1).replace(/\.0$/, '')}億`;
+    if (a >= 1000000) return `${sign}${Math.round(a / 10000).toLocaleString()}万`;
     return `${sign}${a.toLocaleString()}円`;
   }
 
   function clearDeltas() {
-    ['hp', 'money', 'str', 'int', 'dex', 'luk'].forEach(k => {
+    ['str', 'int', 'dex', 'luk'].forEach(k => {
       const el = $('delta-' + k);
       el.textContent = '—';
       el.className = 'delta-slot';
@@ -1339,6 +1396,7 @@
 
   function setDelta(k, text, cls) {
     const el = $('delta-' + k);
+    if (!el) return;
     el.textContent = text;
     el.className = 'delta-slot ' + cls;
     void el.offsetWidth;
@@ -1347,15 +1405,10 @@
 
   function applyDiff(g, diff) {
     if (diff.hp) {
-      const prev = g.hp;
-      g.hp = Math.max(0, Math.min(100, prev + diff.hp));
-      const d = g.hp - prev;
-      if (d !== 0) setDelta('hp', `${d > 0 ? '+' : ''}${d}`, d > 0 ? 'd-up' : 'd-down');
+      g.hp = Math.max(0, Math.min(100, g.hp + diff.hp));
     }
     if (diff.money) {
       g.money = Math.round(g.money + diff.money);
-      const sign = diff.money > 0 ? '+' : '-';
-      setDelta('money', `${sign}${formatMoney(Math.abs(diff.money))}`, diff.money > 0 ? 'd-gold' : 'd-down');
     }
     ['str', 'int', 'dex', 'luk'].forEach(k => {
       if (diff[k]) {
@@ -1366,10 +1419,10 @@
           const isMax = g.s[k] === 9999 && prev < 9999;
           setDelta(k, isMax ? 'MAX!!' : `${d > 0 ? '+' : ''}${d.toLocaleString()}`, isMax ? 'd-gold' : (d > 0 ? 'd-up' : 'd-down'));
           if (isMax) {
-            turnBurstInfo = { kicker: 'LIMIT BREAK', main: `${k.toUpperCase()} 9999`, sub: 'カンスト到達!!', color: '#fbbf24', isLimit: true };
+            turnBurstInfo = { kicker: 'LIMIT BREAK', main: `${k.toUpperCase()} 9999`, sub: 'カンスト到達!!', color: '#facc15', isLimit: true };
             addLog(g.day, `${k.toUpperCase()}が9999カンスト到達`, 5);
           } else if (d >= 100 && (!turnBurstInfo || !turnBurstInfo.isLimit)) {
-            turnBurstInfo = { kicker: 'CRITICAL BOOST', main: `${k.toUpperCase()} +${d.toLocaleString()}!!`, sub: `NOW ${g.s[k].toLocaleString()}`, color: '#34d399' };
+            turnBurstInfo = { kicker: 'CRITICAL BOOST', main: `${k.toUpperCase()} +${d.toLocaleString()}`, sub: `NOW ${g.s[k].toLocaleString()}`, color: '#4ade80' };
           }
         }
       }
@@ -1386,90 +1439,41 @@
     const isMax = next === 9999 && prev < 9999;
     setDelta(k, isMax ? 'MAX!!' : `×${f}!!`, 'd-gold');
     if (isMax) {
-      turnBurstInfo = { kicker: 'LIMIT BREAK', main: `${k.toUpperCase()} 9999`, sub: 'カンスト到達!!', color: '#fbbf24', isLimit: true };
+      turnBurstInfo = { kicker: 'LIMIT BREAK', main: `${k.toUpperCase()} 9999`, sub: 'カンスト到達!!', color: '#facc15', isLimit: true };
       addLog(g.day, `${k.toUpperCase()}が9999カンスト到達`, 5);
     } else if (f >= 1.8) {
-      turnBurstInfo = { kicker: `${k.toUpperCase()} ×${f}`, main: `+${d.toLocaleString()}!!`, sub: `NOW ${next.toLocaleString()}`, color: '#eab308' };
+      turnBurstInfo = { kicker: `${k.toUpperCase()} ×${f}!!`, main: `+${d.toLocaleString()}`, sub: `NOW ${next.toLocaleString()}`, color: '#facc15' };
     }
   }
 
-  function showCenterBurst(info) {
-    const layer = $('burst-layer');
+  function showStageBurst(info) {
+    const ov = $('burst-overlay');
     $('burst-kicker').textContent = info.kicker;
-    const mainEl = $('burst-main');
-    mainEl.textContent = info.main;
-    mainEl.style.color = info.color || '#ffffff';
-    mainEl.className = '';
-    void mainEl.offsetWidth;
-    mainEl.className = 'slam';
+    const m = $('burst-main');
+    m.textContent = info.main;
+    m.style.color = info.color || '#ffffff';
+    m.className = '';
+    void m.offsetWidth;
+    m.className = 'pop';
     $('burst-sub').textContent = info.sub || '';
-    layer.classList.add('show');
+    ov.classList.add('show');
 
-    triggerBurstFX(info.color || '#eab308', info.isLimit ? 52 : 32);
+    heroAnim = { state: 'jump', timer: 16 };
+    spawnPixelBurst(info.color || '#facc15', info.isLimit ? 40 : 24);
     shakeScreen();
     flashScreen(info.isLimit ? 'rgba(250, 204, 21, 0.35)' : 'rgba(255, 255, 255, 0.16)');
     if (info.isLimit) SFX.limitBreak();
     else SFX.upChime();
 
-    setTimeout(() => { layer.classList.remove('show'); }, info.isLimit ? 950 : 680);
+    setTimeout(() => { ov.classList.remove('show'); }, info.isLimit ? 900 : 650);
   }
 
-  function animateStatCountUp() {
-    ['str', 'int', 'dex', 'luk'].forEach(k => {
-      const target = G.s[k];
-      const start = displayStats[k];
-      if (start === target) return;
-      const startTime = performance.now();
-      const duration = 240;
-      function step(now) {
-        const t = Math.min(1, (now - startTime) / duration);
-        const eased = 1 - Math.pow(1 - t, 3);
-        const cur = Math.round(start + (target - start) * eased);
-        displayStats[k] = cur;
-        renderSingleStat(k, cur);
-        if (t < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    });
-  }
-
-  function renderSingleStat(k, v) {
-    const numEl = $('val-' + k);
-    const cellEl = $('cell-' + k);
-    const tagEl = $('rtag-' + k);
-    numEl.textContent = v.toLocaleString();
-    let cls = 'rank-0', tag = '';
-    if (v >= 9999) { cls = 'rank-max'; tag = 'LIMIT'; }
-    else if (v >= 5000) { cls = 'rank-3'; tag = 'GOD'; }
-    else if (v >= 1000) { cls = 'rank-2'; tag = 'HYPER'; }
-    else if (v >= 100) { cls = 'rank-1'; tag = 'AWAKE'; }
-    numEl.className = 'stat-val ' + cls;
-    tagEl.textContent = tag;
-    cellEl.classList.toggle('cell-max', v >= 9999);
-  }
-
-  function updateHUD(instant = false) {
+  function updateHUD() {
     if (!G) return;
     const w = WORLDS[G.world] || WORLDS.intro;
     document.body.setAttribute('data-world', G.world);
-    $('hud-day').innerHTML = `DAY ${String(G.day).padStart(2, '0')} <span>/ 20</span>`;
+    $('hud-day').textContent = `D${String(G.day).padStart(2, '0')}/20`;
     $('hud-world').textContent = w.name;
-
-    // Zone Badge & Frame
-    const zBadge = $('hud-zone-badge');
-    const zFrame = $('zone-frame');
-    if (G.zone === 2) {
-      zBadge.textContent = `超・覚醒 // 88% [${G.zoneStreak}連]`;
-      zBadge.className = 'z2';
-      zFrame.className = 'zone-2';
-    } else if (G.zone === 1) {
-      zBadge.textContent = `覚醒 ZONE // 75% [${G.zoneStreak}連]`;
-      zBadge.className = 'z1';
-      zFrame.className = 'zone-1';
-    } else {
-      zBadge.className = '';
-      zFrame.className = '';
-    }
 
     $('val-hp').textContent = G.hp;
     $('hp-bar').style.width = `${G.hp}%`;
@@ -1478,17 +1482,48 @@
     $('val-money').textContent = formatMoney(G.money);
     $('val-money').classList.toggle('debt', G.money < 0);
 
-    if (instant) {
-      ['str', 'int', 'dex', 'luk'].forEach(k => { displayStats[k] = G.s[k]; renderSingleStat(k, G.s[k]); });
+    // Stage corner pills
+    const tl = $('tag-left');
+    const tr = $('tag-right');
+    if (G.trait) {
+      tl.textContent = (G.isDaily ? 'DAILY / ' : '') + G.trait.name;
+      tl.style.display = 'inline-block';
+    } else if (G.isDaily) {
+      tl.textContent = 'DAILY';
+      tl.style.display = 'inline-block';
     } else {
-      animateStatCountUp();
+      tl.style.display = 'none';
     }
 
-    let html = '';
-    if (G.trait) html += `<span class="s-tag t-trait">${G.trait.name}</span>`;
-    if (G.money < 0) html += `<span class="s-tag t-warn">借金</span>`;
-    G.tags.forEach(t => { html += `<span class="s-tag t-warn">${t}</span>`; });
-    $('status-tags').innerHTML = html;
+    const sf = $('stage-frame');
+    if (G.zone === 2) {
+      tr.textContent = `超・覚醒 88% [${G.zoneStreak}連]`;
+      tr.className = 'st-pill z2';
+      tr.style.display = 'inline-block';
+      sf.className = 'zone-2';
+    } else if (G.zone === 1) {
+      tr.textContent = `覚醒ZONE 75% [${G.zoneStreak}連]`;
+      tr.className = 'st-pill z1';
+      tr.style.display = 'inline-block';
+      sf.className = 'zone-1';
+    } else {
+      tr.style.display = 'none';
+      sf.className = '';
+    }
+
+    ['str', 'int', 'dex', 'luk'].forEach(k => {
+      const v = G.s[k];
+      const numEl = $('val-' + k);
+      const colEl = $('col-' + k);
+      numEl.textContent = v.toLocaleString();
+      let cls = 'rank-0';
+      if (v >= 9999) cls = 'rank-max';
+      else if (v >= 5000) cls = 'rank-3';
+      else if (v >= 1000) cls = 'rank-2';
+      else if (v >= 100) cls = 'rank-1';
+      numEl.className = 'stat-val ' + cls;
+      colEl.classList.toggle('col-max', v >= 9999);
+    });
   }
 
   // =========================================================================
@@ -1509,18 +1544,17 @@
     const fl = $('flash-layer');
     fl.style.background = color;
     fl.style.opacity = '1';
-    setTimeout(() => { fl.style.opacity = '0'; }, 180);
+    setTimeout(() => { fl.style.opacity = '0'; }, 160);
   }
 
   function playBlackout(opts, onDone) {
-    // opts: { furi, kicker, ochi, sub, color, isSukashi }
     lockChoices(true);
     const ov = $('blackout-overlay');
     const elFuri = $('bo-furi');
     const elKick = $('bo-kicker');
     const elOchi = $('bo-ochi');
     const elSub = $('bo-sub');
-    const elSkip = $('bo-skip-hint');
+    const elSkip = $('bo-skip');
 
     elFuri.textContent = opts.furi;
     elFuri.className = 'vis';
@@ -1533,34 +1567,26 @@
 
     SFX.heartbeat();
 
-    let revealed = false;
-    let finished = false;
-    let tReveal = null;
-    let tEnd = null;
-
+    let revealed = false, finished = false, tRev = null, tEnd = null;
     const finish = () => {
       if (finished) return;
       finished = true;
-      clearTimeout(tReveal);
-      clearTimeout(tEnd);
+      clearTimeout(tRev); clearTimeout(tEnd);
       ov.onclick = null;
       ov.classList.remove('show');
       lockChoices(false);
       if (onDone) onDone();
     };
-
     const reveal = () => {
       if (revealed) return;
       revealed = true;
       elFuri.className = '';
       elSkip.style.display = 'none';
-
       if (opts.isSukashi) {
         SFX.sukashi();
         elOchi.textContent = opts.ochi;
         elOchi.className = 'sukashi';
-        if (opts.sub) { elSub.textContent = opts.sub; elSub.style.display = 'block'; }
-        tEnd = setTimeout(finish, 1150);
+        tEnd = setTimeout(finish, 1100);
       } else {
         SFX.impact();
         shakeScreen();
@@ -1568,10 +1594,10 @@
         elKick.textContent = opts.kicker || '';
         elKick.style.display = opts.kicker ? 'block' : 'none';
         elOchi.textContent = opts.ochi;
-        elOchi.style.color = opts.color || '#f8fafc';
+        elOchi.style.color = opts.color || '#ffffff';
         elOchi.className = 'slam';
         if (opts.sub) { elSub.textContent = opts.sub; elSub.style.display = 'block'; }
-        tEnd = setTimeout(finish, 1250);
+        tEnd = setTimeout(finish, 1180);
       }
     };
 
@@ -1580,21 +1606,21 @@
         elSkip.style.display = 'block';
         ov.onclick = () => { if (!revealed) reveal(); else finish(); };
       }
-    }, 350);
+    }, 340);
 
-    tReveal = setTimeout(reveal, 780);
+    tRev = setTimeout(reveal, 760);
   }
 
-  function enterZone(level, isRevive = false) {
+  function enterZone(level) {
     G.zone = level;
-    if (!isRevive) G.zoneStreak = Math.max(1, G.zoneStreak);
+    G.zoneStreak = Math.max(1, G.zoneStreak);
     if (G.zoneStreak > G.maxZoneStreak) G.maxZoneStreak = G.zoneStreak;
     SFX.zoneFanfare(G.zoneStreak, level === 2);
-    showCenterBurst({
+    showStageBurst({
       kicker: level === 2 ? 'SUPER LIMIT ZONE // 88%' : 'AWAKENING ZONE // 75%',
       main: level === 2 ? '超・覚醒 突入!!' : '覚醒 ZONE 突入!!',
       sub: level === 2 ? '全上昇 3.5倍!!' : '全上昇 2.2倍!!',
-      color: level === 2 ? '#f43f5e' : '#eab308',
+      color: level === 2 ? '#fb7185' : '#facc15',
       isLimit: level === 2
     });
     addLog(G.day, level === 2 ? '超・覚醒 LIMIT ZONE 突入' : '覚醒 ZONE 突入', 4);
@@ -1605,7 +1631,7 @@
     const el = $('judge-banner');
     el.textContent = text;
     el.className = 'show ' + cls;
-    setTimeout(() => { el.classList.remove('show'); }, 820);
+    setTimeout(() => { el.classList.remove('show'); }, 760);
   }
 
   function judgeZoneContinuation(onDone) {
@@ -1617,64 +1643,56 @@
       SFX.zoneFanfare(G.zoneStreak, G.zone === 2);
       showJudgeBanner(`継続!! (${G.zoneStreak}連目)`, 'j-cont');
       updateHUD();
-      setTimeout(onDone, 360);
-    } else {
-      // 20% Revive Chance!
-      if (rand() < 0.20) {
-        showJudgeBanner('ZONE 終了…', 'j-end');
-        setTimeout(() => {
-          const upgrade = G.zone === 1 && rand() < 0.35;
-          if (upgrade) G.zone = 2;
-          G.zoneStreak++;
-          if (G.zoneStreak > G.maxZoneStreak) G.maxZoneStreak = G.zoneStreak;
-          SFX.zoneFanfare(G.zoneStreak, G.zone === 2);
-          flashScreen('rgba(250, 204, 21, 0.3)');
-          shakeScreen();
-          showJudgeBanner(upgrade ? `復活＆超・覚醒昇格!! (${G.zoneStreak}連)` : `復活!! 継続!! (${G.zoneStreak}連)`, 'j-revive');
-          updateHUD();
-          setTimeout(onDone, 480);
-        }, 320);
-      } else {
-        G.zone = 0;
-        G.zoneStreak = 0;
-        showJudgeBanner('ZONE 終了…', 'j-end');
+      setTimeout(onDone, 340);
+    } else if (rand() < 0.22) {
+      showJudgeBanner('ZONE 終了…', 'j-end');
+      setTimeout(() => {
+        const upg = G.zone === 1 && rand() < 0.35;
+        if (upg) G.zone = 2;
+        G.zoneStreak++;
+        if (G.zoneStreak > G.maxZoneStreak) G.maxZoneStreak = G.zoneStreak;
+        SFX.zoneFanfare(G.zoneStreak, G.zone === 2);
+        flashScreen('rgba(250, 204, 21, 0.32)');
+        shakeScreen();
+        showJudgeBanner(upg ? `復活＆超・覚醒昇格!! (${G.zoneStreak}連)` : `復活!! 継続!! (${G.zoneStreak}連)`, 'j-revive');
         updateHUD();
-        setTimeout(onDone, 320);
-      }
+        setTimeout(onDone, 440);
+      }, 300);
+    } else {
+      G.zone = 0; G.zoneStreak = 0;
+      showJudgeBanner('ZONE 終了…', 'j-end');
+      updateHUD();
+      setTimeout(onDone, 300);
     }
   }
 
   function triggerTurningPointBlackout(forceMode, onDone) {
-    // forceMode: null (85% real / 15% sukashi) | 'real' | 'sukashi'
     const isSukashi = forceMode === 'sukashi' ? true : (forceMode === 'real' ? false : rand() < 0.15);
     if (isSukashi) {
       const sk = pick(SUKASHI_EVENTS);
-      playBlackout({
-        furi: sk.furi, ochi: sk.ochi, sub: '', isSukashi: true
-      }, () => {
+      playBlackout({ furi: sk.furi, ochi: sk.ochi, isSukashi: true }, () => {
         clearDeltas();
         applyDiff(G, sk.diff);
-        setEventText(sk.ochi, 'calm');
+        setEventText(sk.ochi, false);
         updateHUD();
         if (onDone) onDone();
       });
       return;
     }
 
-    // Real Turning Point (85%)
     const r = rand();
-    if (r < 0.45) {
+    if (r < 0.46) {
       const isSuper = rand() < 0.28;
       playBlackout({
         furi: '視界が真っ暗になった。鼓動が耳元で鳴り響く。',
         kicker: isSuper ? 'SUPER LIMIT ZONE' : 'AWAKENING ZONE',
         ochi: isSuper ? '超・覚醒 突入' : '覚醒 ZONE 突入',
         sub: isSuper ? '継続率88% / 能力上昇3.5倍' : '継続率75% / 能力上昇2.2倍',
-        color: isSuper ? '#f43f5e' : '#eab308',
+        color: isSuper ? '#fb7185' : '#facc15',
         isSukashi: false
       }, () => {
         enterZone(isSuper ? 2 : 1);
-        setEventText(isSuper ? '超・覚醒 LIMIT ZONE へ突入した。' : '覚醒 ZONE へ突入した。', 'impact');
+        setEventText(isSuper ? '超・覚醒 LIMIT ZONE へ突入した。' : '覚醒 ZONE へ突入した。', true);
         if (onDone) onDone();
       });
     } else if (r < 0.78) {
@@ -1685,13 +1703,13 @@
         kicker: 'TURNING POINT',
         ochi: `${k.toUpperCase()} ×${f} 激変`,
         sub: '理屈を超えた飛躍が起きた。',
-        color: '#eab308',
+        color: '#facc15',
         isSukashi: false
       }, () => {
         clearDeltas();
         multStat(G, k, f);
         updateHUD();
-        setEventText(`${k.toUpperCase()}が爆発的に跳ね上がった。`, 'impact');
+        setEventText(`${k.toUpperCase()}が爆発的に跳ね上がった。`, true);
         if (onDone) onDone();
       });
     } else {
@@ -1711,7 +1729,7 @@
         setDelta('int', '入替×1.5', 'd-gold');
         addLog(G.day, '大事故でSTRとINTが入替＆覚醒', 4);
         updateHUD();
-        setEventText('STRとINTが入れ替わり、異常に膨れ上がった。', 'impact');
+        setEventText('STRとINTが入れ替わり、異常に膨れ上がった。', true);
         if (onDone) onDone();
       });
     }
@@ -1720,12 +1738,10 @@
   // =========================================================================
   // 8. CORE GAME FLOW
   // =========================================================================
-  function setEventText(msg, mode = '') {
+  function setEventText(msg, isImpact = false) {
     const el = $('event-text');
-    el.className = '';
-    void el.offsetWidth;
     el.textContent = msg;
-    el.className = 'text-enter ' + (mode === 'calm' ? 't-calm' : mode === 'impact' ? 't-impact' : '');
+    el.className = isImpact ? 't-impact' : '';
   }
 
   function addLog(day, text, priority = 1) {
@@ -1750,43 +1766,29 @@
   function startGame(isDaily) {
     SFX.init();
     const today = getTodayStr();
-    if (isDaily) setSeed('LIVED20_V4_' + today);
+    if (isDaily) setSeed('LIVED20_V5_' + today);
     else rngFn = Math.random;
 
     const useTrait = isDaily || memSave.plays >= 1;
     const trait = useTrait ? pick(TRAITS) : null;
 
     G = {
-      day: 1,
-      world: 'intro',
-      isDaily,
-      dailyDate: today,
-      hp: 80,
-      money: 30000,
+      day: 1, world: 'intro', isDaily, dailyDate: today,
+      hp: 80, money: 30000,
       s: { str: 10, int: 10, dex: 10, luk: 10 },
-      mult: 1.0,
-      zone: 0,
-      zoneStreak: 0,
-      maxZoneStreak: 0,
-      blackoutCount: 0,
-      trait,
-      tags: new Set(),
-      flags: {},
+      mult: 1.0, zone: 0, zoneStreak: 0, maxZoneStreak: 0, blackoutCount: 0,
+      trait, tags: new Set(), flags: {},
       wScore: { island: 0, room: 0, shelter: 0, space: 0, arena: 0, sengoku: 0, lottery: 0, isekai: 0 },
       logs: []
     };
-    if (trait) {
-      trait.init(G);
-      addLog(1, `特性「${trait.name}」で開始`, 1);
-    }
+    if (trait) { trait.init(G); addLog(1, `特性「${trait.name}」で開始`, 1); }
 
     $('title-screen').classList.add('hidden');
     $('result-screen').classList.add('hidden');
     $('curtain-screen').classList.add('hidden');
-    $('hud-daily-tag').classList.toggle('show', isDaily);
     clearDeltas();
-    updateHUD(true);
-    setEventText('何気ない1日目が始まった。', 'calm');
+    updateHUD();
+    setEventText('何気ない1日目が始まった。', false);
     nextChoices();
   }
 
@@ -1816,7 +1818,6 @@
       clearDeltas();
       if (wid === 'lottery') {
         G.money = 10000000000;
-        setDelta('money', '+100億円', 'd-gold');
         addLog(G.day, '宝くじ100億円が当選', 5);
       } else if (wid === 'isekai') {
         ['str', 'int', 'dex', 'luk'].forEach(k => { G.s[k] = clampStat(G.s[k] * 3); setDelta(k, '×3.0', 'd-gold'); });
@@ -1824,8 +1825,9 @@
       } else {
         addLog(G.day, `「${w.name}」へ突入`, 4);
       }
+      heroAnim = { state: 'jump', timer: 16 };
       updateHUD();
-      setEventText(`舞台は「${w.name}」へ移った。`, 'impact');
+      setEventText(`舞台は「${w.name}」へ移った。`, true);
       nextChoices();
       if (doneCb) doneCb();
     });
@@ -1859,24 +1861,9 @@
     }
   }
 
-  function spawnRipple(btn, e) {
-    const rect = btn.getBoundingClientRect();
-    const rip = document.createElement('span');
-    rip.className = 'ripple';
-    const size = Math.max(rect.width, rect.height) * 0.6;
-    rip.style.width = rip.style.height = size + 'px';
-    const x = (e && e.clientX ? e.clientX - rect.left : rect.width / 2) - size / 2;
-    const y = (e && e.clientY ? e.clientY - rect.top : rect.height / 2) - size / 2;
-    rip.style.left = x + 'px';
-    rip.style.top = y + 'px';
-    btn.appendChild(rip);
-    setTimeout(() => rip.remove(), 420);
-  }
-
-  function choose(idx, e) {
+  function choose(idx) {
     if (busy || !G) return;
     busy = true;
-    spawnRipple($('c' + idx), e);
     clearDeltas();
     turnBurstInfo = null;
 
@@ -1886,72 +1873,55 @@
     G.mult = +(G.mult + 0.06).toFixed(2);
 
     if (turnBurstInfo) {
-      showCenterBurst(turnBurstInfo);
+      showStageBurst(turnBurstInfo);
     } else if (G.hp < hpBefore - 15) {
-      SFX.damage(); shakeScreen(); flashScreen('rgba(244, 63, 94, 0.2)');
+      heroAnim = { state: 'hurt', timer: 14 };
+      SFX.damage(); shakeScreen(); flashScreen('rgba(251, 113, 133, 0.22)');
     } else {
+      heroAnim = { state: 'jump', timer: 10 };
       SFX.tap();
     }
 
-    setEventText(msg, turnBurstInfo ? 'impact' : 'calm');
+    setEventText(msg, !!turnBurstInfo);
     updateHUD();
 
-    // Check spontaneous Zone Entry (Low HP grit or High LUK or big gamble)
     if (G.day >= 6 && G.zone === 0 && G.hp > 0) {
       const zoneChance = (G.hp <= 25 ? 0.24 : 0) + (G.s.luk >= 180 ? 0.14 : 0) + (ch.aura === 'boost' ? 0.12 : 0.04);
       if (rand() < zoneChance) {
-        setTimeout(() => enterZone(rand() < 0.2 ? 2 : 1), 220);
+        setTimeout(() => enterZone(rand() < 0.2 ? 2 : 1), 200);
       }
     }
 
     const proceedNext = () => {
-      if (G.hp <= 0) {
-        busy = false;
-        showEndingCurtain(true);
-        return;
-      }
-      if (G.day >= 20) {
-        busy = false;
-        showEndingCurtain(false);
-        return;
-      }
+      if (G.hp <= 0) { busy = false; showEndingCurtain(true); return; }
+      if (G.day >= 20) { busy = false; showEndingCurtain(false); return; }
 
       G.day++;
-
-      // Day 6 World Shift (Guaranteed real blackout)
       if (G.day === 6) {
         shiftToWorld(decideWorld(), () => { busy = false; });
         return;
       }
 
-      // Rare Turning Point Blackout (Max 2 times in Day 7-19)
       if (G.day >= 8 && G.day <= 19 && G.blackoutCount < 2 && rand() < 0.13) {
         G.blackoutCount++;
         triggerTurningPointBlackout(null, () => {
-          updateHUD();
-          nextChoices();
-          busy = false;
+          updateHUD(); nextChoices(); busy = false;
         });
         return;
       }
 
-      updateHUD();
-      nextChoices();
-      busy = false;
+      updateHUD(); nextChoices(); busy = false;
     };
 
-    const baseDelay = turnBurstInfo ? 520 : 150;
+    const delay = turnBurstInfo ? 500 : 150;
     setTimeout(() => {
-      if (G.zone > 0 && G.hp > 0 && G.day < 20) {
-        judgeZoneContinuation(proceedNext);
-      } else {
-        proceedNext();
-      }
-    }, baseDelay);
+      if (G.zone > 0 && G.hp > 0 && G.day < 20) judgeZoneContinuation(proceedNext);
+      else proceedNext();
+    }, delay);
   }
 
   // =========================================================================
-  // 9. ENDING CURTAIN, EVALUATION (UNCOLLECTED PRIORITY) & SHARE PNG
+  // 9. ENDING CURTAIN, EVALUATION & 1200x630 RETRO PNG SHARE CARD
   // =========================================================================
   function evaluateEnding(isDead) {
     const s = G.s;
@@ -2033,88 +2003,62 @@
     $('result-screen').classList.remove('hidden');
   }
 
-  // 1200x630 Poster-style Share Card (ZERO EMOJI)
   function generateShareCard(endObj, lines) {
     const c = $('share-canvas');
     const ctx = c.getContext('2d');
     const W = 1200, H = 630;
     const w = WORLDS[G.world] || WORLDS.daily;
 
-    ctx.fillStyle = '#08090d';
+    ctx.fillStyle = '#0c1020';
     ctx.fillRect(0, 0, W, H);
 
-    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(24, 24, W - 48, H - 48);
-    ctx.strokeStyle = w.color;
-    ctx.lineWidth = 4;
-    ctx.strokeRect(32, 32, W - 64, H - 64);
+    // Classic Double Pixel Frame
+    ctx.strokeStyle = '#eef2ff'; ctx.lineWidth = 6; ctx.strokeRect(20, 20, W - 40, H - 40);
+    ctx.strokeStyle = '#05070e'; ctx.lineWidth = 4; ctx.strokeRect(28, 28, W - 56, H - 56);
+    ctx.strokeStyle = w.color;   ctx.lineWidth = 3; ctx.strokeRect(34, 34, W - 68, H - 68);
 
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '800 22px monospace';
-    ctx.fillText(`20日間生きてみた  /  WORLD: ${w.name}`, 60, 82);
+    // Draw current pixel art snapshot on top-right of card
+    ctx.imageSmoothingEnabled = false;
+    ctx.strokeStyle = '#eef2ff'; ctx.lineWidth = 4;
+    ctx.strokeRect(W - 354, 62, 294, 130);
+    ctx.drawImage(pxCanvas, W - 352, 64, 290, 126);
 
-    if (G.isDaily) {
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(W - 260, 56, 200, 34);
-      ctx.fillStyle = '#050507';
-      ctx.font = '900 18px monospace';
-      ctx.fillText(`DAILY ${G.dailyDate}`, W - 242, 79);
-    }
-
-    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(60, 102); ctx.lineTo(W - 60, 102); ctx.stroke();
+    ctx.fillStyle = '#93a3c7';
+    ctx.font = '900 22px monospace';
+    ctx.fillText(`20日間生きてみた  /  WORLD: ${w.name}`, 60, 86);
 
     ctx.fillStyle = w.color;
     ctx.font = '900 26px monospace';
-    ctx.fillText(`END No.${String(endObj.id).padStart(3, '0')}`, 60, 148);
+    ctx.fillText(`END No.${String(endObj.id).padStart(3, '0')}  [${endObj.cat}]`, 60, 134);
 
-    ctx.strokeStyle = w.color;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(235, 122, 100, 34);
-    ctx.font = '900 20px sans-serif';
-    ctx.fillText(endObj.cat, 260, 146);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 46px sans-serif';
+    ctx.fillText(endObj.title, 60, 198);
 
-    if (G.maxZoneStreak > 0) {
-      ctx.fillStyle = '#eab308';
-      ctx.font = '900 22px monospace';
-      ctx.fillText(`MAX ZONE: ${G.maxZoneStreak}連`, W - 280, 146);
-    }
+    // 3-Line Chronicle Window
+    ctx.fillStyle = '#111936';
+    ctx.fillRect(60, 232, W - 120, 196);
+    ctx.strokeStyle = '#eef2ff'; ctx.lineWidth = 3;
+    ctx.strokeRect(60, 232, W - 120, 196);
 
     ctx.fillStyle = '#f8fafc';
-    ctx.font = '900 52px serif';
-    ctx.fillText(endObj.title, 60, 218);
+    ctx.font = '800 27px monospace';
+    lines.forEach((line, i) => ctx.fillText(line, 90, 292 + i * 54));
 
-    ctx.fillStyle = 'rgba(255,255,255,0.04)';
-    ctx.fillRect(60, 254, W - 120, 194);
-    ctx.fillStyle = w.color;
-    ctx.fillRect(60, 254, 6, 194);
-
-    ctx.fillStyle = '#e2e8f0';
-    ctx.font = '700 27px monospace';
-    lines.forEach((line, i) => {
-      ctx.fillText(line, 90, 312 + i * 54);
-    });
-
-    const stats = [['STR', G.s.str], ['INT', G.s.int], ['DEX', G.s.dex], ['LUK', G.s.luk]];
-    stats.forEach(([k, v], i) => {
+    // Stats Row
+    [['STR', G.s.str], ['INT', G.s.int], ['DEX', G.s.dex], ['LUK', G.s.luk]].forEach(([k, v], i) => {
       const x = 60 + i * 225;
-      ctx.fillStyle = '#848d9f';
-      ctx.font = '800 18px monospace';
-      ctx.fillText(k, x, 494);
-      ctx.fillStyle = v >= 9999 ? '#eab308' : '#f8fafc';
-      ctx.font = '900 38px monospace';
-      ctx.fillText(v >= 9999 ? '9999 MAX' : String(v), x, 534);
+      ctx.fillStyle = '#93a3c7'; ctx.font = '900 18px monospace'; ctx.fillText(k, x, 476);
+      ctx.fillStyle = v >= 9999 ? '#facc15' : '#ffffff'; ctx.font = '900 38px monospace';
+      ctx.fillText(v >= 9999 ? '9999 MAX' : String(v), x, 518);
     });
 
-    ctx.fillStyle = '#94a3b8';
-    ctx.font = '700 21px monospace';
-    ctx.fillText(`所持金 ${formatMoney(G.money)}   |   図鑑 ${memSave.endings.length}/100`, 60, 578);
+    const zStr = G.maxZoneStreak > 0 ? `  /  MAX ZONE: ${G.maxZoneStreak}連` : '';
+    ctx.fillStyle = '#cbd5e1'; ctx.font = '800 20px monospace';
+    ctx.fillText(`所持金 ${formatMoney(G.money)}  |  図鑑 ${memSave.endings.length}/100${zStr}`, 60, 570);
 
-    ctx.fillStyle = w.color;
-    ctx.font = '900 24px sans-serif';
-    ctx.fillText('#20日間生きてみた', W - 295, 578);
+    ctx.fillStyle = w.color; ctx.font = '900 24px sans-serif';
+    ctx.fillText('#20日間生きてみた', W - 295, 570);
 
     return c.toDataURL('image/png');
   }
@@ -2130,16 +2074,12 @@
   function openDex() {
     $('dex-progress').textContent = `${memSave.endings.length} / 100`;
     const tabs = [
-      { id: 'common', label: '共通' },
-      { id: 'island', label: '無人島' },
-      { id: 'room', label: 'ワンルーム' },
-      { id: 'shelter', label: 'シェルター' },
-      { id: 'space', label: '宇宙船' },
-      { id: 'arena', label: '格闘技場' },
-      { id: 'sengoku', label: '戦国' },
-      { id: 'daily', label: '日常' },
-      { id: 'lottery', label: memSave.worlds.includes('lottery') ? '100億' : '[LOCKED ???]' },
-      { id: 'isekai', label: memSave.worlds.includes('isekai') ? '異世界' : '[LOCKED ???]' }
+      { id: 'common', label: '共通' }, { id: 'island', label: '無人島' },
+      { id: 'room', label: 'ワンルーム' }, { id: 'shelter', label: 'シェルター' },
+      { id: 'space', label: '宇宙船' }, { id: 'arena', label: '格闘技場' },
+      { id: 'sengoku', label: '戦国' }, { id: 'daily', label: '日常' },
+      { id: 'lottery', label: memSave.worlds.includes('lottery') ? '100億' : '???' },
+      { id: 'isekai', label: memSave.worlds.includes('isekai') ? '異世界' : '???' }
     ];
     $('dex-tabs').innerHTML = tabs.map(t =>
       `<button class="dex-tab ${currentDexTab === t.id ? 'active' : ''}" data-tab="${t.id}">${t.label}</button>`
@@ -2154,7 +2094,7 @@
       return `<div class="dex-item ${ok ? '' : 'locked'}">
         <div class="dex-item-top">
           <span>No.${String(e.id).padStart(3, '0')}  ${ok ? e.title : '???'}</span>
-          <span style="font-family:var(--font-mono);color:var(--accent);">[${e.cat}]</span>
+          <span style="font-family:var(--font-mono);color:var(--gold);">[${e.cat}]</span>
         </div>
         <div class="dex-item-sub">${ok ? e.desc : `解放ヒント: ${e.hint}`}</div>
       </div>`;
@@ -2166,16 +2106,13 @@
     const t = $('toast');
     t.textContent = msg;
     t.classList.add('show');
-    setTimeout(() => t.classList.remove('show'), 1600);
+    setTimeout(() => t.classList.remove('show'), 1500);
   }
 
   function init() {
-    resizeCanvases();
-    initAmbientParticles();
-    window.addEventListener('resize', resizeCanvases);
-    requestAnimationFrame(renderLoop);
-
     updateTitleDex();
+    requestAnimationFrame(pixelLoop);
+
     $('btn-start').onclick = () => startGame(false);
     $('btn-daily').onclick = () => startGame(true);
     $('btn-again').onclick = () => startGame(G ? G.isDaily : false);
@@ -2185,14 +2122,11 @@
 
     $('btn-mute').onclick = () => {
       SFX.muted = !SFX.muted;
-      $('btn-mute').textContent = SFX.muted ? 'SE OFF' : 'SE ON';
+      $('btn-mute').textContent = SFX.muted ? '無音' : '音';
     };
 
-    for (let i = 0; i < 4; i++) {
-      $('c' + i).onclick = (e) => choose(i, e);
-    }
+    for (let i = 0; i < 4; i++) $('c' + i).onclick = () => choose(i);
 
-    // Test Panel
     const openTest = () => $('test-screen').classList.remove('hidden');
     $('btn-test').onclick = openTest;
     $('btn-title-test').onclick = openTest;
@@ -2212,43 +2146,22 @@
       };
     });
 
-    $('t-zone1').onclick = () => {
-      if (!G) startGame(false);
-      $('test-screen').classList.add('hidden');
-      enterZone(1);
-      nextChoices();
-    };
-    $('t-zone2').onclick = () => {
-      if (!G) startGame(false);
-      $('test-screen').classList.add('hidden');
-      enterZone(2);
-      nextChoices();
-    };
-    $('t-bo-real').onclick = () => {
-      if (!G) startGame(false);
-      $('test-screen').classList.add('hidden');
-      triggerTurningPointBlackout('real');
-    };
-    $('t-bo-fake').onclick = () => {
-      if (!G) startGame(false);
-      $('test-screen').classList.add('hidden');
-      triggerTurningPointBlackout('sukashi');
-    };
+    $('t-zone1').onclick = () => { if (!G) startGame(false); $('test-screen').classList.add('hidden'); enterZone(1); nextChoices(); };
+    $('t-zone2').onclick = () => { if (!G) startGame(false); $('test-screen').classList.add('hidden'); enterZone(2); nextChoices(); };
+    $('t-bo-real').onclick = () => { if (!G) startGame(false); $('test-screen').classList.add('hidden'); triggerTurningPointBlackout('real'); };
+    $('t-bo-fake').onclick = () => { if (!G) startGame(false); $('test-screen').classList.add('hidden'); triggerTurningPointBlackout('sukashi'); };
     $('t-9999').onclick = () => {
       if (!G) startGame(false);
       $('test-screen').classList.add('hidden');
       G.s = { str: 9999, int: 9999, dex: 9999, luk: 9999 };
       ['str', 'int', 'dex', 'luk'].forEach(k => setDelta(k, 'MAX!!', 'd-gold'));
-      showCenterBurst({ kicker: 'LIMIT BREAK', main: 'ALL 9999', sub: '全能力カンスト!!', color: '#fbbf24', isLimit: true });
+      showStageBurst({ kicker: 'LIMIT BREAK', main: 'ALL 9999', sub: '全能力カンスト!!', color: '#facc15', isLimit: true });
       updateHUD();
     };
     $('t-hp0').onclick = () => {
       if (!G) startGame(false);
       $('test-screen').classList.add('hidden');
-      G.hp = 0;
-      setDelta('hp', '-100', 'd-down');
-      updateHUD();
-      showEndingCurtain(true);
+      G.hp = 0; updateHUD(); showEndingCurtain(true);
     };
     $('t-alldex').onclick = () => {
       memSave.endings = ENDINGS.map(e => e.id);
