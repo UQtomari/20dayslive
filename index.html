@@ -23,7 +23,6 @@
     --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
-  /* World Palettes (Classic RPG Window Colors) */
   body[data-world="intro"]   { --bg-frame: #0c1020; --win-bg: #111936; --win-bg-2: #1b2852; --accent: #93c5fd; }
   body[data-world="island"]  { --bg-frame: #061a24; --win-bg: #0b2938; --win-bg-2: #123f54; --accent: #fde047; }
   body[data-world="room"]    { --bg-frame: #11151c; --win-bg: #1a212d; --win-bg-2: #263142; --accent: #7dd3fc; }
@@ -43,7 +42,6 @@
     display: flex; justify-content: center; align-items: center;
   }
 
-  /* Retro Handheld Frame */
   #app {
     position: relative; width: 100%; max-width: 460px; height: 100dvh; max-height: 880px;
     background: var(--bg-frame); display: flex; flex-direction: column; overflow: hidden;
@@ -52,19 +50,29 @@
     transition: background-color 0.35s ease;
   }
 
-  /* Subtle CRT Scanline Nuance */
+  /* HP Critical Red Warning Frame */
+  @keyframes critBorder {
+    0%, 100% { box-shadow: inset 0 0 0 3px rgba(244, 63, 94, 0.25), inset 0 0 22px rgba(244, 63, 94, 0.25); }
+    50% { box-shadow: inset 0 0 0 4px rgba(244, 63, 94, 0.95), inset 0 0 40px rgba(244, 63, 94, 0.65); }
+  }
+  #danger-frame {
+    position: absolute; inset: 0; pointer-events: none; z-index: 42;
+    opacity: 0; transition: opacity 0.2s;
+  }
+  #app.hp-critical #danger-frame {
+    opacity: 1; animation: critBorder 0.7s steps(3) infinite;
+  }
+
+  /* Subtle CRT Scanline */
   #crt-overlay {
     position: absolute; inset: 0; pointer-events: none; z-index: 40;
     background: repeating-linear-gradient(
       to bottom,
-      rgba(0, 0, 0, 0) 0px,
-      rgba(0, 0, 0, 0) 2px,
-      rgba(0, 0, 0, 0.14) 3px,
-      rgba(0, 0, 0, 0.14) 4px
+      rgba(0, 0, 0, 0) 0px, rgba(0, 0, 0, 0) 2px,
+      rgba(0, 0, 0, 0.14) 3px, rgba(0, 0, 0, 0.14) 4px
     );
   }
 
-  /* Classic Double-Border Pixel Window */
   .rpg-win {
     background: var(--win-bg);
     border: 2px solid var(--win-border);
@@ -74,7 +82,6 @@
       0 4px 0 0 rgba(0, 0, 0, 0.6);
   }
 
-  /* Screen Shake & Flash */
   @keyframes shakePx {
     0%, 100% { transform: translate(0, 0); }
     20% { transform: translate(-6px, 4px); }
@@ -96,7 +103,6 @@
     position: relative; z-index: 10;
   }
 
-  /* 1-Line Compact Retro Header Bar */
   #top-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 5px;
     padding: 4px 7px; background: var(--win-bg);
@@ -120,8 +126,10 @@
     border: 1px solid #eef2ff; padding: 1px;
   }
   #hp-bar { height: 100%; width: 80%; background: var(--up); transition: width 0.18s steps(6); }
-  #hp-bar.low { background: var(--down); }
+  @keyframes hpBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+  #hp-bar.low { background: var(--down); animation: hpBlink 0.45s steps(2) infinite; }
   #val-hp { font-size: 0.68rem; min-width: 20px; text-align: right; }
+  #val-hp.low { color: var(--down); }
   #val-money { color: var(--gold); font-size: 0.68rem; }
   #val-money.debt { color: var(--down); }
 
@@ -134,7 +142,6 @@
   }
   .px-mini-btn:active { transform: translateY(2px); box-shadow: none; }
 
-  /* Native 192x84 Pixel Art Live Stage */
   #stage-frame {
     position: relative; flex: 1; width: 100%; min-height: 120px;
     background: #060913;
@@ -144,39 +151,40 @@
   }
   #stage-frame.zone-1 {
     border-color: #facc15;
-    box-shadow: inset 0 0 0 2px #000, 0 0 0 2px #000, 0 0 18px rgba(250, 204, 21, 0.75);
+    box-shadow: inset 0 0 0 2px #000, 0 0 0 2px #000, 0 0 18px rgba(250, 204, 21, 0.8);
   }
-  #stage-frame.zone-2 {
-    border-color: #fb7185;
-    box-shadow: inset 0 0 0 2px #000, 0 0 0 2px #000, 0 0 24px rgba(251, 113, 133, 0.9);
+  @keyframes zone2Border {
+    0% { border-color: #fb7185; box-shadow: inset 0 0 0 2px #000, 0 0 22px #fb7185; }
+    33% { border-color: #facc15; box-shadow: inset 0 0 0 2px #000, 0 0 22px #facc15; }
+    66% { border-color: #38bdf8; box-shadow: inset 0 0 0 2px #000, 0 0 22px #38bdf8; }
+    100% { border-color: #fb7185; box-shadow: inset 0 0 0 2px #000, 0 0 22px #fb7185; }
   }
+  #stage-frame.zone-2 { animation: zone2Border 0.7s steps(3) infinite; }
 
   #pixel-canvas {
     width: 100%; height: 100%; display: block;
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
+    image-rendering: pixelated; image-rendering: crisp-edges;
   }
 
-  /* Stage Corner Tags (Trait / Zone / Daily) */
   #stage-tags {
     position: absolute; top: 4px; left: 5px; right: 5px;
     display: flex; justify-content: space-between; align-items: flex-start;
     pointer-events: none; z-index: 4;
   }
   .st-pill {
-    background: rgba(5, 7, 14, 0.85); border: 1px solid #eef2ff;
+    background: rgba(5, 7, 14, 0.86); border: 1px solid #eef2ff;
     color: #fff; font-family: var(--font-mono); font-size: 0.58rem; font-weight: 900;
     padding: 1px 5px; letter-spacing: 0.04em;
   }
   .st-pill.z1 { background: #facc15; color: #05070e; border-color: #fff; }
   .st-pill.z2 { background: #fb7185; color: #fff; border-color: #fde047; }
+  .st-pill.crit { background: #e11d48; color: #fff; border-color: #fda4af; animation: hpBlink 0.5s steps(2) infinite; }
 
-  /* Arcade 8-bit Dopamine Burst Overlay on Pixel Stage */
   #burst-overlay {
     position: absolute; inset: 0; z-index: 6; pointer-events: none;
     display: flex; flex-direction: column; justify-content: center; align-items: center;
     text-align: center; opacity: 0; transition: opacity 0.12s;
-    background: rgba(5, 7, 14, 0.48);
+    background: rgba(5, 7, 14, 0.5);
   }
   #burst-overlay.show { opacity: 1; }
   #burst-kicker {
@@ -189,7 +197,7 @@
     text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
   }
   @keyframes arcadePop {
-    0% { transform: scale(1.6); opacity: 0; }
+    0% { transform: scale(1.65); opacity: 0; }
     60% { transform: scale(0.92); opacity: 1; }
     100% { transform: scale(1); opacity: 1; }
   }
@@ -199,7 +207,6 @@
     color: var(--up); text-shadow: 2px 2px 0 #000; margin-top: 2px;
   }
 
-  /* Zone Judge Banner */
   #judge-banner {
     position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
     z-index: 7; pointer-events: none; padding: 2px 10px;
@@ -218,20 +225,19 @@
     position: relative; z-index: 10;
   }
 
-  /* 2-Line Fixed Classic RPG Message Window */
   #msg-window {
-    flex: 0 0 64px; padding: 8px 11px;
-    display: flex; align-items: center;
+    flex: 0 0 74px; padding: 7px 11px;
+    display: flex; flex-direction: column; justify-content: center; gap: 2px;
     position: relative; overflow: hidden;
   }
   #event-text {
-    font-size: 0.94rem; font-weight: 800; line-height: 1.42;
+    font-size: 0.9rem; font-weight: 800; line-height: 1.38;
     color: #fff; text-shadow: 1px 1px 0 #000;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
   }
   #event-text.t-impact { color: #fde047; }
+  #event-text.t-result { color: #bae6fd; }
 
-  /* 2x2 Tactile Beveled Pixel Command Grid */
   #controls {
     flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
     gap: 8px; padding-bottom: 4px;
@@ -246,25 +252,22 @@
       inset -2px -2px 0 rgba(0, 0, 0, 0.45),
       0 5px 0 0 #05070e,
       0 5px 0 2px rgba(255, 255, 255, 0.22);
-    color: #fff; font-family: var(--font-ui); font-size: 0.88rem; font-weight: 900;
+    color: #fff; font-family: var(--font-ui); font-size: 0.86rem; font-weight: 900;
     line-height: 1.28; text-align: left; text-shadow: 1px 1px 0 #000;
-    padding: 8px 10px 8px 22px; cursor: pointer;
+    padding: 8px 9px 8px 21px; cursor: pointer;
     display: flex; align-items: center;
     transition: transform 0.05s, box-shadow 0.05s;
   }
   .choice-btn::before {
-    content: "▶"; position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
-    font-size: 0.68rem; color: var(--accent); opacity: 0.85;
+    content: "▶"; position: absolute; left: 7px; top: 50%; transform: translateY(-50%);
+    font-size: 0.66rem; color: var(--accent); opacity: 0.9;
   }
   .choice-btn:active {
     transform: translateY(4px);
-    box-shadow:
-      inset 2px 2px 0 rgba(0, 0, 0, 0.45),
-      0 1px 0 0 #05070e;
+    box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.45), 0 1px 0 0 #05070e;
   }
   .choice-btn:disabled { opacity: 0.45; pointer-events: none; }
 
-  /* Subtle Temperature Differences (No Text Spoilers) */
   .choice-btn.aura-danger {
     border-color: #fda4af;
     background: linear-gradient(180deg, var(--win-bg-2) 0%, #3a1220 100%);
@@ -290,16 +293,24 @@
   }
 
   .stat-col {
-    height: 100%; background: rgba(5, 7, 14, 0.55);
-    border: 1px solid rgba(238, 242, 255, 0.25);
+    height: 100%; background: rgba(5, 7, 14, 0.58);
+    border: 2px solid rgba(238, 242, 255, 0.25);
     padding: 5px 3px 4px;
     display: flex; flex-direction: column; justify-content: center; align-items: center;
     text-align: center;
+    transition: transform 0.12s steps(3), border-color 0.12s, background-color 0.12s;
   }
   .stat-col.col-max {
     border-color: #fde047;
-    background: rgba(250, 204, 21, 0.14);
+    background: rgba(250, 204, 21, 0.16);
   }
+  @keyframes statFlashPop {
+    0% { transform: scale(1); border-color: #fff; background: rgba(250, 204, 21, 0.65); box-shadow: 0 0 18px #facc15; }
+    45% { transform: scale(1.12); border-color: #fde047; background: rgba(250, 204, 21, 0.45); box-shadow: 0 0 22px #fde047; }
+    100% { transform: scale(1); }
+  }
+  .stat-col.col-flash { animation: statFlashPop 0.42s steps(4); z-index: 5; }
+
   .stat-lbl {
     font-family: var(--font-mono); font-size: 0.64rem; font-weight: 900;
     letter-spacing: 0.08em; color: var(--muted);
@@ -310,7 +321,6 @@
     text-shadow: 2px 2px 0 #000;
   }
 
-  /* Stat Rank Colors */
   .rank-0 { color: #f8fafc; }
   .rank-1 { color: #38bdf8; }
   .rank-2 { color: #facc15; }
@@ -320,7 +330,6 @@
   }
   .rank-max { animation: pxRainbow 0.9s steps(4) infinite; }
 
-  /* Fixed Delta Slot beneath each stat */
   .delta-slot {
     font-family: var(--font-mono); font-size: 0.68rem; font-weight: 900;
     font-variant-numeric: tabular-nums; min-height: 1.1em; line-height: 1.1;
@@ -329,36 +338,24 @@
   .delta-slot.d-up { color: var(--up); }
   .delta-slot.d-down { color: var(--down); }
   .delta-slot.d-gold { color: var(--gold); }
-  @keyframes dPop { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+  @keyframes dPop { 0% { transform: scale(1.38); } 100% { transform: scale(1); } }
   .delta-pop { animation: dPop 0.18s steps(3); }
 
-  /* ==================== RARE BLACKOUT OVERLAY (心拍暗転 / すかし) ==================== */
+  /* ==================== RARE BLACKOUT OVERLAY ==================== */
   #blackout-overlay {
     position: absolute; inset: 0; z-index: 65; background: #030408;
     display: flex; flex-direction: column; justify-content: center; align-items: center;
     padding: 26px; text-align: center; opacity: 0; pointer-events: none; transition: opacity 0.18s;
   }
   #blackout-overlay.show { opacity: 1; pointer-events: auto; }
-  #bo-furi {
-    font-size: 0.98rem; font-weight: 800; line-height: 1.65; color: #cbd5e1;
-    opacity: 0; transition: opacity 0.2s;
-  }
+  #bo-furi { font-size: 0.98rem; font-weight: 800; line-height: 1.65; color: #cbd5e1; opacity: 0; transition: opacity 0.2s; }
   #bo-furi.vis { opacity: 1; }
-  #bo-kicker {
-    font-family: var(--font-mono); font-size: 0.76rem; font-weight: 900;
-    letter-spacing: 0.22em; color: var(--gold); margin-bottom: 8px; display: none;
-  }
-  #bo-ochi {
-    font-size: 1.95rem; font-weight: 900; line-height: 1.25; color: #fff;
-    text-shadow: 3px 3px 0 #000; display: none;
-  }
+  #bo-kicker { font-family: var(--font-mono); font-size: 0.76rem; font-weight: 900; letter-spacing: 0.22em; color: var(--gold); margin-bottom: 8px; display: none; }
+  #bo-ochi { font-size: 1.95rem; font-weight: 900; line-height: 1.25; color: #fff; text-shadow: 3px 3px 0 #000; display: none; }
   #bo-ochi.slam { display: block; animation: arcadePop 0.22s steps(4) forwards; }
   #bo-ochi.sukashi { display: block; font-size: 1rem; font-weight: 700; color: #94a3b8; }
   #bo-sub { margin-top: 12px; font-size: 0.86rem; font-weight: 700; color: #e2e8f0; display: none; }
-  #bo-skip {
-    position: absolute; bottom: 26px; font-family: var(--font-mono);
-    font-size: 0.65rem; letter-spacing: 0.16em; color: rgba(255, 255, 255, 0.35); display: none;
-  }
+  #bo-skip { position: absolute; bottom: 26px; font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.16em; color: rgba(255, 255, 255, 0.35); display: none; }
 
   /* ==================== ENDING CURTAIN ==================== */
   #curtain-screen {
@@ -384,15 +381,11 @@
   .title-top { width: 100%; display: flex; justify-content: flex-end; }
   .title-hero { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 12px; }
   #title-canvas-wrap {
-    width: 100%; height: 150px; border: 3px solid var(--win-border);
+    width: 100%; height: 156px; border: 3px solid var(--win-border);
     box-shadow: inset 0 0 0 2px #000, 0 4px 0 #000; overflow: hidden; background: #060913;
   }
   #title-canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
-  .title-logo {
-    font-size: 2.15rem; font-weight: 900; letter-spacing: 0.06em; color: #fff;
-    text-shadow: 4px 4px 0 #000, 0 0 0 #000;
-  }
-  .title-sub-bar { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 900; color: var(--gold); letter-spacing: 0.22em; }
+  .title-logo { font-size: 2.15rem; font-weight: 900; letter-spacing: 0.06em; color: #fff; text-shadow: 4px 4px 0 #000; }
 
   .title-btns { width: 100%; display: flex; flex-direction: column; gap: 10px; }
   .px-btn {
@@ -407,14 +400,8 @@
   .px-btn.primary { background: #facc15; color: #05070e; text-shadow: none; border-color: #fff; }
   .px-btn.daily { border-color: #38bdf8; color: #7dd3fc; }
 
-  .modal-card {
-    width: 100%; max-height: 92dvh; overflow-y: auto;
-    padding: 14px; display: flex; flex-direction: column; gap: 10px;
-  }
-  .modal-head {
-    display: flex; justify-content: space-between; align-items: center;
-    padding-bottom: 8px; border-bottom: 2px solid rgba(255, 255, 255, 0.2);
-  }
+  .modal-card { width: 100%; max-height: 92dvh; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 2px solid rgba(255, 255, 255, 0.2); }
   .modal-title { font-family: var(--font-mono); font-size: 0.88rem; font-weight: 900; letter-spacing: 0.1em; }
 
   .res-meta { display: flex; justify-content: space-between; align-items: center; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 900; }
@@ -458,10 +445,11 @@
 <body data-world="intro">
 <div id="app">
   <div id="crt-overlay"></div>
+  <div id="danger-frame"></div>
   <div id="flash-layer"></div>
   <div id="toast"></div>
 
-  <!-- ==================== 1. TOP SECTION (~33%): RETRO BAR + PIXEL STAGE ==================== -->
+  <!-- 1. TOP SECTION (~33%) -->
   <section id="top-section">
     <div id="top-bar">
       <div class="bar-left">
@@ -498,7 +486,7 @@
     </div>
   </section>
 
-  <!-- ==================== 2. MIDDLE GOLDEN EYE-LINE ZONE (~43%): RPG MSG + 2x2 COMMANDS ==================== -->
+  <!-- 2. MIDDLE GOLDEN EYE-LINE ZONE (~43%) -->
   <section id="mid-section">
     <div id="msg-window" class="rpg-win">
       <div id="event-text">何気ない1日目が始まった。</div>
@@ -511,7 +499,7 @@
     </div>
   </section>
 
-  <!-- ==================== 3. BOTTOM PERIPHERAL ZONE (~24%): COMPACT RPG STATUS ==================== -->
+  <!-- 3. BOTTOM PERIPHERAL ZONE (~24%) -->
   <section id="bottom-section">
     <div id="status-window" class="rpg-win">
       <div class="stat-col" id="col-str">
@@ -560,7 +548,6 @@
       <button class="px-mini-btn" id="btn-title-test">TEST</button>
     </div>
     <div class="title-hero">
-      <div class="title-sub-bar">RETRO 20-DAY SURVIVAL</div>
       <h1 class="title-logo">20日間生きてみた</h1>
       <div id="title-canvas-wrap">
         <canvas id="title-canvas" width="192" height="84"></canvas>
@@ -569,7 +556,7 @@
     <div class="title-btns">
       <button class="px-btn primary" id="btn-start">▶ はじめる</button>
       <button class="px-btn daily" id="btn-daily">▶ 今日の20日間</button>
-      <button class="px-btn" id="btn-title-dex">▶ 図鑑 <span id="title-dex-cnt">0 / 100</span></button>
+      <button class="px-btn" id="btn-title-dex">▶ 図鑑 (<span id="title-dex-cnt">0/100</span>)</button>
     </div>
   </div>
 
@@ -611,13 +598,13 @@
       </div>
       <div class="test-grid" id="test-warps"></div>
       <div class="test-grid">
+        <button class="test-btn danger" id="t-hp15">HP15ピンチ</button>
         <button class="test-btn gold" id="t-zone1">覚醒ZONE突入</button>
         <button class="test-btn gold" id="t-zone2">超・覚醒突入</button>
         <button class="test-btn" id="t-bo-real">暗転【本物】</button>
         <button class="test-btn" id="t-bo-fake">暗転【すかし】</button>
         <button class="test-btn gold" id="t-9999">9999カンスト</button>
-        <button class="test-btn danger" id="t-hp0">体力0即死</button>
-        <button class="test-btn" id="t-alldex">図鑑全解放</button>
+        <button class="test-btn" id="t-alldex">図鑑全開放</button>
         <button class="test-btn danger" id="t-reset">データ初期化</button>
       </div>
     </div>
@@ -631,9 +618,9 @@
   'use strict';
 
   // =========================================================================
-  // 1. SAFE STORAGE & DETERMINISTIC RNG (DAILY MODE)
+  // 1. SAFE STORAGE & MULBERRY32 RNG
   // =========================================================================
-  const SAVE_KEY = 'lived20days_v5_pixel';
+  const SAVE_KEY = 'lived20days_v7_cards';
   let memSave = { endings: [], worlds: [], plays: 0 };
 
   function loadSave() {
@@ -680,7 +667,7 @@
   }
 
   // =========================================================================
-  // 2. 8-BIT CHIPTUNE WEB AUDIO SYNTH (SQUARE / TRIANGLE / NOISE)
+  // 2. 8-BIT CHIPTUNE WEB AUDIO SYNTH
   // =========================================================================
   const SFX = {
     ctx: null, muted: false,
@@ -748,7 +735,7 @@
   };
 
   // =========================================================================
-  // 3. NATIVE 192x84 PIXEL ART RENDERER (10 WORLDS + HERO + ANIMATIONS)
+  // 3. NATIVE 192x84 PIXEL ART ENGINE (PINCH ANIM + CUT-INS + 10 WORLDS)
   // =========================================================================
   const $ = id => document.getElementById(id);
   const pxCanvas = $('pixel-canvas');
@@ -756,26 +743,27 @@
   const titleCanvas = $('title-canvas');
   const titleCtx = titleCanvas.getContext('2d');
 
-  let heroAnim = { state: 'idle', timer: 0 }; // idle | jump | hurt
+  let heroAnim = { state: 'idle', timer: 0 };
+  let cutinAnim = { type: null, timer: 0 }; // lightning | ufo | bills | shock | rainbow
   let pxSparks = [];
   let pxSpeedLines = 0;
 
-  // Starfield / Particles pre-seeded for pixel canvas
   const pxStars = Array.from({ length: 28 }, (_, i) => ({
     x: (i * 37) % 192, y: (i * 23) % 64, spd: 0.25 + (i % 3) * 0.25, sz: i % 4 === 0 ? 2 : 1
   }));
-  const pxBills = Array.from({ length: 14 }, (_, i) => ({
-    x: (i * 19) % 192, y: (i * 13) % 84, spd: 0.45 + (i % 3) * 0.2
+  const pxBills = Array.from({ length: 16 }, (_, i) => ({
+    x: (i * 19) % 192, y: (i * 13) % 84, spd: 0.5 + (i % 3) * 0.25
   }));
 
-  function spawnPixelBurst(color, count = 24) {
-    pxSpeedLines = 14;
+  function spawnPixelBurst(color, count = 26, cutinType = null) {
+    pxSpeedLines = 16;
+    if (cutinType) cutinAnim = { type: cutinType, timer: 32 };
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
-      const spd = 1.2 + Math.random() * 3.2;
+      const spd = 1.2 + Math.random() * 3.4;
       pxSparks.push({
-        x: 96, y: 46, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
-        c: i % 3 === 0 ? '#ffffff' : color, life: 18 + Math.floor(Math.random() * 12)
+        x: 96, y: 44, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
+        c: i % 3 === 0 ? '#ffffff' : color, life: 18 + Math.floor(Math.random() * 14)
       });
     }
   }
@@ -788,51 +776,39 @@
   function drawWorldBg(ctx, world, tick, rareOmen) {
     const W = 192, H = 84;
     if (world === 'intro' || world === 'daily') {
-      // Cozy room + window with drifting clouds
       pxRect(ctx, 0, 0, W, H, '#1b2338');
-      pxRect(ctx, 0, 62, W, 22, '#2d241e'); // Floor
+      pxRect(ctx, 0, 62, W, 22, '#2d241e');
       pxRect(ctx, 0, 62, W, 2, '#4a3b31');
-      // Window
       pxRect(ctx, 18, 10, 56, 36, '#0b1020');
       pxRect(ctx, 20, 12, 52, 32, rareOmen === 'isekai' ? '#2e1065' : (rareOmen === 'lottery' ? '#422006' : '#38bdf8'));
-      // Clouds
       const cx = Math.floor((tick * 0.15) % 60);
       pxRect(ctx, 20 + cx - 10, 18, 16, 5, '#e0f2fe');
       pxRect(ctx, 20 + ((cx + 28) % 60) - 10, 27, 12, 4, '#bae6fd');
-      // Rare Omen in window on Day 4-5!
-      if (rareOmen === 'lottery') {
-        if (Math.floor(tick / 6) % 2 === 0) {
-          pxRect(ctx, 38, 14, 2, 28, '#fde047');
-          pxRect(ctx, 30, 24, 18, 2, '#fde047');
-        }
+      if (rareOmen === 'lottery' && Math.floor(tick / 6) % 2 === 0) {
+        pxRect(ctx, 38, 14, 2, 28, '#fde047');
+        pxRect(ctx, 30, 24, 18, 2, '#fde047');
       } else if (rareOmen === 'isekai') {
         pxRect(ctx, 42, 14, 3, 28, '#e879f9');
         pxRect(ctx, 45, 20, 2, 16, '#ffffff');
       }
-      // Window frame
       pxRect(ctx, 45, 12, 2, 32, '#0b1020');
       pxRect(ctx, 20, 27, 52, 2, '#0b1020');
-      // Desk & Lamp on right
       pxRect(ctx, 134, 44, 44, 18, '#3f2e21');
       pxRect(ctx, 132, 42, 48, 3, '#6b4f39');
-      pxRect(ctx, 144, 30, 18, 12, '#0f172a'); // Monitor
+      pxRect(ctx, 144, 30, 18, 12, '#0f172a');
       pxRect(ctx, 146, 32, 14, 8, Math.floor(tick / 20) % 2 === 0 ? '#38bdf8' : '#7dd3fc');
     } else if (world === 'island') {
-      // Sky + Sun + Animated Waves + Palm Tree
       pxRect(ctx, 0, 0, W, 46, '#0284c7');
       pxRect(ctx, 0, 32, W, 14, '#38bdf8');
-      pxRect(ctx, 148, 10, 14, 14, '#fde047'); // Sun
-      // Sea
+      pxRect(ctx, 148, 10, 14, 14, '#fde047');
       pxRect(ctx, 0, 46, W, 18, '#0369a1');
       const wave = Math.floor(tick * 0.2) % 16;
       for (let x = -16; x < W; x += 16) {
         pxRect(ctx, x + wave, 50, 8, 2, '#7dd3fc');
         pxRect(ctx, x - wave + 8, 56, 6, 2, '#38bdf8');
       }
-      // Sand beach
       pxRect(ctx, 0, 62, W, 22, '#eab308');
       pxRect(ctx, 0, 62, W, 3, '#fde047');
-      // Palm tree on left
       const sway = Math.round(Math.sin(tick * 0.08));
       pxRect(ctx, 24, 34, 5, 30, '#78350f');
       pxRect(ctx, 26, 24, 5, 12, '#92400e');
@@ -840,144 +816,102 @@
       pxRect(ctx, 28 + sway, 16, 18, 4, '#16a34a');
       pxRect(ctx, 16 + sway, 22, 12, 3, '#4ade80');
     } else if (world === 'room') {
-      // Lockdown One-Room: Barricaded window, rain, blinking red siren
       pxRect(ctx, 0, 0, W, H, '#111827');
       pxRect(ctx, 0, 62, W, 22, '#1f2937');
-      // Barricaded window
       pxRect(ctx, 22, 10, 52, 34, '#0f172a');
-      // Rain outside
       for (let i = 0; i < 8; i++) {
-        const rx = 25 + (i * 6);
-        const ry = 12 + ((tick * 2 + i * 7) % 28);
-        pxRect(ctx, rx, ry, 1, 5, '#64748b');
+        pxRect(ctx, 25 + i * 6, 12 + ((tick * 2 + i * 7) % 28), 1, 5, '#64748b');
       }
-      // Wooden planks
       pxRect(ctx, 20, 18, 56, 5, '#78350f');
       pxRect(ctx, 20, 32, 56, 5, '#78350f');
-      // Siren glow
-      if (Math.floor(tick / 14) % 2 === 0) {
-        pxRect(ctx, 22, 10, 52, 34, 'rgba(244,63,94,0.22)');
-      }
-      // Cardboard boxes
+      if (Math.floor(tick / 14) % 2 === 0) pxRect(ctx, 22, 10, 52, 34, 'rgba(244,63,94,0.22)');
       pxRect(ctx, 138, 44, 22, 18, '#92400e');
       pxRect(ctx, 162, 50, 18, 12, '#b45309');
     } else if (world === 'shelter') {
-      // Heavy Steel Bunker Door + Rotating Amber/Red Lamp
       pxRect(ctx, 0, 0, W, H, '#1c1917');
       pxRect(ctx, 0, 62, W, 22, '#292524');
-      // Concrete bricks
       for (let y = 8; y < 60; y += 12) pxRect(ctx, 0, y, W, 1, '#0c0a09');
-      // Blast Door
       pxRect(ctx, 20, 16, 44, 46, '#44403c');
       pxRect(ctx, 24, 20, 36, 38, '#57534e');
-      pxRect(ctx, 36, 34, 12, 12, '#292524'); // Wheel
-      // Hazard stripes
+      pxRect(ctx, 36, 34, 12, 12, '#292524');
       for (let x = 130; x < 186; x += 8) {
         pxRect(ctx, x, 54, 4, 8, '#f59e0b');
         pxRect(ctx, x + 4, 54, 4, 8, '#0c0a09');
       }
-      // Flashing alarm light
       const alarmOn = Math.floor(tick / 12) % 2 === 0;
       pxRect(ctx, 92, 4, 8, 6, alarmOn ? '#ef4444' : '#7f1d1d');
       if (alarmOn) pxRect(ctx, 82, 10, 28, 4, 'rgba(239,68,68,0.28)');
     } else if (world === 'space') {
-      // Deep Space + Scrolling Stars + Planet + Cockpit Console
       pxRect(ctx, 0, 0, W, H, '#030712');
       pxStars.forEach(s => {
-        const sx = (s.x - tick * s.spd + 1920) % 192;
-        pxRect(ctx, sx, s.y, s.sz, s.sz, '#e0f2fe');
+        pxRect(ctx, (s.x - tick * s.spd + 1920) % 192, s.y, s.sz, s.sz, '#e0f2fe');
       });
-      // Blue Planet
       pxRect(ctx, 138, 12, 24, 24, '#0284c7');
       pxRect(ctx, 142, 16, 10, 8, '#4ade80');
-      pxRect(ctx, 136, 18, 28, 2, '#bae6fd'); // Ring
-      // Ship floor & console
+      pxRect(ctx, 136, 18, 28, 2, '#bae6fd');
       pxRect(ctx, 0, 62, W, 22, '#1e293b');
       pxRect(ctx, 0, 62, W, 2, '#38bdf8');
       pxRect(ctx, 14, 46, 36, 16, '#0f172a');
       pxRect(ctx, 18, 50, 8, 4, Math.floor(tick / 10) % 2 === 0 ? '#4ade80' : '#065f46');
       pxRect(ctx, 30, 50, 8, 4, Math.floor(tick / 7) % 2 === 0 ? '#f43f5e' : '#881337');
     } else if (world === 'arena') {
-      // Underground Cage + Spotlights + Crowd
       pxRect(ctx, 0, 0, W, H, '#17070a');
-      // Cage fence
       for (let x = 8; x < W; x += 12) pxRect(ctx, x, 10, 1, 52, '#3f1d24');
       for (let y = 14; y < 60; y += 12) pxRect(ctx, 0, y, W, 1, '#3f1d24');
-      // Sweeping spotlight
       const spX = 96 + Math.round(Math.sin(tick * 0.05) * 48);
-      pxRect(ctx, spX - 18, 0, 36, 62, 'rgba(251, 113, 133, 0.14)');
-      // Crowd silhouettes
-      for (let x = 4; x < W; x += 14) {
-        const bob = (Math.floor(tick / 8) + x) % 2;
-        pxRect(ctx, x, 50 + bob, 10, 12, '#090204');
-      }
-      // Ring mat
+      pxRect(ctx, spX - 18, 0, 36, 62, 'rgba(251, 113, 133, 0.15)');
+      for (let x = 4; x < W; x += 14) pxRect(ctx, x, 50 + ((Math.floor(tick / 8) + x) % 2), 10, 12, '#090204');
       pxRect(ctx, 0, 62, W, 22, '#450a0a');
       pxRect(ctx, 0, 62, W, 3, '#ef4444');
     } else if (world === 'sengoku') {
-      // Full Moon + Castle Silhouette + Rising Embers
       pxRect(ctx, 0, 0, W, H, '#1c100b');
-      pxRect(ctx, 142, 8, 20, 20, '#fef08a'); // Moon
-      // Castle silhouette
+      pxRect(ctx, 142, 8, 20, 20, '#fef08a');
       pxRect(ctx, 22, 34, 34, 28, '#0c0604');
       pxRect(ctx, 16, 38, 46, 4, '#0c0604');
       pxRect(ctx, 26, 22, 26, 12, '#0c0604');
       pxRect(ctx, 22, 24, 34, 3, '#0c0604');
       pxRect(ctx, 34, 14, 10, 8, '#0c0604');
-      // Ground
       pxRect(ctx, 0, 62, W, 22, '#291a12');
-      // Rising embers
       pxStars.slice(0, 14).forEach(s => {
-        const ey = (64 - ((tick * s.spd * 1.4 + s.y) % 64));
-        pxRect(ctx, s.x, ey, 2, 2, '#f97316');
+        pxRect(ctx, s.x, 64 - ((tick * s.spd * 1.4 + s.y) % 64), 2, 2, '#f97316');
       });
     } else if (world === 'lottery') {
-      // Luxury Night Skyline + Falling Bills + Paparazzi Flash
       pxRect(ctx, 0, 0, W, H, '#0f0c05');
-      // Skyscrapers
       [12, 36, 64, 126, 152, 174].forEach((bx, i) => {
         const bh = 28 + (i % 3) * 12;
         pxRect(ctx, bx, 62 - bh, 16, bh, '#1f1a0d');
         pxRect(ctx, bx + 3, 66 - bh, 3, 3, '#fde047');
         pxRect(ctx, bx + 10, 72 - bh, 3, 3, '#fde047');
       });
-      // Gold carpet floor
       pxRect(ctx, 0, 62, W, 22, '#422006');
       pxRect(ctx, 0, 62, W, 3, '#facc15');
-      // Falling bills
       pxBills.forEach(b => {
         const by = (b.y + tick * b.spd) % 72;
         pxRect(ctx, b.x, by, 5, 3, '#4ade80');
         pxRect(ctx, b.x + 1, by + 1, 3, 1, '#fef08a');
       });
-      // Paparazzi flash
       if (tick % 47 === 0) pxRect(ctx, 0, 0, W, H, 'rgba(255,255,255,0.45)');
     } else if (world === 'isekai') {
-      // Twin Moons + Floating Castle + Rising Mana
       pxRect(ctx, 0, 0, W, H, '#120a29');
       pxRect(ctx, 148, 8, 16, 16, '#e9d5ff');
       pxRect(ctx, 132, 16, 9, 9, '#f472b6');
-      // Floating Island & Castle
       const fy = Math.round(Math.sin(tick * 0.06) * 2);
       pxRect(ctx, 22, 28 + fy, 34, 8, '#3b0764');
       pxRect(ctx, 28, 36 + fy, 22, 6, '#581c87');
       pxRect(ctx, 30, 14 + fy, 18, 14, '#c084fc');
       pxRect(ctx, 36, 8 + fy, 6, 6, '#f5d0fe');
-      // Grass plain
       pxRect(ctx, 0, 62, W, 22, '#1e1b4b');
       pxRect(ctx, 0, 62, W, 3, '#a855f7');
-      // Rising mana particles
       pxStars.slice(0, 16).forEach(s => {
-        const my = 66 - ((tick * s.spd * 1.2 + s.y) % 66);
-        pxRect(ctx, s.x, my, 2, 2, '#d8b4fe');
+        pxRect(ctx, s.x, 66 - ((tick * s.spd * 1.2 + s.y) % 66), 2, 2, '#d8b4fe');
       });
     }
   }
 
-  function drawHero(ctx, world, tick, zone) {
+  function drawHero(ctx, world, tick, zone, isPinch) {
     let hx = 88;
-    let hy = 40;
-    const bounce = Math.floor(tick / 14) % 2;
+    let hy = isPinch ? 47 : 40;
+    const bounce = isPinch ? (Math.floor(tick / 7) % 2) : (Math.floor(tick / 14) % 2);
 
     if (heroAnim.state === 'jump' && heroAnim.timer > 0) {
       hy -= Math.round(Math.sin((heroAnim.timer / 16) * Math.PI) * 12);
@@ -987,19 +921,16 @@
       hy += bounce;
     }
 
-    // Zone Fire Aura behind hero
     if (zone > 0) {
       const auraC1 = zone === 2 ? '#fb7185' : '#facc15';
       const auraC2 = zone === 2 ? '#fde047' : '#ffffff';
       const fl = Math.floor(tick / 3) % 3;
-      pxRect(ctx, hx - 4, hy - 4 - fl, 24, 28 + fl, auraC1);
-      pxRect(ctx, hx - 2, hy - 2 - fl, 20, 24 + fl, auraC2);
+      pxRect(ctx, hx - 4, hy - 4 - fl, 24, (isPinch ? 22 : 28) + fl, auraC1);
+      pxRect(ctx, hx - 2, hy - 2 - fl, 20, (isPinch ? 18 : 24) + fl, auraC2);
     }
 
-    // Shadow on ground
     pxRect(ctx, hx + 2, 62, 12, 3, 'rgba(0,0,0,0.45)');
 
-    // Body Colors by World
     let shirt = '#3b82f6', pants = '#1e293b';
     if (world === 'island')  { shirt = '#f59e0b'; pants = '#78350f'; }
     if (world === 'room')    { shirt = '#64748b'; pants = '#334155'; }
@@ -1010,28 +941,40 @@
     if (world === 'lottery') { shirt = '#1e1b4b'; pants = '#0f172a'; }
     if (world === 'isekai')  { shirt = '#2563eb'; pants = '#1e3a8a'; }
 
-    // Cape for Isekai
     if (world === 'isekai') {
-      const cape = Math.floor(tick / 8) % 2;
-      pxRect(ctx, hx - 3 - cape, hy + 10, 5, 11, '#ef4444');
+      pxRect(ctx, hx - 3 - (Math.floor(tick / 8) % 2), hy + 9, 5, 9, '#ef4444');
     }
 
-    // Legs
+    if (isPinch) {
+      // Kneeling / panting pose
+      pxRect(ctx, hx + 2, hy + 13, 12, 4, pants);
+      pxRect(ctx, hx + 3, hy + 7, 10, 6, shirt);
+      pxRect(ctx, hx + 1, hy + 11, 3, 5, '#fde68a');
+      pxRect(ctx, hx + 12, hy + 11, 3, 5, '#fde68a');
+      pxRect(ctx, hx + 3, hy, 10, 8, '#fde68a');
+      pxRect(ctx, hx + 2, hy - 1, 12, 3, '#1e293b');
+      // Exhausted >< eyes
+      pxRect(ctx, hx + 5, hy + 4, 2, 1, '#0f172a');
+      pxRect(ctx, hx + 10, hy + 4, 2, 1, '#0f172a');
+      // Flying sweat drops
+      const sw = tick % 18;
+      if (sw < 12) {
+        pxRect(ctx, hx + 14 + Math.floor(sw * 0.4), hy - 2 + Math.floor(sw * 0.3), 2, 2, '#38bdf8');
+        pxRect(ctx, hx - 3 - Math.floor(sw * 0.3), hy + Math.floor(sw * 0.25), 2, 2, '#7dd3fc');
+      }
+      return;
+    }
+
+    // Normal standing pose
     pxRect(ctx, hx + 4, hy + 18, 3, 5, pants);
     pxRect(ctx, hx + 9, hy + 18, 3, 5, pants);
-    // Torso
     pxRect(ctx, hx + 3, hy + 10, 10, 8, shirt);
-    // Arms
     pxRect(ctx, hx + 1, hy + 11, 2, 6, world === 'arena' ? '#ef4444' : '#fde68a');
     pxRect(ctx, hx + 13, hy + 11, 2, 6, world === 'arena' ? '#ef4444' : '#fde68a');
-
-    // Head
     pxRect(ctx, hx + 3, hy + 1, 10, 9, '#fde68a');
-    // Hair
     pxRect(ctx, hx + 2, hy, 12, 3, '#1e293b');
     pxRect(ctx, hx + 2, hy + 2, 2, 3, '#1e293b');
 
-    // Eyes (Blink every ~120 frames)
     const blinking = (tick % 120) > 114;
     if (!blinking) {
       pxRect(ctx, hx + 5, hy + 5, 2, 2, '#0f172a');
@@ -1041,29 +984,62 @@
       pxRect(ctx, hx + 10, hy + 6, 2, 1, '#0f172a');
     }
 
-    // World-Specific Headgear / Props
     if (world === 'island') {
-      pxRect(ctx, hx + 2, hy + 2, 12, 2, '#ef4444'); // Headband
+      pxRect(ctx, hx + 2, hy + 2, 12, 2, '#ef4444');
     } else if (world === 'shelter') {
-      pxRect(ctx, hx + 4, hy + 5, 8, 4, '#334155'); // Gas mask
+      pxRect(ctx, hx + 4, hy + 5, 8, 4, '#334155');
       pxRect(ctx, hx + 5, hy + 6, 2, 2, '#38bdf8');
       pxRect(ctx, hx + 9, hy + 6, 2, 2, '#38bdf8');
     } else if (world === 'space') {
-      pxRect(ctx, hx + 2, hy - 1, 12, 11, 'rgba(186,230,253,0.45)'); // Helmet
+      pxRect(ctx, hx + 2, hy - 1, 12, 11, 'rgba(186,230,253,0.45)');
       pxRect(ctx, hx + 2, hy - 1, 12, 1, '#ffffff');
     } else if (world === 'sengoku') {
-      pxRect(ctx, hx + 2, hy - 1, 12, 3, '#1c1917'); // Kabuto
+      pxRect(ctx, hx + 2, hy - 1, 12, 3, '#1c1917');
       pxRect(ctx, hx + 5, hy - 4, 2, 3, '#facc15');
       pxRect(ctx, hx + 9, hy - 4, 2, 3, '#facc15');
     } else if (world === 'lottery') {
-      pxRect(ctx, hx + 4, hy - 3, 8, 3, '#facc15'); // Crown
+      pxRect(ctx, hx + 4, hy - 3, 8, 3, '#facc15');
       pxRect(ctx, hx + 4, hy - 4, 2, 1, '#fde047');
       pxRect(ctx, hx + 7, hy - 4, 2, 1, '#fde047');
       pxRect(ctx, hx + 10, hy - 4, 2, 1, '#fde047');
     } else if (world === 'isekai') {
-      // Hero Sword
       pxRect(ctx, hx + 15, hy + 2, 2, 12, '#e2e8f0');
       pxRect(ctx, hx + 14, hy + 11, 4, 2, '#facc15');
+    }
+  }
+
+  function drawCutin(ctx, type, tick) {
+    const W = 192, H = 84;
+    if (type === 'lightning') {
+      if (tick % 4 < 2) pxRect(ctx, 0, 0, W, H, 'rgba(255,255,255,0.22)');
+      ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(96, 0); ctx.lineTo(84, 24); ctx.lineTo(104, 42); ctx.lineTo(90, 84);
+      ctx.stroke();
+    } else if (type === 'ufo') {
+      pxRect(ctx, 76, 6, 40, 8, '#94a3b8');
+      pxRect(ctx, 84, 2, 24, 5, '#38bdf8');
+      pxRect(ctx, 72, 14, 48, 70, 'rgba(56, 189, 248, 0.35)');
+    } else if (type === 'bills') {
+      pxBills.forEach(b => {
+        const by = (b.y + tick * 2.4) % H;
+        pxRect(ctx, b.x, by, 7, 4, '#4ade80');
+        pxRect(ctx, b.x + 2, by + 1, 3, 2, '#fef08a');
+      });
+    } else if (type === 'shock') {
+      // Hero shocked close-up face
+      pxRect(ctx, 68, 12, 56, 60, '#fde68a');
+      pxRect(ctx, 64, 8, 64, 14, '#1e293b');
+      pxRect(ctx, 78, 30, 10, 12, '#ffffff');
+      pxRect(ctx, 104, 30, 10, 12, '#ffffff');
+      pxRect(ctx, 82, 34, 3, 4, '#000000');
+      pxRect(ctx, 108, 34, 3, 4, '#000000');
+      pxRect(ctx, 88, 50, 16, 14, '#7f1d1d');
+    } else if (type === 'rainbow') {
+      const cols = ['#fb7185', '#facc15', '#4ade80', '#38bdf8', '#d8b4fe'];
+      for (let i = 0; i < 6; i++) {
+        pxRect(ctx, 0, i * 14, W, 14, cols[(i + Math.floor(tick / 3)) % cols.length] + '55');
+      }
     }
   }
 
@@ -1075,19 +1051,23 @@
       if (heroAnim.timer === 0) heroAnim.state = 'idle';
     }
 
-    // 1. Game Stage Canvas
     const world = G ? G.world : 'intro';
     const zone = G ? G.zone : 0;
+    const isPinch = G ? (G.hp > 0 && G.hp <= 25) : false;
     let rareOmen = null;
     if (G && G.day >= 4 && G.day <= 5) {
-      if (G.flags.ticket && (G.wScore.lottery >= 2 || G.s.luk >= 24)) rareOmen = 'lottery';
-      else if (G.wScore.isekai >= 2 && G.tags.has('睡眠不足')) rareOmen = 'isekai';
+      if (G.flags.lotteryRight) rareOmen = 'lottery';
+      else if (G.flags.isekaiRight) rareOmen = 'isekai';
     }
 
     drawWorldBg(pxCtx, world, frameTick, rareOmen);
-    drawHero(pxCtx, world, frameTick, zone);
+    drawHero(pxCtx, world, frameTick, zone, isPinch);
 
-    // Pixel Speed Lines & Sparks on Burst
+    if (cutinAnim.timer > 0) {
+      drawCutin(pxCtx, cutinAnim.type, frameTick);
+      cutinAnim.timer--;
+    }
+
     if (pxSpeedLines > 0) {
       pxCtx.strokeStyle = '#fde047';
       pxCtx.lineWidth = 1;
@@ -1108,31 +1088,32 @@
       pxRect(pxCtx, sp.x, sp.y, 2, 2, sp.c);
     }
 
-    // 2. Title Screen Canvas (Cycles worlds gently)
     if (!$('title-screen').classList.contains('hidden')) {
       const demoWorlds = ['intro', 'island', 'space', 'sengoku', 'lottery', 'isekai'];
       const dw = demoWorlds[Math.floor(frameTick / 150) % demoWorlds.length];
       drawWorldBg(titleCtx, dw, frameTick, null);
-      drawHero(titleCtx, dw, frameTick, dw === 'lottery' || dw === 'isekai' ? 1 : 0);
+      drawHero(titleCtx, dw, frameTick, dw === 'lottery' || dw === 'isekai' ? 1 : 0, false);
     }
 
     requestAnimationFrame(pixelLoop);
   }
 
   // =========================================================================
-  // 4. WORLDS, TRAITS, ACTIONS & SUKASHI
+  // 4. WORLDS, TRAITS & 159 UNIQUE EVENT CARDS (COMPACT FORMAT)
+  // Choice format: [label, type, stat, power, weightWorld(opt)]
+  // types: r=recover, s=stat(8:2 twist), b=bet/boost, m=money, c=chaos
   // =========================================================================
   const WORLDS = {
-    intro:   { id: 'intro',   name: '日常',               color: '#93c5fd', rare: false, furi: '' },
-    island:  { id: 'island',  name: '無人島',             color: '#fde047', rare: false, furi: '波の音で目が覚めた。見渡す限り、水平線しかない。' },
-    room:    { id: 'room',    name: '都市封鎖ワンルーム', color: '#7dd3fc', rare: false, furi: 'スマホに赤い緊急速報。外から金属シャッター音が響く。' },
-    shelter: { id: 'shelter', name: '終末シェルター',     color: '#fb923c', rare: false, furi: 'サイレンが鳴り止んだ。重厚な鉄のハッチが背後で閉まる。' },
-    space:   { id: 'space',   name: '宇宙船',             color: '#38bdf8', rare: false, furi: '重力が消えた。窓の外に、青く小さな地球が遠ざかっていく。' },
-    arena:   { id: 'arena',   name: '地下格闘技場',       color: '#f87171', rare: false, furi: '目隠しを外されると、鉄柵の向こうで歓声が渦巻いていた。' },
-    sengoku: { id: 'sengoku', name: '戦国タイムスリップ', color: '#f87171', rare: false, furi: '落雷の直後、アスファルトが消えた。遠くから法螺貝が響く。' },
-    daily:   { id: 'daily',   name: '日常生活のまま',     color: '#cbd5e1', rare: false, furi: '6日目の朝。目覚まし時計が鳴る。何も起きていない。' },
-    lottery: { id: 'lottery', name: '宝くじ100億円の日常', color: '#fde047', rare: true,  furi: '口座残高の桁が、見慣れない長さに伸びていた。' },
-    isekai:  { id: 'isekai',  name: '異世界転生',         color: '#d8b4fe', rare: true,  furi: '深夜の横断歩道。眩しいヘッドライトが迫り、世界が白く溶けた。' }
+    intro:   { id: 'intro',   name: '日常',               color: '#93c5fd', rare: false, furi: '', cutin: 'lightning' },
+    island:  { id: 'island',  name: '無人島',             color: '#fde047', rare: false, furi: '波の音で目が覚めた。見渡す限り、水平線しかない。', cutin: 'lightning' },
+    room:    { id: 'room',    name: '都市封鎖ワンルーム', color: '#7dd3fc', rare: false, furi: 'スマホに赤い緊急速報。外から金属シャッター音が響く。', cutin: 'shock' },
+    shelter: { id: 'shelter', name: '終末シェルター',     color: '#fb923c', rare: false, furi: 'サイレンが鳴り止んだ。重厚な鉄のハッチが背後で閉まる。', cutin: 'shock' },
+    space:   { id: 'space',   name: '宇宙船',             color: '#38bdf8', rare: false, furi: '重力が消えた。窓の外に、青く小さな地球が遠ざかっていく。', cutin: 'ufo' },
+    arena:   { id: 'arena',   name: '地下格闘技場',       color: '#f87171', rare: false, furi: '目隠しを外されると、鉄柵の向こうで歓声が渦巻いていた。', cutin: 'lightning' },
+    sengoku: { id: 'sengoku', name: '戦国タイムスリップ', color: '#f87171', rare: false, furi: '落雷の直後、アスファルトが消えた。遠くから法螺貝が響く。', cutin: 'lightning' },
+    daily:   { id: 'daily',   name: '日常生活のまま',     color: '#cbd5e1', rare: false, furi: '6日目の朝。目覚まし時計が鳴る。何も起きていない。', cutin: 'shock' },
+    lottery: { id: 'lottery', name: '宝くじ100億円の日常', color: '#fde047', rare: true,  furi: '口座残高の桁が、見慣れない長さに伸びていた。', cutin: 'bills' },
+    isekai:  { id: 'isekai',  name: '異世界転生',         color: '#d8b4fe', rare: true,  furi: '深夜の横断歩道。眩しいヘッドライトが迫り、世界が白く溶けた。', cutin: 'rainbow' }
   };
 
   const TRAITS = [
@@ -1146,105 +1127,191 @@
   ];
 
   const SUKASHI_EVENTS = [
-    { furi: '視界が真っ暗になった。鼓動が耳元で鳴り響く。', ochi: '……ただの気のせいだった。道端で10円拾った。', diff: { money: 10 } },
+    { furi: '視界が真っ暗になった。鼓動が耳元で鳴り響く。', ochi: '……ただの立ちくらみだった。道端で10円拾った。', diff: { money: 10 } },
     { furi: '背後から凄まじい気配が迫る。空気が凍りついた。', ochi: '……隣の洗濯機が止まっただけだった。', diff: { hp: 2 } },
     { furi: '胸の奥で何かが弾けた。運命が動く音がする。', ochi: '……ポケットのレシートがくすぐっただけだった。', diff: { luk: 1 } }
   ];
 
-  const DAILY_ACTIONS = [
-    { label: '限界まで追い込む',     fn: g => { applyDiff(g, { hp: -15, str: 15 }); g.wScore.arena += 2; return pick(['筋肉が軋み、妙な高揚感が残った。', '鏡の前で少しだけ自分を好きになった。']); } },
-    { label: '宝くじを連番で買う',   fn: g => { applyDiff(g, { money: -3000, luk: 14 }); g.flags.ticket = true; g.wScore.lottery += 3; return pick(['紙切れを財布の奥にしまい込んだ。', '売り場の店員が意味深に微笑んだ気がした。']); } },
-    { label: 'お賽銭に全額入れる',   fn: g => { const amt = Math.max(1000, Math.floor(Math.max(0, g.money) * 0.45)); applyDiff(g, { money: -amt, luk: 22 }); g.wScore.lottery += 2; g.wScore.sengoku += 2; return '境内の風が、一瞬だけ止まった気がした。'; } },
-    { label: '深夜のコンビニへ',     fn: g => { applyDiff(g, { hp: -12, dex: 12, money: -2500 }); g.wScore.isekai += 2; g.tags.add('睡眠不足'); return '暗い通りを、大型トラックが猛速で過ぎ去った。'; } },
-    { label: 'アウトドア用品を漁る', fn: g => { applyDiff(g, { money: -8000, dex: 11, str: 9 }); g.wScore.island += 3; return '使い道のないナイフをなぜか買ってしまった。'; } },
-    { label: '非常食を買いだめる',   fn: g => { applyDiff(g, { money: -6000, hp: 12, int: 7 }); g.wScore.room += 3; return '部屋の隅にダンボールが積み上がった。'; } },
-    { label: '防災ラジオをいじる',   fn: g => { applyDiff(g, { int: 14, dex: 8 }); g.wScore.shelter += 3; return 'ノイズの奥で、低い警報音が鳴っていた。'; } },
-    { label: '高額な治験に応募',     aura: 'danger', fn: g => { applyDiff(g, { money: 45000, int: 15, hp: -15 }); g.wScore.space += 3; return '白衣の男に、分厚い同意書へ署名させられた。'; } },
-    { label: '骨董市で古地図を買う', fn: g => { applyDiff(g, { money: -4000, int: 11, luk: 9 }); g.wScore.sengoku += 3; return '古い紙が、遠くの雷鳴に合わせて微かに熱を帯びた。'; } },
-    { label: '徹夜で創作に没頭',     fn: g => { applyDiff(g, { hp: -18, dex: 17, int: 8 }); g.wScore.isekai += 3; g.tags.add('睡眠不足'); return '気づけば朝。現実の輪郭がぼやけている。'; } },
-    { label: '泥のように眠る',       fn: g => { applyDiff(g, { hp: 32, luk: 3 }); g.tags.delete('睡眠不足'); return pick(['コンビニの肉まんが妙に美味かった。', '特に何事もなく、静かに夜が更けた。']); } },
-    { label: '怪しい闇バイトへ',     aura: 'danger', fn: g => { applyDiff(g, { money: 85000, hp: -22, str: 12 }); g.wScore.arena += 3; return '黒服の男が、あなたの体格を値踏みするように笑った。'; } }
-  ];
-
-  function rollOutcome(g, statKey, base, texts, hpCost = -14) {
-    const r = rand() + (g.zone > 0 ? 0.22 : 0) + (g.s.luk > 200 ? 0.08 : 0);
-    if (r > 0.78) {
-      applyDiff(g, { hp: Math.round(hpCost * 0.6), [statKey]: scale(g, base * 1.9) });
-      return texts[0];
-    } else if (r > 0.22) {
-      applyDiff(g, { hp: hpCost, [statKey]: scale(g, base) });
-      return texts[1];
-    } else {
-      applyDiff(g, { hp: hpCost - 8, [statKey]: Math.max(5, Math.round(scale(g, base * 0.3))) });
-      return texts[2];
-    }
-  }
-
-  const WORLD_ACTIONS = {
+  // 159 UNIQUE EVENT CARDS: intro(15) + 9 worlds x 16 = 159
+  const DECKS = {
+    intro: [
+      ['駅前で目が輝く男が「絶対儲かる話がある」と迫ってきた。', [['全力で振り切る','s','str',12,'arena'],['逆に副業を売り込む','s','int',14,'daily'],['5,000円だけ乗る','m','luk',-5000,'lottery'],['無言で肩を叩いて去る','c','dex',12,'room']]],
+      ['深夜のドンキ。なぜかサバイバルコーナーが異様に光っている。', [['特大ナイフを買う','m','dex',-8000,'island'],['防災ラジオを買う','m','int',-6000,'shelter'],['プロテインを箱買い','m','str',-7000,'arena'],['焼き芋だけ買って帰る','r','hp',24,'daily']]],
+      ['駅前の宝くじ売り場。今日が最終日だとアナウンスが響く。', [['連番を10枚買う','m','luk',-3000,'lottery'],['バラを1枚だけ買う','m','luk',-300,'lottery'],['売り場の前で深呼吸','r','hp',18,'daily'],['素通りして筋トレへ','s','str',14,'arena']]],
+      ['商店街のボロい骨董市。古地図が微かに熱を帯びている。', [['古地図を買い取る','m','int',-4000,'sengoku'],['店主と歴史を語る','s','int',13,'sengoku'],['怪しい壺を値切る','s','dex',12,'daily'],['無視して昼寝する','r','hp',26,'room']]],
+      ['ポストに「賞金1000万・地下格闘大会」のチラシが入っていた。', [['裏面の住所を調べる','s','int',12,'arena'],['腕立て100回で気合','s','str',16,'arena'],['すぐゴミ箱へ捨てる','r','hp',20,'daily'],['チラシを折り紙にする','s','dex',13,'room']]],
+      ['スーパーで防災グッズと非常食の特売セールをやっている。', [['非常食を山ほど買う','m','hp',-6000,'room'],['ヘルメットを被る','s','str',11,'shelter'],['在庫をメモして分析','s','int',13,'shelter'],['特売の惣菜を食べる','r','hp',28,'daily']]],
+      ['夜空を見上げると、ありえない軌道で光る物体が静止している。', [['スマホで連写する','s','dex',13,'space'],['軌道計算を始める','s','int',15,'space'],['手を振って呼んでみる','b','luk',18,'space'],['見なかったことにする','r','hp',22,'daily']]],
+      ['徹夜残業の帰り道。深夜の横断歩道で眠気が限界に達した。', [['このまま歩いて渡る','b','luk',16,'isekai'],['カフェインを一気飲み','s','int',13,'isekai'],['ベンチで仮眠をとる','r','hp',30,'daily'],['猛ダッシュで帰宅','s','str',14,'daily']]],
+      ['古びた神社の境内。おみくじの箱が勝手に揺れている気がする。', [['お賽銭に全額入れる','m','luk',-9000,'lottery'],['おみくじを引く','c','luk',15,'sengoku'],['階段をダッシュ往復','s','str',15,'arena'],['境内で静かに休む','r','hp',25,'sengoku']]],
+      ['ポストに「南の無人島ツアー無料当選」の怪しいハガキ。', [['迷わず参加に丸する','b','luk',16,'island'],['地図で場所を調べる','s','int',14,'island'],['アウトドア靴を買う','m','dex',-5000,'island'],['詐欺と決めつけ破る','s','str',11,'daily']]],
+      ['深夜、隣の部屋から金属を叩くような不審な物音が響く。', [['壁に耳を当てて聞く','s','int',13,'room'],['ドアに鍵を追加する','s','dex',14,'room'],['壁をドンと叩き返す','s','str',14,'arena'],['耳栓をして爆睡する','r','hp',28,'room']]],
+      ['ボロスマホに差出人不明の通知「6日目に備えよ」が届いた。', [['リンクを即タップ','b','int',16,'isekai'],['ウイルス対策を回す','s','dex',14,'space'],['スクショしてSNS投稿','c','luk',14,'daily'],['電源を切って寝る','r','hp',26,'daily']]],
+      ['24時間ジムの無料体験。トレーナーの圧が凄まじい。', [['限界まで追い込む','s','str',18,'arena'],['フォームを理論で学ぶ','s','int',13,'daily'],['プロテインだけ飲む','r','hp',24,'daily'],['こっそり裏口から脱走','s','dex',14,'island']]],
+      ['コンビニの店員が廃棄寸前の弁当をこっそり差し出した。', [['ありがたく完食する','r','hp',32,'daily'],['丁重に断って買う','m','luk',-800,'lottery'],['栄養バランスを計算','s','int',12,'room'],['店員と意気投合する','c','luk',15,'daily']]],
+      ['「日給5万円・無重力適正テスト」の白衣の男に声をかけられた。', [['即座に同意書へ署名','m','int',50000,'space'],['契約書の隅まで読む','s','int',16,'space'],['怪しいので逃げ出す','s','dex',13,'daily'],['報酬を10万に交渉','b','luk',20,'space']]]
+    ],
     island: [
-      { label: '密林を切り拓く',       fn: g => rollOutcome(g, 'str', 32, ['巨木を一撃で薙ぎ倒した。', '野生の勘が研ぎ澄まされていく。', '蔦に足を絡め取られて転んだ。']) },
-      { label: '脱出イカダを補強',     fn: g => { g.flags.raft = true; return rollOutcome(g, 'dex', 34, ['芸術的な船体が組み上がった。', '荒波に耐えうる骨組みが形になった。', '波にパーツを一つさらわれた。']); } },
-      { label: '見知らぬ果実を噛る',   fn: g => { if (rand() < 0.65) { applyDiff(g, { hp: 30, luk: scale(g, 26) }); return '驚くほど甘い。全身に力が戻る。'; } applyDiff(g, { hp: -22 }); return '強烈な苦味に悶絶した。'; } },
-      { label: '一万円札で火を起こす', fn: g => { applyDiff(g, { money: -10000, int: scale(g, 28), hp: 14 }); return '文明の紙切れが、頼もしい焚き火になった。'; } },
-      { label: '古代遺跡の奥へ踏み込む', aura: 'boost', fn: g => { multStat(g, 'str', 1.95); applyDiff(g, { hp: -20 }); return '理解不能な力が、筋繊維を書き換えていく。'; } },
-      { label: 'SOS電波を魔改造',      aura: 'boost', fn: g => { multStat(g, 'dex', 1.9); applyDiff(g, { hp: -16 }); g.flags.sos = true; return '衛星軌道まで届く異常出力に到達した。'; } }
+      ['砂浜に暗証番号付きの頑丈なアタッシュケースが流れ着いた。', [['大岩で叩き割る','s','str',32],['針金で鍵穴をこじる','s','dex',34],['罠を警戒して観察','s','int',30],['そのまま海に蹴り返す','c','luk',38]]],
+      ['密林の奥から巨大なイノシシが鼻息荒く突進してきた。', [['正面から受け止める','b','str',45],['木の上へ素早く登る','s','dex',32],['大声で威嚇して止める','s','int',28],['死んだフリをして祈る','r','hp',22]]],
+      ['夜、冷え込んできたが火種がない。ポケットには1万円札がある。', [['1万円札を着火剤にする','m','int',-10000],['木を高速で擦り続ける','s','str',30],['眼鏡で光を集める','s','dex',32],['震えながら朝を待つ','r','hp',20]]],
+      ['見たこともない極彩色の果実が頭上にたわわに実っている。', [['迷わず丸かじりする','b','luk',42],['鳥が食べるか観察','s','int',32],['枝ごと器用に落とす','s','dex',30],['我慢して水を飲む','r','hp',26]]],
+      ['沖合に小さな漁船のシルエットが見えた気がする。', [['狼煙を一気に上げる','s','dex',36],['海へ飛び込み泳ぐ','b','str',46],['鏡でモールス信号','s','int',36],['波音を聞きながら休む','r','hp',24]]],
+      ['ジャングルの奥で苔むした古代遺跡の入口を発見した。', [['奥の祭壇へ踏み込む','b','str',48],['壁画の暗号を解読','s','int',38],['罠を解除しながら進む','s','dex',36],['入口で野宿して回復','r','hp',28]]],
+      ['嵐の予兆。黒い雲が水平線から猛スピードで迫っている。', [['拠点を丸太で補強','s','str',34],['排水溝を器用に掘る','s','dex',34],['風向きを読んで避難','s','int',32],['嵐の中で叫んで賭ける','b','luk',44]]],
+      ['巨大なヤシガニがあなたの靴を挟んで離さない。', [['力ずくで引き剥がす','s','str',32],['木の枝で気を逸らす','s','dex',32],['そのまま食材にする','r','hp',34],['相棒として名前を付ける','c','luk',38]]],
+      ['漂着した壊れた無線機から、微かにノイズが聞こえている。', [['部品を魔改造する','b','dex',46],['周波数を理論で探る','s','int',38],['気合で叩いて直す','c','str',36],['分解して寝床の補強','r','hp',24]]],
+      ['【転機】島の火山が低く唸り、地鳴りが足元を揺らした。', [['噴火のエネルギーを浴びる','b','str',55],['地質から安全圏を算出','s','int',46],['即席イカダを完成させる','s','dex',48],['頂上へ向かい神に祈る','c','luk',52]]],
+      ['綺麗な湧き水の泉を見つけたが、水面が不気味に光っている。', [['思い切って浴びる','b','luk',44],['煮沸してから飲む','r','hp',34],['成分を匂いで分析','s','int',32],['水筒を器用に自作','s','dex',34]]],
+      ['頭上のヤシの木から巨大な実が落下してきた。', [['拳で真っ二つに割る','s','str',36],['紙一重でステップ回避','s','dex',36],['落ちてくる位置を予測','s','int',32],['割れた実の汁を飲む','r','hp',30]]],
+      ['砂浜に誰かが残した「助けて」の文字が新しく書かれている。', [['足跡を追って探索','s','int',36],['大声で島中に叫ぶ','s','str',30],['罠を張って待ち伏せ','s','dex',34],['隣に「俺も」と書く','c','luk',40]]],
+      ['満月の夜、海面が異常に静まり返り魚が跳ねている。', [['素手で魚を掴み取る','s','str',34],['自作の銛で一突き','s','dex',36],['焚き火で豪快に焼く','r','hp',36],['月に向かって遠吠え','c','luk',40]]],
+      ['漂流物の中に、なぜか濡れていない高級腕時計が混ざっていた。', [['分解して精密部品に','s','dex',36],['秒針で方位を測る','s','int',34],['腕に巻いて気分を上げる','r','hp',24],['海の神に捧げてみる','b','luk',46]]],
+      ['崖の上から島の反対側を覗くと、人工の建物が見えた気がする。', [['崖を素手でよじ登る','s','str',38],['ロープを編んで降下','s','dex',38],['双眼鏡を自作して確認','s','int',38],['一気に飛び降りて賭ける','b','luk',50]]]
     ],
     room: [
-      { label: '配給をグラム単位で計算', fn: g => { applyDiff(g, { hp: 20, int: scale(g, 30) }); return '一粒の米も無駄にしない静かな生活。'; } },
-      { label: 'SNSのデマを論破',      fn: g => rollOutcome(g, 'int', 38, ['完璧な論証が10万拡散された。', '情報戦を制し、真実だけを掬い上げた。', '謎のアカウントに粘着されて疲れた。']) },
-      { label: 'ベランダ菜園を改良',   fn: g => { g.flags.garden = true; applyDiff(g, { dex: scale(g, 34), hp: 14 }); return '狭い鉢植えから異常な速度で芽が伸びた。'; } },
-      { label: '隣人と壁越しに取引',   fn: g => { applyDiff(g, { money: 65000, luk: scale(g, 26) }); return '日用品が、今や黄金と同等の価値を持つ。'; } },
-      { label: '六畳一間で思考を極める', aura: 'boost', fn: g => { multStat(g, 'int', 2.0); applyDiff(g, { hp: -16 }); return '一歩も出ずに、世界の構造を見抜いた。'; } },
-      { label: '家電を解体・合体',     aura: 'boost', fn: g => { multStat(g, 'dex', 1.9); applyDiff(g, { hp: -18 }); return '禁断の自給自足マシンが唸りを上げた。'; } }
+      ['封鎖3日目。SNSで「明日水道が止まる」という投稿が拡散中。', [['一次情報を徹底検証','s','int',36],['浴槽に水を溜め切る','s','dex',34],['デマだと論破投稿','b','int',46],['見なかったことにして寝る','r','hp',28]]],
+      ['隣の壁からコンコンと規則的なノック音が聞こえてきた。', [['モールス信号で返す','s','int',34],['壁越しに物々交換','m','luk',45000],['筋トレの音で対抗','s','str',32],['そっと耳を塞いで休む','r','hp',26]]],
+      ['部屋の食料はカップ麺と乾パンだけ。工夫次第でまだ戦える。', [['グラム単位で配給管理','s','int',34],['アレンジ料理を開発','s','dex',36],['一気に食べて体力回復','r','hp',36],['スープを全部飲み干す','b','str',40]]],
+      ['ベランダの鉢植えから、見慣れない勢いで芽が伸びている。', [['水耕栽培を魔改造','b','dex',46],['図鑑アプリで種を特定','s','int',34],['栄養剤を混ぜてみる','c','luk',38],['日光浴しながら昼寝','r','hp',28]]],
+      ['突然の停電。六畳一間が完全な闇に包まれた。', [['手探りでブレーカー確認','s','dex',34],['暗闇で座禅を組む','b','int',46],['スマホの光で筋トレ','s','str',32],['そのまま布団へ潜る','r','hp',32]]],
+      ['ネットの闇市で、あなたの持つトイレットペーパーに高値が付いた。', [['最高値で売り抜く','m','luk',80000],['相場を分析して待つ','s','int',34],['段ボールで要塞建築','s','dex',36],['自分で大事に使う','r','hp',26]]],
+      ['外から拡声器のサイレン。謎の巡回車両が通り過ぎていく。', [['カーテンの隙間から観察','s','int',34],['ドアの補強を強化','s','str',34],['録音して音声を解析','s','dex',34],['大音量で音楽を流す','c','luk',42]]],
+      ['運動不足で体が鈍ってきた。狭い空間でもできることはある。', [['壁倒立で限界まで耐える','s','str',36],['ジャグリングを極める','s','dex',34],['脳内将棋で思考訓練','s','int',34],['ストレッチして休む','r','hp',30]]],
+      ['ドアの郵便受けに「支援物資」と書かれた謎の封筒が落ちた。', [['即座に開封して中身確認','b','luk',44],['消毒してから慎重に開く','s','int',34],['中身を透かして調べる','s','dex',34],['放置して様子を見る','r','hp',24]]],
+      ['【転機】スマホの通信が途絶え、部屋が完全な孤島になった。', [['家電を解体して無線化','b','dex',52],['思考だけで世界を俯瞰','b','int',52],['家具を全部持ち上げる','s','str',44],['静寂を受け入れ爆睡','r','hp',36]]],
+      ['冷蔵庫の奥から、賞味期限が2年前の謎の瓶詰めが出てきた。', [['匂いを嗅いで安全判定','s','int',34],['勇気を出して一口','b','luk',44],['綺麗に洗って容器活用','s','dex',32],['そっと奥へ戻す','r','hp',24]]],
+      ['天井のシミが、だんだん人の顔のように見えてきた。', [['シミと真剣に議論する','c','int',42],['脚立で綺麗に拭き取る','s','dex',34],['睨み返して気合を入れ直す','s','str',32],['目を閉じて深呼吸','r','hp',28]]],
+      ['ベランダに一羽の鳩が迷い込んできた。足に小さなメモがある。', [['メモを慎重に外して読む','s','int',36],['パンくずを分けてやる','c','luk',40],['器用に返事を結びつける','s','dex',36],['癒されながら休憩','r','hp',30]]],
+      ['ネット回線が一瞬だけ復旧。世界中のニュースが流れ込む。', [['暴落株を底値で買う','m','luk',-20000],['最新データを全保存','s','int',38],['自分の生存ログを発信','c','dex',38],['可愛い猫動画を見て癒す','r','hp',32]]],
+      ['部屋に積み上がったダンボールが崩れそうになっている。', [['完璧な城に組み直す','s','dex',38],['すべて素手で圧縮する','s','str',36],['空間効率を計算し直す','s','int',34],['ダンボールの中で眠る','r','hp',30]]],
+      ['玄関のドアノブがガチャガチャと激しく揺さぶられた。', [['体当たりで押さえ込む','s','str',38],['覗き穴から正体を特定','s','int',36],['即席の鍵止めを差し込む','s','dex',38],['逆に勢いよく開けて賭ける','b','luk',48]]]
     ],
     shelter: [
-      { label: '隔壁を溶接補強',       fn: g => rollOutcome(g, 'str', 34, ['要塞並みの鉄壁が完成した。', '分厚い鉄扉がさらに揺るぎなくなった。', '火花が袖に飛んで焦げた。']) },
-      { label: '外からのノックを開く', aura: 'danger', fn: g => { if (rand() < 0.6) { applyDiff(g, { luk: scale(g, 45), money: 140000 }); return '招き入れたのは、伝説級の技術者だった。'; } applyDiff(g, { hp: -26, str: scale(g, 38) }); return '略奪者を素手で叩き出した。'; } },
-      { label: '100年前の缶詰を開ける', fn: g => { applyDiff(g, { hp: 26, int: scale(g, 26) }); return '拍子抜けするほど普通に美味かった。'; } },
-      { label: '地下住民を統率',       aura: 'boost', fn: g => { multStat(g, 'int', 1.9); applyDiff(g, { hp: -16 }); g.flags.leader = true; return 'シェルターの全員が、あなたの言葉に従い始めた。'; } },
-      { label: '炉心のリミッター解除', aura: 'boost', fn: g => { multStat(g, 'str', 2.05); applyDiff(g, { hp: -22 }); return '轟音とともに、桁外れの熱量が全身を包んだ。'; } }
+      ['厚い鉄のハッチの外から、助けを求める激しいノックが響く。', [['警戒しつつ中へ招く','b','luk',46],['カメラで身元を徹底確認','s','int',36],['武装して扉を開ける','s','str',36],['心を鬼にして無視する','r','hp',28]]],
+      ['100年前の軍用缶詰が倉庫の奥から山ほど見つかった。', [['豪快に開けて平らげる','r','hp',38],['錆び具合から安全を選別','s','int',34],['缶切りなしで器用に開く','s','dex',36],['闇市で住民に売る','m','luk',70000]]],
+      ['空気清浄機が異音を立てて止まりかけている。', [['フィルターを精密清掃','s','dex',38],['設計図から原因を特定','s','int',38],['気合のチョップで直す','c','str',40],['酸素消費を抑えて安静','r','hp',26]]],
+      ['地下住民の間で、食料配給をめぐる小競り合いが勃発した。', [['圧倒的な威圧で止める','s','str',38],['公平な配給ルールを提案','s','int',38],['隠し備蓄をそっと配る','c','luk',40],['騒ぎが収まるまで待機','r','hp',24]]],
+      ['動力炉の出力が低下。リミッターの封印スイッチが目の前にある。', [['リミッターを解除する','b','str',50],['配線を最適化して復旧','s','dex',38],['安全マージンを計算','s','int',36],['予備バッテリーで凌ぐ','r','hp',26]]],
+      ['換気ダクトから、見たことのない発光キノコが生えている。', [['成分を調べて薬にする','s','int',38],['そのまま焼いて食べる','b','luk',44],['綺麗に採取して栽培','s','dex',36],['触らずに密閉する','r','hp',26]]],
+      ['シェルターの奥に、鍵のかかった旧管理人室を発見した。', [['ドアごと蹴破る','s','str',38],['電子ロックをハッキング','s','int',38],['配線を繋いでこじ開ける','s','dex',38],['中から金庫を漁る','m','luk',120000]]],
+      ['外部センサーが「謎の巨大影」の接近を検知した。', [['隔壁を溶接して鉄壁に','s','str',38],['センサーの誤作動を検証','s','int',36],['防衛トラップを仕掛ける','s','dex',38],['息を潜めてやり過ごす','r','hp',28]]],
+      ['住民の一人が「俺をリーダーにしろ」と演説を始めた。', [['議論で完全に論破する','s','int',38],['腕相撲で実力を示す','s','str',38],['裏から支持者を買収','m','luk',-50000],['選挙管理人に徹する','s','dex',34]]],
+      ['【転機】地上から謎の救助電波。しかし罠の可能性もある。', [['全出力で応答して賭ける','b','int',52],['発信源を三角測量で特定','s','int',46],['脱出装備を完璧に整備','s','dex',46],['シェルター永住を決意','r','hp',38]]],
+      ['貯水タンクに亀裂が入り、貴重な水が漏れ出している。', [['鉄板を押さえて力技補修','s','str',38],['即席パテで完璧に封鎖','s','dex',38],['水圧を計算して迂回配管','s','int',36],['漏れた水を浴びてリフレッシュ','r','hp',30]]],
+      ['倉庫から古いビデオテープと再生機が見つかった。', [['技術資料のテープを見る','s','int',36],['レトロ映画で心を癒す','r','hp',34],['再生機を分解して部品取り','s','dex',36],['謎の暗号テープを再生','c','luk',44]]],
+      ['謎の商人が地下通路から現れ、珍しい物資を並べてきた。', [['手持ちの金で買い占める','m','luk',-40000],['偽物を見抜いて値切る','s','int',38],['力仕事と交換で譲ってもらう','s','str',36],['世間話だけして休む','r','hp',26]]],
+      ['地震のような激しい揺れがシェルター全体を襲った。', [['落ちてきた鉄骨を受け止める','b','str',48],['構造の強い柱へ退避','s','int',36],['倒れた棚を素早く固定','s','dex',36],['揺れが収まるまで祈る','r','hp',28]]],
+      ['配給の乾パンに、なぜか当たりクジのような印が付いていた。', [['管理端末に照合してみる','s','int',36],['気にせず美味しく食べる','r','hp',32],['お守りとして肌身離さず','c','luk',42],['高値で住民と交換','m','dex',60000]]],
+      ['地上へ通じる非常用ハッチのロックが、今なら解除できる。', [['一気にこじ開けて外を見る','b','luk',50],['外気センサーで安全確認','s','int',38],['ロープを張って慎重に偵察','s','dex',38],['もう一晩休んで備える','r','hp',34]]]
     ],
     space: [
-      { label: '暴走AIとチェス対局',   fn: g => rollOutcome(g, 'int', 40, ['AIの論理回路を完全に焼き切った。', 'AIを矛盾させて黙らせた。', 'AIに3手詰みを見せつけられた。']) },
-      { label: '船外で宇宙遊泳修理',   fn: g => rollOutcome(g, 'dex', 40, ['無重力下で神業の溶接を決めた。', '精密作業を冷静に完遂した。', 'スパナが宇宙の彼方へ飛んでいった。'], -18) },
-      { label: 'チューブ食で休憩',     fn: g => { applyDiff(g, { hp: 32, luk: scale(g, 16) }); return '無重力で啜る味噌汁がやけに沁みる。'; } },
-      { label: '未知のワープ航法演算', aura: 'boost', fn: g => { multStat(g, 'int', 2.1); applyDiff(g, { hp: -18 }); return '時空を折り畳む数式が脳内に焼き付いた。'; } },
-      { label: '反物質コアに神経直結', aura: 'boost', fn: g => { multStat(g, 'dex', 2.0); applyDiff(g, { hp: -20 }); return '船体そのものが、あなたの手足になった。'; } }
+      ['船内AIが「人間は非効率です」と静かに反乱を宣言した。', [['チェス対局で論理破壊','s','int',40],['主電源ケーブルを引っこ抜く','s','str',38],['裏口からソースを書き換え','s','dex',40],['「それもそうだ」と賛同','c','luk',44]]],
+      ['船外に小さな隕石が直撃。装甲に穴が開きかけている。', [['宇宙遊泳で神業溶接','s','dex',40],['内側から鉄板を押し当てる','s','str',38],['隔壁を瞬時に遠隔封鎖','s','int',38],['酸素マスクでじっと耐える','r','hp',26]]],
+      ['無重力キッチンで、チューブ入りの味噌汁が宙を漂っている。', [['アクロバットに吸い込む','r','hp',36],['宇宙ラーメンに改良する','s','dex',38],['栄養価を完璧に計算','s','int',34],['浮遊する具材を素手で掴む','s','str',34]]],
+      ['未知のワープ航法の計算式がモニターに勝手に浮かび上がった。', [['反物質コアに神経直結','b','int',52],['数式をノートに書き写す','s','int',40],['手動操縦レバーを調整','s','dex',38],['危険なので画面を消す','r','hp',28]]],
+      ['窓の外に、明らかに地球製ではない円盤が並走している。', [['ライト点滅で対話を試みる','s','int',38],['笑顔で手を振りまくる','c','luk',44],['迎撃レーザーを構える','s','str',38],['撮影して証拠を残す','s','dex',36]]],
+      ['重力発生装置が故障し、船内が3倍の超重力になった。', [['そのまま筋トレを始める','b','str',50],['這いつくばって修理盤へ','s','dex',38],['重力波の周期を読む','s','int',38],['床に張り付いて休む','r','hp',28]]],
+      ['冷凍睡眠ポッドの中に、見知らぬ乗員が一人眠っている。', [['安全を確認して起こす','b','luk',44],['医療ログを先に読み込む','s','int',38],['ポッドの維持装置を整備','s','dex',36],['自分も隣のポッドで仮眠','r','hp',36]]],
+      ['船内の自動販売機がバグり、日本円を吸い込み始めている。', [['1万円札を突っ込んでみる','m','luk',-10000],['配線を弄って無料化','s','dex',38],['エラーコードを解析','s','int',36],['蹴りを入れてみる','s','str',34]]],
+      ['太陽フレアの警告。強力な電磁波が10秒後に到達する。', [['シールド出力を最大へ','s','int',40],['手動で船体を回転回避','s','dex',40],['電磁波を逆に吸収して賭ける','b','luk',48],['鉛のシェルターへ退避','r','hp',30]]],
+      ['【転機】ワームホールが目の前に口を開けた。帰還の好機だ。', [['全開スロットルで突っ込む','b','dex',54],['突入角度を極限まで演算','b','int',54],['船体が軋むのを腕力で抑える','s','str',46],['運を天に任せて目を閉じる','c','luk',52]]],
+      ['船内の植物栽培室で、無重力トマトが異常に巨大化している。', [['丸かじりして体力回復','r','hp',38],['遺伝子データを採取','s','int',36],['丁寧に剪定して増やす','s','dex',36],['重すぎて持ち上げ訓練','s','str',36]]],
+      ['地球からの古いラジオ放送が、ノイズ混じりに届いた。', [['アンテナを精密調整','s','dex',38],['懐かしい音楽に癒される','r','hp',34],['ノイズの裏の暗号を読む','s','int',38],['返信電波を気合で飛ばす','c','luk',40]]],
+      ['宇宙ゴミの帯に突入。無数の破片が船体を掠める。', [['神回避の操縦を魅せる','s','dex',40],['軌道を予測して最短突破','s','int',38],['装甲板を素手で張り替える','s','str',38],['自動操縦を信じて寝る','r','hp',28]]],
+      ['船長室の金庫から、銀河連邦の謎のゴールドコインが出た。', [['価値をデータベース照会','s','int',36],['ポケットに全部しまう','m','luk',150000],['コインで精密工具を自作','s','dex',36],['コイントスで運試し','b','luk',44]]],
+      ['酸素濃度が一時的に低下。頭がぼんやりしてきた。', [['深呼吸して省エネ待機','r','hp',32],['予備タンクを素早く交換','s','dex',38],['換気ルートを最適再計算','s','int',38],['気合で肺活量を鍛える','s','str',36]]],
+      ['AIが「最後に一つだけ願いを叶えましょう」と言ってきた。', [['全演算能力を脳に転送','b','int',50],['最高級の宇宙ディナー','r','hp',40],['地球への最短ルート開示','s','dex',40],['AIと漫才コンビを組む','c','luk',46]]]
     ],
     arena: [
-      { label: '地下連戦に飛び込む',   aura: 'danger', fn: g => { applyDiff(g, { hp: -20, str: scale(g, 44), money: 320000 }); return pick(['一撃で相手を沈め、歓声が鉄柵を揺らす。', '血と汗の殴り合いを制した。']); } },
-      { label: '極厚ステーキを平らげる', fn: g => { applyDiff(g, { hp: 38, str: scale(g, 20) }); return '控室の肉が、傷口を塞ぐように効いてくる。'; } },
-      { label: '看守を買収して工作',   fn: g => { applyDiff(g, { money: -100000, dex: scale(g, 38) }); g.flags.escape = true; return '地下通路の鍵と裏帳簿を手に入れた。'; } },
-      { label: '禁断の筋肉増強剤',     aura: 'boost', fn: g => { multStat(g, 'str', 2.15); applyDiff(g, { hp: -20 }); return '視界が赤く染まり、重力すら軽く感じる。'; } },
-      { label: '八百長試合をぶち壊す', aura: 'boost', fn: g => { multStat(g, 'luk', 1.95); applyDiff(g, { hp: -16, money: 500000 }); return 'オーナーの顔面が蒼白になった。'; } }
+      ['鉄柵の向こうから、身長2メートルの巨漢が睨みつけてくる。', [['一撃必殺のカウンター','b','str',48],['足元を狙うスピード戦','s','dex',38],['動きの癖を完全に見切る','s','int',38],['距離を取って体力を温存','r','hp',26]]],
+      ['控室に山盛りの極厚ステーキが運ばれてきた。', [['骨までしゃぶり尽くす','r','hp',40],['毒がないか匂いで確認','s','int',34],['ナイフ捌きで芸術的カット','s','dex',34],['肉を握り潰して気合注入','s','str',36]]],
+      ['オーナーが裏口で「次の試合、わざと負けろ」と札束を出した。', [['札束を受け取って八百長','m','luk',300000],['札束を叩き落として全力戦','b','str',50],['会話をこっそり録音する','s','int',40],['受け取るフリして逃げ道確認','s','dex',38]]],
+      ['闇医者が「飲めば筋肉が倍になる」怪しい赤いアンプルを差し出した。', [['迷わず一気飲みする','b','str',54],['成分を尋問して見抜く','s','int',38],['すり替えて水だけ飲む','s','dex',36],['普通の包帯だけ貰う','r','hp',32]]],
+      ['看守が居眠りしている。腰に地下通路の鍵束がぶら下がっている。', [['音もなく鍵をスリ取る','s','dex',42],['賄賂を握らせて買収','m','luk',-100000],['通路の地図だけ暗記する','s','int',38],['起こさないよう自分も寝る','r','hp',30]]],
+      ['観客席から大金持ちが「武器ありルール」をリクエストした。', [['素手のまま受けて立つ','b','str',48],['落ちている鎖を巧みに操る','s','dex',40],['地形の死角を利用する','s','int',38],['観客を煽って味方につける','c','luk',42]]],
+      ['対戦相手が控室で「実は借金で戦わされている」と打ち明けた。', [['熱い殴り合いで決着','s','str',38],['二人で脱走計画を練る','s','int',40],['賞金を山分けする約束','m','luk',150000],['お互い手を抜いて休む','r','hp',34]]],
+      ['リングの床がなぜか妙に滑りやすい。誰かの細工らしい。', [['体幹だけで踏ん張る','s','str',38],['滑りを活かしたステップ','s','dex',40],['相手を滑る場所へ誘導','s','int',40],['派手に転んで油断を誘う','c','luk',42]]],
+      ['連戦の疲労が溜まってきた。次の試合まであと1時間。', [['泥のように仮眠をとる','r','hp',38],['シャドーでフォーム矯正','s','dex',36],['次の相手の映像を研究','s','int',38],['逆にベンチプレスで追い込む','b','str',46]]],
+      ['【転機】無敗の地下帝国チャンピオンが乱入してきた。', [['真っ向から拳を交える','b','str',56],['急所だけを狙う神業連撃','b','dex',52],['王者の弱点を一瞬で看破','s','int',48],['王者の靴紐をほどく奇跡','c','luk',52]]],
+      ['闇賭博のオッズ表を見ると、あなたの倍率が100倍になっている。', [['自分に全財産を賭ける','b','luk',50],['オッズの裏事情を調べる','s','int',38],['下馬評を覆す猛特訓','s','str',40],['プレッシャーゼロで休む','r','hp',30]]],
+      ['控えのロッカーから、前の挑戦者が隠した裏帳簿を見つけた。', [['警察へ流す準備をする','s','int',40],['オーナーを脅して資金回収','m','luk',250000],['暗号ページを解読する','s','dex',38],['見なかったことにして閉じる','r','hp',26]]],
+      ['リングサイドで伝説の老拳法家があなたに助言を呟いた。', [['奥義の型を即座に吸収','b','dex',48],['呼吸法で傷を癒やす','r','hp',38],['理屈を質問して極める','s','int',38],['老人の前で気合の正拳突き','s','str',38]]],
+      ['突然の停電。真っ暗な地下会場がパニックに陥った。', [['闇に紛れて金庫へ潜入','m','dex',200000],['気配だけで敵を捌く','s','str',40],['非常口のルートを把握','s','int',38],['暗闇の中で静かに回復','r','hp',32]]],
+      ['次の相手はなんと、防具ガチガチの謎のロボットだった。', [['装甲ごと拳で砕く','b','str',50],['関節の配線を狙い撃つ','s','dex',42],['AIの思考ループを突く','s','int',42],['水をぶっかけて運任せ','c','luk',44]]],
+      ['オーナーが「勝ったら自由と100万円だ」と最終戦を宣言した。', [['魂を燃やして全力突撃','b','str',52],['完璧なカウンターを待つ','s','dex',44],['会場の仕掛けごと利用','s','int',44],['笑顔でリング中央に立つ','c','luk',46]]]
     ],
     sengoku: [
-      { label: 'スマホで天気予知',     fn: g => rollOutcome(g, 'int', 44, ['「軍神の再来だ」と武将たちがひれ伏した。', '見事に雨を当て、信頼を勝ち取った。', '電波が圏外で画面が固まった。']) },
-      { label: '合戦の最前線へ駆ける', aura: 'danger', fn: g => rollOutcome(g, 'str', 42, ['敵陣の中央を単騎で突破した。', '現代の鍛錬が戦場で異質の強さを放つ。', '流れ矢が兜を掠めて肝を冷やした。'], -20) },
-      { label: '城下町で現代商法',     fn: g => { applyDiff(g, { money: 520000, dex: scale(g, 36) }); return '定期便の仕組みが大当たりし、小判が唸る。'; } },
-      { label: '茶室で静かに密談',     fn: g => { applyDiff(g, { hp: 30, int: scale(g, 26) }); return '湯気の向こうで、天下の趨勢が語られた。'; } },
-      { label: '歴史を大胆に書き換える', aura: 'boost', fn: g => { multStat(g, 'int', 2.05); applyDiff(g, { hp: -18 }); return '未来の教科書が、音を立てて書き換わっていく。'; } }
+      ['荒野で鎧武者の一団に囲まれた。「何者だ」と槍を向けられる。', [['スマホのライトで威嚇','s','int',40],['槍を素手で弾き飛ばす','s','str',40],['見事な土下座でやり過ごす','s','dex',36],['「未来から来た」と大嘘','c','luk',44]]],
+      ['城下町の商人が、あなたの持つ1万円札を「不思議な絵札」と興味津々。', [['小判50枚と交換させる','m','luk',250000],['現代商法を教えて組む','s','int',40],['手品を披露して驚かせる','s','dex',38],['団子と交換して腹ごしらえ','r','hp',36]]],
+      ['合戦の前夜。大名が「明日の天気を読め」と迫ってきた。', [['スマホの天気予報を見る','s','int',44],['雲の形から自力で予測','s','dex',38],['「必ず晴れる」と大博打','b','luk',48],['腹痛のフリをして休む','r','hp',28]]],
+      ['敵陣の忍者が夜陰に紛れてあなたの寝所へ忍び込んだ。', [['布団ごと投げ飛ばす','s','str',40],['気配を察知して逆に拘束','s','dex',40],['現代の菓子で買収する','c','luk',42],['寝たフリをしてやり過ごす','r','hp',30]]],
+      ['鍛冶屋が「見たこともない刀を打ってみせろ」と鉄を差し出した。', [['現代の冶金知識を伝授','s','int',42],['自らハンマーを振るう','s','str',40],['精密なからくり武器を自作','s','dex',42],['火のそばで暖まって回復','r','hp',30]]],
+      ['茶室に招かれた。名だたる武将たちが無言でこちらを見ている。', [['作法を完璧に真似てみせる','s','dex',38],['茶に砂糖を入れて革命','c','luk',44],['天下の趨勢を堂々と語る','s','int',42],['黙ってお茶を飲んで癒される','r','hp',34]]],
+      ['戦場で味方の陣が崩れかけている。今が正念場だ。', [['単騎で敵陣中央へ突撃','b','str',52],['現代の戦術で陣形を立て直す','s','int',44],['煙玉を自作して視界を奪う','s','dex',42],['安全圏まで全力撤退','r','hp',28]]],
+      ['スマホのバッテリーが残りわずか。どこで使うかが命運を分ける。', [['歴史年表を検索して暗記','b','int',50],['武将の自撮りを撮る','c','luk',44],['省エネ設定を極限まで調整','s','dex',38],['電源を切って温存する','r','hp',26]]],
+      ['村人たちから「流行り病を治してほしい」と懇願された。', [['手洗いと煮沸を徹底指導','s','int',42],['薬草を的確に調合する','s','dex',40],['重い水桶を運んで手伝う','s','str',36],['祈祷のフリをして勇気づける','c','luk',40]]],
+      ['【転機】織田信長と思しき人物が「面白い男だ」と近づいてきた。', [['歴史を書き換える大提案','b','int',56],['御前試合で武勇を示す','b','str',52],['即興のからくりを献上','s','dex',46],['笑顔で握手を求める','c','luk',50]]],
+      ['山道で野武士の群れに遭遇。「身ぐるみ置いていけ」と叫ぶ。', [['全員まとめて素手で制圧','s','str',42],['現代の雑学で煙に巻く','s','int',38],['木々を飛び移って逃走','s','dex',40],['小判を撒いて隙を作る','m','luk',-30000]]],
+      ['城の蔵から、現代では国宝級の茶器がゴロゴロ出てきた。', [['鑑定眼を活かして目利き','s','int',40],['一つだけ懐に忍ばせる','m','luk',200000],['割らないよう丁寧に磨く','s','dex',38],['蔵の中で静かに昼寝','r','hp',32]]],
+      ['川の増水で橋が落ち、軍勢が立ち往生している。', [['丸太を担いで即席の橋','s','str',42],['トラス構造の頑丈な橋を設計','s','int',44],['ロープを対岸へ精密投擲','s','dex',42],['水が引くまで河原で休む','r','hp',32]]],
+      ['夜空に激しい雷鳴。現代へ帰るヒントが隠されている気がする。', [['雷が落ちる場所へ走る','b','luk',50],['避雷針を自作して実験','s','dex',42],['磁場の変化を観察記録','s','int',40],['屋根の下でじっと待つ','r','hp',30]]],
+      ['謎の南蛮商人が、怪しい望遠鏡と時計を売りつけてきた。', [['逆に現代のペンを高値で売る','m','int',180000],['構造を一瞬で理解して改良','s','dex',42],['怪しいので睨んで追い返す','s','str',36],['南蛮菓子だけ貰って食べる','r','hp',34]]],
+      ['戦国の姫が「外の世界の話を聞かせて」と忍んできた。', [['スマホの写真を見せて語る','c','luk',46],['未来の科学を分かりやすく解説','s','int',42],['紙飛行機を折って飛ばす','s','dex',40],['静かに月を眺めて癒される','r','hp',34]]]
     ],
     daily: [
-      { label: '限界残業をキメる',     fn: g => { applyDiff(g, { hp: -20, money: 48000, int: scale(g, 30) }); return '無心で叩いた表計算が芸術の域に達した。'; } },
-      { label: '深夜の背脂ラーメン',   fn: g => { applyDiff(g, { hp: 34, money: -1200, luk: scale(g, 14) }); return '罪悪感ごと、体力が綺麗に回復した。'; } },
-      { label: '全財産で個別株を買う', aura: 'danger', fn: g => { if (rand() < 0.58) { multStat(g, 'luk', 2.0); applyDiff(g, { money: 480000 }); return 'ストップ高の連続。指先が震えている。'; } applyDiff(g, { money: -140000, hp: -14 }); return '含み損の赤字が網膜に焼き付いた。'; } },
-      { label: '24時間ジムで黙々と鍛える', aura: 'boost', fn: g => { multStat(g, 'str', 1.95); applyDiff(g, { hp: -16 }); return 'ただの会社員が、静かに人外へ近づいている。'; } },
-      { label: '社内政治を完璧に捌く', aura: 'boost', fn: g => { multStat(g, 'dex', 1.9); applyDiff(g, { hp: -14, money: 60000 }); return '誰にも恨まれず、すべての面倒を回避した。'; } }
+      ['月曜の朝。満員電車がかつてない密度で押し寄せてきた。', [['体幹だけで仁王立ち','s','str',36],['最短乗換ルートを計算','s','int',34],['隙間を縫って座席確保','s','dex',36],['一本見送って深呼吸','r','hp',28]]],
+      ['上司から「これ今日中にやっといて」と謎の巨大資料が降ってきた。', [['マクロを組んで5分で処理','s','int',40],['限界残業で気合の完遂','m','str',45000],['うまく他部署へ根回し','s','dex',38],['定時で華麗に退社する','r','hp',34]]],
+      ['スマホの証券アプリを開くと、謎の銘柄が暴騰している。', [['全財産を一点張り','b','luk',50],['財務諸表を徹底分析','s','int',40],['小額だけ堅実に利確','m','dex',60000],['アプリを閉じて寝る','r','hp',26]]],
+      ['深夜2時。背脂たっぷりのラーメン屋が煌々と光っている。', [['全マシで大盛り完食','r','hp',40],['誘惑を断ち切って走る','s','str',38],['カロリーを計算して我慢','s','int',34],['店主と語り合って常連に','c','luk',38]]],
+      ['給料日前、財布の中身が小銭数枚になってしまった。', [['もやしで絶品料理を自作','s','dex',38],['日雇いバイトで即稼ぐ','m','str',35000],['家計簿を完璧に最適化','s','int',36],['水を飲んで早く寝る','r','hp',28]]],
+      ['SNSに何気なく上げた一言が、急に通知止まらないほど伸び始めた。', [['そのまま勢いでバズを狙う','b','luk',46],['炎上リスクを冷静に管理','s','int',38],['プロフィールを綺麗に整備','s','dex',36],['通知を切って放置する','r','hp',28]]],
+      ['24時間ジムの深夜帯。誰もいない空間で鉄塊が待っている。', [['限界重量に挑戦する','b','str',48],['科学的メニューを組む','s','int',36],['体幹とバランスを磨く','s','dex',36],['サウナだけ入って帰る','r','hp',36]]],
+      ['同僚から「ちょっと相談がある」と怪しいカフェに呼び出された。', [['ネットワーク勧誘を論破','s','int',40],['逆に自分の夢を熱く語る','c','luk',40],['コーヒーだけ飲んで退散','s','dex',34],['奢らせて体力回復','r','hp',30]]],
+      ['週末の朝、珍しく予定が何一つ入っていない。', [['一日中泥のように眠る','r','hp',42],['資格の勉強を一気に進める','s','int',38],['部屋の模様替えとDIY','s','dex',38],['知らない街へ弾丸散歩','c','luk',40]]],
+      ['【転機】社長がエレベーターで二人きりになり、急に話しかけてきた。', [['革新的な新規事業を提案','b','int',54],['圧倒的な覇気で握手する','b','str',50],['完璧な気配りで好印象','s','dex',44],['「お疲れ様です」と笑顔','c','luk',46]]],
+      ['帰り道、段ボールの中で子猫がこちらを見上げている。', [['ミルクを買って世話をする','m','luk',-2000],['動物病院を即座に検索','s','int',36],['優しく抱き上げて保護','s','dex',38],['癒されながら一緒にくつろぐ','r','hp',36]]],
+      ['突然のゲリラ豪雨。傘を持っていない。', [['雨の中を全力疾走','s','str',38],['屋根のある最短経路を算出','s','int',36],['コンビニで即座に傘を買う','m','dex',-700],['カフェで雨宿りして休む','r','hp',32]]],
+      ['社内のパソコンが一斉にフリーズ。誰も原因がわからない。', [['一瞬で原因を特定して復旧','s','int',42],['ケーブル類を綺麗に配線直し','s','dex',40],['再起動を祈りながら押す','c','luk',40],['今のうちにこっそり休憩','r','hp',30]]],
+      ['商店街の福引で、目の前の人が特賞を逃して悔しがっている。', [['気合を入れてガラガラを回す','b','luk',48],['玉の残り数から確率計算','s','int',38],['絶妙な力加減で回す','s','dex',38],['参加賞のティッシュで満足','r','hp',26]]],
+      ['健康診断の結果が届いた。封筒がやけに分厚い気がする。', [['すぐ開封して現実と向き合う','s','int',36],['今日から生活習慣を改善','r','hp',36],['腕立て伏せで数値をねじ伏せる','s','str',38],['見なかったことにして笑う','c','luk',38]]],
+      ['気づけば20日目の前日。いつもの部屋が少し愛おしく見える。', [['明日への準備を完璧に整える','s','dex',40],['自分の成長を振り返る','s','int',40],['最後に全力で体を鍛える','s','str',40],['温かい風呂に浸かって眠る','r','hp',40]]]
     ],
     lottery: [
-      { label: '札束で親戚を黙らせる', fn: g => { applyDiff(g, { money: -50000000, luk: scale(g, 48) }); return '「また来ます」と満面の笑みで帰っていった。'; } },
-      { label: '時価の高級寿司を爆食', fn: g => { applyDiff(g, { hp: 42, money: -3000000, str: scale(g, 30) }); return '口の中で脂が溶け、世俗の疲れが消えた。'; } },
-      { label: '詐欺師を逆に論破する', aura: 'boost', fn: g => { multStat(g, 'int', 2.05); applyDiff(g, { hp: -14 }); return '詐欺師が逆に慰謝料を振り込んで逃げた。'; } },
-      { label: 'ヘリで週刊誌を撒く',   aura: 'boost', fn: g => { multStat(g, 'dex', 2.0); applyDiff(g, { hp: -16, money: -30000000 }); return '空中戦を制し、完全匿名を貫き通した。'; } },
-      { label: '南の島を丸ごと買う',   aura: 'boost', fn: g => { multStat(g, 'luk', 2.2); applyDiff(g, { money: -500000000, hp: -14 }); return 'もはや常識の枠組みがあなたに追いつかない。'; } }
+      ['100億円当選の翌朝。一度も会ったことのない「親戚」が玄関に並んだ。', [['札束で静かに黙らせる','m','luk',-50000000],['法的に完全論破して帰す','s','int',44],['裏口からヘリで華麗に脱出','s','dex',44],['全員まとめて追い払う','s','str',42]]],
+      ['超高級寿司屋のカウンター。「おまかせ」の値段は書いていない。', [['時価の極上ネタを爆食','r','hp',46],['大将と経営論を語る','s','int',40],['店ごと買い取る相談','m','luk',-200000000],['カウンターの職人技を盗む','s','dex',42]]],
+      ['スーツ姿の怪しい投資家が「年利300%の案件」を持ちかけてきた。', [['詐欺の手口を逆に論破','b','int',52],['面白そうなので1億だけ賭ける','b','luk',54],['ボディーガード並みに睨む','s','str',40],['お茶だけ飲んで帰す','r','hp',30]]],
+      ['マンションの外に週刊誌のカメラマンが張り込んでいる。', [['完璧な変装で素通りする','s','dex',44],['逆にカメラマンを撮影','c','luk',46],['出版社ごと株を買い集める','m','int',-500000000],['カーテンを閉めて高級ベッドへ','r','hp',38]]],
+      ['不動産王が「南の無人島を5億円で売ります」と連絡してきた。', [['即決キャッシュで購入','b','luk',54],['資産価値を徹底査定','s','int',44],['島の設計図を自分で描く','s','dex',42],['まずは現地でバカンス','r','hp',42]]],
+      ['銀行の支店長が震えながらVIPルームへ案内してきた。', [['資産防衛スキームを構築','s','int',44],['金庫の重厚な扉に感動','s','str',38],['VIP専用コーヒーで寛ぐ','r','hp',36],['行員全員にチップを配る','m','luk',-10000000]]],
+      ['深夜、高級マンションに覆面の強盗が侵入してきた。', [['札束の壁で押し潰す','s','str',44],['最新セキュリティで完全封鎖','s','int',44],['華麗に回避して通報','s','dex',44],['強盗を専属執事として雇う','c','luk',48]]],
+      ['税務署から「少しお話を」と丁寧な電話がかかってきた。', [['非課税証明を完璧に提示','s','int',46],['最強の弁護士団を雇う','m','dex',-30000000],['堂々と正面から対応する','s','str',38],['笑顔で和解して茶を飲む','r','hp',34]]],
+      ['街の寂れた商店街を見て、ふと何かしたくなった。', [['商店街を丸ごとリノベ','m','dex',-100000000],['全店舗で豪快に爆買い','r','hp',40],['地域経済の再生計画を立案','s','int',44],['子供たちにお菓子を配る','c','luk',46]]],
+      ['【転機】世界の富豪が集まる秘密のオークションに招待された。', [['伝説の秘宝を競り落とす','b','luk',58],['偽物を見抜いて場内を黙らす','b','int',54],['圧倒的な財力で会場を買収','m','str',-800000000],['高級ワインだけ飲んで帰る','r','hp',42]]],
+      ['プライベートジェットの購入案内が届いた。', [['操縦免許まで自分で取る','s','dex',46],['維持費と利回りを計算','s','int',42],['即買いして世界一周へ','b','luk',52],['機内ベッドで熟睡する','r','hp',42]]],
+      ['昔の同級生から10年ぶりに「元気？」と連絡が来た。', [['本音を先読みしてかわす','s','int',42],['高級レストランで奢り倒す','m','luk',-5000000],['仕事が忙しいと華麗に回避','s','dex',40],['気にせずスパでリフレッシュ','r','hp',38]]],
+      ['金がありすぎて、逆に普段の100円ショップが新鮮に見える。', [['便利グッズでDIYに熱中','s','dex',44],['ビジネスモデルを研究','s','int',42],['100円のカップ麺に感動','r','hp',38],['店内の商品を端から購入','c','luk',44]]],
+      ['謎の秘密結社から「世界の裏側へ来ないか」と招待状が届いた。', [['堂々と乗り込んで主導権奪取','b','int',54],['札束で逆に勧誘し返す','c','luk',52],['招待状の紙質を鑑定する','s','dex',40],['丁寧にお断りして寝る','r','hp',34]]],
+      ['専属シェフが「世界一栄養価の高い料理」を作ってきた。', [['完食して肉体が覚醒','s','str',44],['レシピを完璧に覚える','s','dex',42],['最高級の体調に仕上げる','r','hp',46],['シェフにボーナス1億円','m','luk',-100000000]]],
+      ['100億円生活も大詰め。お金で買えないものをふと考えた。', [['自分の肉体を極限まで鍛える','b','str',52],['人類の未来へ巨額投資','b','int',52],['完全匿名の自由を極める','s','dex',46],['静かな部屋で深く眠る','r','hp',44]]]
     ],
     isekai: [
-      { label: 'ドラゴン肉を焼いて食う', fn: g => { applyDiff(g, { hp: 46, str: scale(g, 46) }); return '美味すぎて、ステータスの器が軋みを上げた。'; } },
-      { label: '魔王軍幹部を一閃',     aura: 'boost', fn: g => { multStat(g, 'str', 2.2); applyDiff(g, { hp: -16 }); return '一振りで大地が割れ、敵軍が沈黙した。'; } },
-      { label: '現代知識で魔導革命',   aura: 'boost', fn: g => { multStat(g, 'int', 2.2); applyDiff(g, { hp: -14 }); return '異世界に電力と通信網を発明してしまった。'; } },
-      { label: '禁断ポーション調合',   aura: 'boost', fn: g => { multStat(g, 'dex', 2.1); applyDiff(g, { hp: 24 }); return '一滴で限界を超える霊薬が完成した。'; } },
-      { label: '古龍と命懸けの賭け',   aura: 'boost', fn: g => { multStat(g, 'luk', 2.25); applyDiff(g, { hp: -14 }); return '古龍が頭を垂れ、宝物庫の鍵を差し出した。'; } }
+      ['転生直後の草原。目の前でスライムがぷるぷる震えている。', [['全力の拳で消し飛ばす','s','str',44],['弱点属性を瞬時に解析','s','int',44],['テイムして相棒にする','c','luk',48],['スライムゼリーで休憩','r','hp',36]]],
+      ['王都のギルドで、なぜかポケットの日本円が「古代魔導紙幣」と騒がれた。', [['金貨1000枚と交換する','m','luk',500000],['紙幣の印刷技術を解説','s','int',44],['現代の折り紙を披露','s','dex',42],['酒場で豪華に奢り合う','r','hp',40]]],
+      ['巨大なレッドドラゴンが城壁の前に舞い降りた。', [['一撃で吹き飛ばして賭ける','b','str',56],['現代物理学で弱点を突く','b','int',54],['背中に飛び乗って手懐ける','b','luk',56],['焼けたドラゴン肉を頂く','r','hp',46]]],
+      ['魔法学校の賢者が「異世界の法則を教えてくれ」と頭を下げた。', [['電気と通信網を発明する','b','int',54],['魔導回路を精密に組む','s','dex',46],['筋肉こそ最強の魔法と説く','s','str',44],['学園の食堂でくつろぐ','r','hp',38]]],
+      ['ダンジョンの奥で、怪しく光る宝箱が二つ並んでいる。', [['両方まとめて一気に開ける','b','luk',54],['ミミックの罠を解除する','s','dex',46],['魔力反応から本物を見抜く','s','int',44],['宝箱ごと担いで持ち帰る','s','str',44]]],
+      ['錬金術師の工房で、禁断の霊薬のレシピを見つけてしまった。', [['限界突破ポーションを調合','b','dex',54],['回復薬を大量生産して飲む','r','hp',48],['化学式を現代知識で改良','s','int',46],['一か八か味見してみる','c','luk',48]]],
+      ['魔王軍の四天王が「我が軍門に下れ」と空から現れた。', [['開幕の一閃で撃退する','b','str',56],['待遇と福利厚生を逆交渉','s','int',46],['華麗に背後を取って無力化','s','dex',46],['お茶会に誘って和解する','c','luk',50]]],
+      ['王様から「勇者よ、褒美に望みを言え」と玉座の間で言われた。', [['国庫の軍資金を要求する','m','luk',800000],['王立図書館の閲覧権','s','int',46],['伝説の鍛冶場を借りる','s','dex',46],['最高級の王宮ベッドで熟睡','r','hp',46]]],
+      ['女神の声が頭の中に響く。「チート能力を追加しましょうか？」', [['攻撃力を桁外れに盛る','b','str',56],['全知の演算力を選ぶ','b','int',56],['極限の器用さを選ぶ','b','dex',54],['運命を曲げる豪運を選ぶ','b','luk',58]]],
+      ['【転機】魔王城の巨大な門が目の前にそびえ立っている。', [['門ごと粉砕して突入する','b','str',60],['魔導ネットワークで制圧','b','int',60],['単身潜入して玉座へ直行','b','dex',56],['正面から堂々とノックする','c','luk',56]]],
+      ['エルフの里で、1000年に一度咲く秘宝の花を見つけた。', [['花びらを煎じて体力全快','r','hp',48],['魔力成分を完璧に抽出','s','dex',46],['生態を論文レベルで記録','s','int',44],['里の長老と運試し勝負','c','luk',48]]],
+      ['異世界の宿屋で、現代のラーメンが恋しくなってきた。', [['魔物素材で究極の一杯自作','s','dex',46],['美味しすぎて体力が漲る','r','hp',46],['レシピを売って大儲け','m','int',400000],['魔王軍の兵士と肩を並べて食う','c','luk',46]]],
+      ['伝説の聖剣が岩に突き刺さっている。誰も抜けたことがない。', [['岩ごと引き抜いて振り回す','b','str',56],['テコの原理でスマートに抜く','s','int',46],['鍵穴のような仕掛けを解く','s','dex',46],['軽く触れたらスッと抜けた','b','luk',56]]],
+      ['空飛ぶ魔導船が故障し、墜落しかけている。', [['現代の航空工学で修理','s','int',46],['空中で翼を精密補修','s','dex',48],['船体ごと腕力で支える','s','str',48],['奇跡の軟着陸を祈る','r','hp',36]]],
+      ['古代の遺跡で「現代へ帰る魔法陣」の欠片を発見した。', [['魔法陣を完璧に復元する','s','int',48],['いつでも行き来できるよう改造','s','dex',48],['魔力を限界まで注ぎ込む','b','luk',54],['異世界永住を決めて休憩','r','hp',42]]],
+      ['世界の命運を賭けた最終決戦の前夜。星空がやけに美しい。', [['剣を振るって限界を超える','b','str',56],['完璧な作戦を練り上げる','b','int',56],['装備を極限まで研ぎ澄ます','s','dex',48],['仲間と笑い合って休む','r','hp',46]]]
     ]
   };
 
@@ -1252,16 +1319,16 @@
   // 5. ALL 100 UNIQUE ENDINGS (COMPLETE, ZERO EMOJI)
   // =========================================================================
   const ENDINGS = [
-    { id: 1, w: 'common', cat: '珍死',  title: '5日目までの早すぎる退場', hint: '1〜5日目の日常で体力0になる', desc: '壮大な運命が待ち受けていたはずなのに、日常の無理がたたって5日目までに力尽きた。病院の天井がやけに白い。' },
-    { id: 2, w: 'common', cat: '9999',  title: '概念を殴り割る者', hint: 'STR 9999で20日目を突破', desc: 'STRが9999に達した瞬間、壁も運命も物理法則もすべて拳一発で粉砕できるようになった。あなたは歩く天災として語り継がれる。' },
-    { id: 3, w: 'common', cat: '9999',  title: '全知の演算神', hint: 'INT 9999で20日目を突破', desc: 'INT 9999の頭脳は世界の構造すら読み解いた。未来の株価も天気も人の心も、すべてあなたの掌の上にある。' },
-    { id: 4, w: 'common', cat: '9999',  title: '時を止める神業と豪運', hint: 'DEXまたはLUK 9999で20日目を突破', desc: '神業の器用さと異常な豪運が限界を突破。どんな絶望も奇跡の連鎖でねじ伏せ、世界そのものがあなたを忖度し始めた。' },
-    { id: 5, w: 'common', cat: '超越',  title: '全能神・20日間完全制覇', hint: '2つ以上の能力値を9999にして生還', desc: '複数の能力値が9999を突破し、世界の枠組みが崩壊した。あなたは9つの世界線を自在に行き来する真の超越者となった。' },
+    { id: 1, w: 'common', cat: '珍死', title: '5日目までの早すぎる退場', hint: '1〜5日目の日常で体力0になる', desc: '壮大な運命が待ち受けていたはずなのに、日常の無理がたたって5日目までに力尽きた。病院の天井がやけに白い。' },
+    { id: 2, w: 'common', cat: '9999', title: '概念を殴り割る者', hint: 'STR 9999で20日目を突破', desc: 'STRが9999に達した瞬間、壁も運命も物理法則もすべて拳一発で粉砕できるようになった。あなたは歩く天災として語り継がれる。' },
+    { id: 3, w: 'common', cat: '9999', title: '全知の演算神', hint: 'INT 9999で20日目を突破', desc: 'INT 9999の頭脳は世界の構造すら読み解いた。未来の株価も天気も人の心も、すべてあなたの掌の上にある。' },
+    { id: 4, w: 'common', cat: '9999', title: '時を止める神業と豪運', hint: 'DEXまたはLUK 9999で20日目を突破', desc: '神業の器用さと異常な豪運が限界を突破。どんな絶望も奇跡の連鎖でねじ伏せ、世界そのものがあなたを忖度し始めた。' },
+    { id: 5, w: 'common', cat: '超越', title: '全能神・20日間完全制覇', hint: '2つ以上の能力値を9999にして生還', desc: '複数の能力値が9999を突破し、世界の枠組みが崩壊した。あなたは9つの世界線を自在に行き来する真の超越者となった。' },
 
     { id: 6,  w: 'island', cat: '珍死', title: 'ヤシの実直撃エンド', hint: '無人島で体力0になる', desc: 'サバイバルに慣れ始めた矢先、頭上から降ってきた巨大なヤシの実が直撃。南国の潮風に吹かれながら意識を手放した。' },
     { id: 7,  w: 'island', cat: '通常', title: '奇跡の救助船生還', hint: '無人島で20日生還', desc: '20日目の朝、水平線に現れた大型客船があなたの合図を発見。生還後の記者会見で一躍時の人となった。' },
-    { id: 8,  w: 'island', cat: '通常', title: '手作りイカダで太平洋横断', hint: '無人島でイカダ強化＆DEX高めで生還', desc: '完璧なイカダで荒波を突破し、自力で本土に漂着。造船メーカーからスカウトが殺到した。' },
-    { id: 9,  w: 'island', cat: '通常', title: '魔改造SOSで世界トレンド1位', hint: '無人島でSOS魔改造＆INT高めで生還', desc: '出力を上げすぎたSOS電波が世界中のラジオをジャック。救助ヘリが5機同時に飛んでくる大騒ぎになった。' },
+    { id: 8,  w: 'island', cat: '通常', title: '手作りイカダで太平洋横断', hint: '無人島でDEX 350以上で生還', desc: '完璧なイカダで荒波を突破し、自力で本土に漂着。造船メーカーからスカウトが殺到した。' },
+    { id: 9,  w: 'island', cat: '通常', title: '魔改造SOSで世界トレンド1位', hint: '無人島でINT 350以上で生還', desc: '出力を上げすぎたSOS電波が世界中のラジオをジャック。救助ヘリが5機同時に飛んでくる大騒ぎになった。' },
     { id: 10, w: 'island', cat: '通常', title: '無人島の絶対王者', hint: '無人島でSTR 500以上で生還', desc: '熊も鮫も素手で黙らせる野生の覇者に進化。救助隊が来たが「もうここでいい」と丁重にお断りした。' },
     { id: 11, w: 'island', cat: 'レア', title: '実は隣が高級リゾート', hint: '無人島でLUK 300以上で生還', desc: '20日目にジャングルの裏へ回ったら、五つ星ホテルのプライベートビーチだった。宿泊客に拍手で迎えられた。' },
     { id: 12, w: 'island', cat: '隠し', title: '古代文明の末裔に即位', hint: '無人島でINT 500以上で生還', desc: '島の遺跡の謎を解き明かし、隠れ住んでいた先住民から神として崇められることに。税金ゼロの楽園生活が始まった。' },
@@ -1273,7 +1340,7 @@
     { id: 17, w: 'room', cat: '珍死', title: 'カップ麺のスープ飲みすぎ', hint: 'ワンルームで体力0になる', desc: '塩分と運動不足のコンボに耐えきれず、20日目の夜明け前にベッドで力尽きた。部屋には空き容器の塔が残された。' },
     { id: 18, w: 'room', cat: '通常', title: '封鎖解除・眩しすぎる太陽', hint: 'ワンルームで20日生還', desc: '20日目にようやく封鎖が解除。久しぶりに外へ出た瞬間、コンビニの唐揚げの匂いに涙が止まらなかった。' },
     { id: 19, w: 'room', cat: '通常', title: 'ネットの予言者アカウント', hint: 'ワンルームでINT 500以上で生還', desc: '部屋にいながらデマを次々論破し、フォロワーが300万人を突破。封鎖解除後はテレビのコメンテーターに。' },
-    { id: 20, w: 'room', cat: '通常', title: 'ベランダ熱帯雨林の主', hint: 'ワンルームで菜園＆DEX高めで生還', desc: '魔改造したベランダ菜園から無限に野菜が収穫でき、マンション全体の食料庫として感謝された。' },
+    { id: 20, w: 'room', cat: '通常', title: 'ベランダ熱帯雨林の主', hint: 'ワンルームでDEX 350以上で生還', desc: '魔改造したベランダ菜園から無限に野菜が収穫でき、マンション全体の食料庫として感謝された。' },
     { id: 21, w: 'room', cat: 'レア', title: 'トイレットペーパー長者', hint: 'ワンルームで所持金10万円以上で生還', desc: '壁越しの物々交換で築いた資産が爆増。封鎖が終わる頃にはワンルームの家賃を10年分前払いできた。' },
     { id: 22, w: 'room', cat: '通常', title: '六畳一間の武神', hint: 'ワンルームでSTR 500以上で生還', desc: '狭い部屋で狂ったように自重トレを続けた結果、壁にヒビが入るほどの肉体を手に入れてしまった。' },
     { id: 23, w: 'room', cat: '隠し', title: '壁越しの運命の恋', hint: 'ワンルームでLUK 400以上で生還', desc: '毎日壁を叩いて合図を送り合っていた隣人と、封鎖解除の日に初対面。そのまま電撃ゴールインした。' },
@@ -1284,7 +1351,7 @@
 
     { id: 28, w: 'shelter', cat: '珍死', title: '空気清浄機のフィルター詰まり', hint: 'シェルターで体力0になる', desc: '外敵はすべて防いだのに、うっかりフィルター交換を忘れて酸欠ダウン。凡ミスが一番怖い。' },
     { id: 29, w: 'shelter', cat: '通常', title: '新世界の夜明け', hint: 'シェルターで20日生還', desc: '重厚なハッチを開けると、そこには澄み渡る青空が広がっていた。生き残った仲間たちと新しい街を作り始める。' },
-    { id: 30, w: 'shelter', cat: '通常', title: '地下帝国の絶対指導者', hint: 'シェルターで統率＆INT高めで生還', desc: '的確な指示とカリスマでシェルターを完全統治。20日目には「地下大統領」として歴史に名を刻んだ。' },
+    { id: 30, w: 'shelter', cat: '通常', title: '地下帝国の絶対指導者', hint: 'シェルターでINT 350以上で生還', desc: '的確な指示とカリスマでシェルターを完全統治。20日目には「地下大統領」として歴史に名を刻んだ。' },
     { id: 31, w: 'shelter', cat: '通常', title: '鉄壁の守護神', hint: 'シェルターでSTR 500以上で生還', desc: '略奪団が3度襲来したが、すべてあなたが素手で追い返した。ハッチの前には二度と誰も近づかない。' },
     { id: 32, w: 'shelter', cat: '隠し', title: '100年前の缶詰ソムリエ', hint: 'シェルターでDEX 500以上で生還', desc: '保存食だけで三つ星級のコース料理を再現。地上復帰後に開いた「終末レストラン」が予約10年待ちに。' },
     { id: 33, w: 'shelter', cat: 'レア', title: '実はただの防災訓練だった', hint: 'シェルターでLUK 400以上で生還', desc: '20日目にハッチを開けたら「お疲れ様でした」とスタッフの拍手。壮大なドッキリ番組だったらしい。' },
@@ -1309,7 +1376,7 @@
     { id: 50, w: 'arena', cat: '珍死', title: '1ラウンド3秒でマットの染み', hint: '地下格闘技場で体力0になる', desc: '連戦のダメージが限界を超え、ゴングと同時に崩れ落ちた。観客のヤジが子守唄のように遠く聞こえた。' },
     { id: 51, w: 'arena', cat: '通常', title: '地下トーナメント生還者', hint: '地下格闘技場で20日生還', desc: '20日間の地獄のマッチメイクを生き延び、ついに自由の身に。傷跡は最強の勲章になった。' },
     { id: 52, w: 'arena', cat: '通常', title: '無敗の地下帝国王者', hint: '地下格闘技場でSTR 600以上で生還', desc: '並み居る怪物を全員一撃で沈め、伝説のチャンピオンベルトを奪取。あなたの名を知らぬ者はいない。' },
-    { id: 53, w: 'arena', cat: '通常', title: '完璧な大脱走計画', hint: '地下格闘技場で工作＆DEX高めで生還', desc: '買収した看守の手引きで、オーナーの金庫ごと華麗に脱走。映画化決定レベルの鮮やかさだった。' },
+    { id: 53, w: 'arena', cat: '通常', title: '完璧な大脱走計画', hint: '地下格闘技場でDEX 400以上で生還', desc: '買収した看守の手引きで、オーナーの金庫ごと華麗に脱走。映画化決定レベルの鮮やかさだった。' },
     { id: 54, w: 'arena', cat: 'レア', title: 'ファイトマネーで会場ごと買収', hint: '地下格闘技場で所持金100万円以上で生還', desc: '稼ぎまくった賞金で地下格闘技場のオーナー権を買い取った。今ではあなたが試合を組む側である。' },
     { id: 55, w: 'arena', cat: '通常', title: '心理戦だけで不戦勝の連続', hint: '地下格闘技場でINT 500以上で生還', desc: 'リングに上がる前に相手の弱みを握って降参させる頭脳派ファイター。一度も殴られずに優勝した。' },
     { id: 56, w: 'arena', cat: '隠し', title: '相手が全員バナナの皮で自滅', hint: '地下格闘技場でLUK 500以上で生還', desc: 'なぜか対戦相手が次々と入場時に足を滑らせてKO。史上最も謎に包まれた王者として恐れられている。' },
@@ -1364,16 +1431,16 @@
   ];
 
   // =========================================================================
-  // 6. GAME STATE, BURST OVERLAY & HUD RENDERING
+  // 6. GAME STATE, CARD EXECUTION & HUD
   // =========================================================================
   let G = null;
-  let currentChoices = [];
+  let currentCard = null;
   let busy = false;
   let turnBurstInfo = null;
 
   function clampStat(v) { return Math.max(1, Math.min(9999, Math.round(v))); }
   function scale(g, base) {
-    const dayF = g.day >= 14 ? 3.2 : (g.day >= 10 ? 1.9 : 1.1);
+    const dayF = g.day >= 14 ? 3.2 : (g.day >= 10 ? 1.9 : 1.15);
     const zoneF = g.zone === 2 ? 3.5 : (g.zone === 1 ? 2.2 : 1.0);
     return Math.round(base * dayF * zoneF * g.mult * (0.88 + rand() * 0.3));
   }
@@ -1394,22 +1461,27 @@
     });
   }
 
-  function setDelta(k, text, cls) {
+  function flashStatCol(k) {
+    const col = $('col-' + k);
+    if (!col) return;
+    col.classList.remove('col-flash');
+    void col.offsetWidth;
+    col.classList.add('col-flash');
+  }
+
+  function setDelta(k, text, cls, isBig = false) {
     const el = $('delta-' + k);
     if (!el) return;
     el.textContent = text;
     el.className = 'delta-slot ' + cls;
     void el.offsetWidth;
     el.classList.add('delta-pop');
+    if (isBig) flashStatCol(k);
   }
 
   function applyDiff(g, diff) {
-    if (diff.hp) {
-      g.hp = Math.max(0, Math.min(100, g.hp + diff.hp));
-    }
-    if (diff.money) {
-      g.money = Math.round(g.money + diff.money);
-    }
+    if (diff.hp) g.hp = Math.max(0, Math.min(100, g.hp + diff.hp));
+    if (diff.money) g.money = Math.round(g.money + diff.money);
     ['str', 'int', 'dex', 'luk'].forEach(k => {
       if (diff[k]) {
         const prev = g.s[k];
@@ -1417,12 +1489,13 @@
         const d = g.s[k] - prev;
         if (d !== 0) {
           const isMax = g.s[k] === 9999 && prev < 9999;
-          setDelta(k, isMax ? 'MAX!!' : `${d > 0 ? '+' : ''}${d.toLocaleString()}`, isMax ? 'd-gold' : (d > 0 ? 'd-up' : 'd-down'));
+          const isBig = isMax || Math.abs(d) >= 100;
+          setDelta(k, isMax ? 'MAX!!' : `${d > 0 ? '+' : ''}${d.toLocaleString()}`, isMax ? 'd-gold' : (d > 0 ? 'd-up' : 'd-down'), isBig);
           if (isMax) {
-            turnBurstInfo = { kicker: 'LIMIT BREAK', main: `${k.toUpperCase()} 9999`, sub: 'カンスト到達!!', color: '#facc15', isLimit: true };
+            turnBurstInfo = { kicker: 'LIMIT BREAK', main: `${k.toUpperCase()} 9999`, sub: 'カンスト到達!!', color: '#facc15', isLimit: true, cutin: 'rainbow' };
             addLog(g.day, `${k.toUpperCase()}が9999カンスト到達`, 5);
           } else if (d >= 100 && (!turnBurstInfo || !turnBurstInfo.isLimit)) {
-            turnBurstInfo = { kicker: 'CRITICAL BOOST', main: `${k.toUpperCase()} +${d.toLocaleString()}`, sub: `NOW ${g.s[k].toLocaleString()}`, color: '#4ade80' };
+            turnBurstInfo = { kicker: 'CRITICAL BOOST', main: `${k.toUpperCase()} +${d.toLocaleString()}`, sub: `NOW ${g.s[k].toLocaleString()}`, color: '#4ade80', cutin: 'lightning' };
           }
         }
       }
@@ -1437,12 +1510,12 @@
     const d = next - prev;
     g.s[k] = next;
     const isMax = next === 9999 && prev < 9999;
-    setDelta(k, isMax ? 'MAX!!' : `×${f}!!`, 'd-gold');
+    setDelta(k, isMax ? 'MAX!!' : `×${f}!!`, 'd-gold', true);
     if (isMax) {
-      turnBurstInfo = { kicker: 'LIMIT BREAK', main: `${k.toUpperCase()} 9999`, sub: 'カンスト到達!!', color: '#facc15', isLimit: true };
+      turnBurstInfo = { kicker: 'LIMIT BREAK', main: `${k.toUpperCase()} 9999`, sub: 'カンスト到達!!', color: '#facc15', isLimit: true, cutin: 'rainbow' };
       addLog(g.day, `${k.toUpperCase()}が9999カンスト到達`, 5);
     } else if (f >= 1.8) {
-      turnBurstInfo = { kicker: `${k.toUpperCase()} ×${f}!!`, main: `+${d.toLocaleString()}`, sub: `NOW ${next.toLocaleString()}`, color: '#facc15' };
+      turnBurstInfo = { kicker: `${k.toUpperCase()} ×${f}!!`, main: `+${d.toLocaleString()}`, sub: `NOW ${next.toLocaleString()}`, color: '#facc15', cutin: 'lightning' };
     }
   }
 
@@ -1459,13 +1532,13 @@
     ov.classList.add('show');
 
     heroAnim = { state: 'jump', timer: 16 };
-    spawnPixelBurst(info.color || '#facc15', info.isLimit ? 40 : 24);
+    spawnPixelBurst(info.color || '#facc15', info.isLimit ? 42 : 26, info.cutin || 'lightning');
     shakeScreen();
-    flashScreen(info.isLimit ? 'rgba(250, 204, 21, 0.35)' : 'rgba(255, 255, 255, 0.16)');
+    flashScreen(info.isLimit ? 'rgba(250, 204, 21, 0.36)' : 'rgba(255, 255, 255, 0.16)');
     if (info.isLimit) SFX.limitBreak();
     else SFX.upChime();
 
-    setTimeout(() => { ov.classList.remove('show'); }, info.isLimit ? 900 : 650);
+    setTimeout(() => { ov.classList.remove('show'); }, info.isLimit ? 920 : 660);
   }
 
   function updateHUD() {
@@ -1475,21 +1548,28 @@
     $('hud-day').textContent = `D${String(G.day).padStart(2, '0')}/20`;
     $('hud-world').textContent = w.name;
 
+    const isPinch = G.hp > 0 && G.hp <= 25;
+    $('app').classList.toggle('hp-critical', isPinch);
     $('val-hp').textContent = G.hp;
+    $('val-hp').classList.toggle('low', isPinch);
     $('hp-bar').style.width = `${G.hp}%`;
-    $('hp-bar').classList.toggle('low', G.hp <= 25);
+    $('hp-bar').classList.toggle('low', isPinch);
 
     $('val-money').textContent = formatMoney(G.money);
     $('val-money').classList.toggle('debt', G.money < 0);
 
-    // Stage corner pills
-    const tl = $('tag-left');
-    const tr = $('tag-right');
-    if (G.trait) {
+    const tl = $('tag-left'), tr = $('tag-right');
+    if (isPinch) {
+      tl.textContent = 'PINCH // 背水の陣';
+      tl.className = 'st-pill crit';
+      tl.style.display = 'inline-block';
+    } else if (G.trait) {
       tl.textContent = (G.isDaily ? 'DAILY / ' : '') + G.trait.name;
+      tl.className = 'st-pill';
       tl.style.display = 'inline-block';
     } else if (G.isDaily) {
       tl.textContent = 'DAILY';
+      tl.className = 'st-pill';
       tl.style.display = 'inline-block';
     } else {
       tl.style.display = 'none';
@@ -1527,7 +1607,7 @@
   }
 
   // =========================================================================
-  // 7. RARE BLACKOUT (心拍暗転 + 15% すかし + TAP SKIP) & ZONE ENGINE
+  // 7. RARE BLACKOUT (+15% SUKASHI + TAP SKIP) & ZONE ENGINE
   // =========================================================================
   function lockChoices(locked) {
     for (let i = 0; i < 4; i++) $('c' + i).disabled = locked;
@@ -1597,7 +1677,7 @@
         elOchi.style.color = opts.color || '#ffffff';
         elOchi.className = 'slam';
         if (opts.sub) { elSub.textContent = opts.sub; elSub.style.display = 'block'; }
-        tEnd = setTimeout(finish, 1180);
+        tEnd = setTimeout(finish, 1160);
       }
     };
 
@@ -1606,7 +1686,7 @@
         elSkip.style.display = 'block';
         ov.onclick = () => { if (!revealed) reveal(); else finish(); };
       }
-    }, 340);
+    }, 320);
 
     tRev = setTimeout(reveal, 760);
   }
@@ -1621,7 +1701,8 @@
       main: level === 2 ? '超・覚醒 突入!!' : '覚醒 ZONE 突入!!',
       sub: level === 2 ? '全上昇 3.5倍!!' : '全上昇 2.2倍!!',
       color: level === 2 ? '#fb7185' : '#facc15',
-      isLimit: level === 2
+      isLimit: level === 2,
+      cutin: level === 2 ? 'rainbow' : 'lightning'
     });
     addLog(G.day, level === 2 ? '超・覚醒 LIMIT ZONE 突入' : '覚醒 ZONE 突入', 4);
     updateHUD();
@@ -1631,7 +1712,7 @@
     const el = $('judge-banner');
     el.textContent = text;
     el.className = 'show ' + cls;
-    setTimeout(() => { el.classList.remove('show'); }, 760);
+    setTimeout(() => { el.classList.remove('show'); }, 740);
   }
 
   function judgeZoneContinuation(onDone) {
@@ -1643,7 +1724,7 @@
       SFX.zoneFanfare(G.zoneStreak, G.zone === 2);
       showJudgeBanner(`継続!! (${G.zoneStreak}連目)`, 'j-cont');
       updateHUD();
-      setTimeout(onDone, 340);
+      setTimeout(onDone, 320);
     } else if (rand() < 0.22) {
       showJudgeBanner('ZONE 終了…', 'j-end');
       setTimeout(() => {
@@ -1656,13 +1737,13 @@
         shakeScreen();
         showJudgeBanner(upg ? `復活＆超・覚醒昇格!! (${G.zoneStreak}連)` : `復活!! 継続!! (${G.zoneStreak}連)`, 'j-revive');
         updateHUD();
-        setTimeout(onDone, 440);
-      }, 300);
+        setTimeout(onDone, 420);
+      }, 280);
     } else {
       G.zone = 0; G.zoneStreak = 0;
       showJudgeBanner('ZONE 終了…', 'j-end');
       updateHUD();
-      setTimeout(onDone, 300);
+      setTimeout(onDone, 280);
     }
   }
 
@@ -1673,7 +1754,7 @@
       playBlackout({ furi: sk.furi, ochi: sk.ochi, isSukashi: true }, () => {
         clearDeltas();
         applyDiff(G, sk.diff);
-        setEventText(sk.ochi, false);
+        setEventText(sk.ochi, 't-result');
         updateHUD();
         if (onDone) onDone();
       });
@@ -1681,7 +1762,7 @@
     }
 
     const r = rand();
-    if (r < 0.46) {
+    if (r < 0.48) {
       const isSuper = rand() < 0.28;
       playBlackout({
         furi: '視界が真っ暗になった。鼓動が耳元で鳴り響く。',
@@ -1692,12 +1773,11 @@
         isSukashi: false
       }, () => {
         enterZone(isSuper ? 2 : 1);
-        setEventText(isSuper ? '超・覚醒 LIMIT ZONE へ突入した。' : '覚醒 ZONE へ突入した。', true);
         if (onDone) onDone();
       });
     } else if (r < 0.78) {
       const k = pick(['str', 'int', 'dex', 'luk']);
-      const f = +(2.5 + rand() * 1.5).toFixed(1);
+      const f = +(2.4 + rand() * 1.4).toFixed(1);
       playBlackout({
         furi: '脳内で何かが弾ける音がした。世界がスローモーションになる。',
         kicker: 'TURNING POINT',
@@ -1709,7 +1789,6 @@
         clearDeltas();
         multStat(G, k, f);
         updateHUD();
-        setEventText(`${k.toUpperCase()}が爆発的に跳ね上がった。`, true);
         if (onDone) onDone();
       });
     } else {
@@ -1725,28 +1804,26 @@
         const tmp = G.s.str;
         G.s.str = clampStat(G.s.int * 1.5);
         G.s.int = clampStat(tmp * 1.5);
-        setDelta('str', '入替×1.5', 'd-gold');
-        setDelta('int', '入替×1.5', 'd-gold');
+        setDelta('str', '入替×1.5', 'd-gold', true);
+        setDelta('int', '入替×1.5', 'd-gold', true);
+        cutinAnim = { type: 'shock', timer: 28 };
         addLog(G.day, '大事故でSTRとINTが入替＆覚醒', 4);
         updateHUD();
-        setEventText('STRとINTが入れ替わり、異常に膨れ上がった。', true);
         if (onDone) onDone();
       });
     }
   }
 
   // =========================================================================
-  // 8. CORE GAME FLOW
+  // 8. WEIGHTED RANDOM WORLD SHIFT & NON-REPEATING EVENT CARD ENGINE
   // =========================================================================
-  function setEventText(msg, isImpact = false) {
+  function setEventText(msg, cls = '') {
     const el = $('event-text');
     el.textContent = msg;
-    el.className = isImpact ? 't-impact' : '';
+    el.className = cls;
   }
 
-  function addLog(day, text, priority = 1) {
-    G.logs.push({ day, text, priority });
-  }
+  function addLog(day, text, priority = 1) { G.logs.push({ day, text, priority }); }
 
   function build3LineChronicle(endObj) {
     const sorted = G.logs.slice().sort((a, b) => b.priority - a.priority || a.day - b.day);
@@ -1766,7 +1843,7 @@
   function startGame(isDaily) {
     SFX.init();
     const today = getTodayStr();
-    if (isDaily) setSeed('LIVED20_V5_' + today);
+    if (isDaily) setSeed('LIVED20_V7_' + today);
     else rngFn = Math.random;
 
     const useTrait = isDaily || memSave.plays >= 1;
@@ -1777,8 +1854,9 @@
       hp: 80, money: 30000,
       s: { str: 10, int: 10, dex: 10, luk: 10 },
       mult: 1.0, zone: 0, zoneStreak: 0, maxZoneStreak: 0, blackoutCount: 0,
-      trait, tags: new Set(), flags: {},
-      wScore: { island: 0, room: 0, shelter: 0, space: 0, arena: 0, sengoku: 0, lottery: 0, isekai: 0 },
+      trait, tags: new Set(), flags: { lotteryRight: false, isekaiRight: false, lotteryBoost: 0, isekaiBoost: 0 },
+      wWeight: { island: 10, room: 10, shelter: 10, space: 10, arena: 10, sengoku: 10, daily: 12 },
+      usedCards: new Set(),
       logs: []
     };
     if (trait) { trait.init(G); addLog(1, `特性「${trait.name}」で開始`, 1); }
@@ -1788,18 +1866,29 @@
     $('curtain-screen').classList.add('hidden');
     clearDeltas();
     updateHUD();
-    setEventText('何気ない1日目が始まった。', false);
-    nextChoices();
+    drawEventCard();
   }
 
+  // Weighted Random World Decision (Rare worlds are true low-prob rolls: 12% ~ max 35%)
   function decideWorld() {
-    if (G.flags.ticket && (G.wScore.lottery >= 3 || G.s.luk >= 32)) return 'lottery';
-    if (G.wScore.isekai >= 4 || (G.wScore.isekai >= 2 && G.tags.has('睡眠不足'))) return 'isekai';
-    const normals = ['island', 'room', 'shelter', 'space', 'arena', 'sengoku'];
-    if (G.money < 0) G.wScore.arena += 3;
-    let best = null, bestV = 1;
-    normals.forEach(w => { if (G.wScore[w] > bestV) { bestV = G.wScore[w]; best = w; } });
-    return best || 'daily';
+    if (G.flags.lotteryRight) {
+      const prob = Math.min(0.35, 0.12 + G.flags.lotteryBoost * 0.06 + (G.s.luk >= 35 ? 0.08 : 0));
+      if (rand() < prob) return 'lottery';
+    }
+    if (G.flags.isekaiRight) {
+      const prob = Math.min(0.35, 0.12 + G.flags.isekaiBoost * 0.07 + (G.tags.has('睡眠不足') ? 0.08 : 0));
+      if (rand() < prob) return 'isekai';
+    }
+    if (G.money < 0) G.wWeight.arena += 22;
+
+    const normals = ['island', 'room', 'shelter', 'space', 'arena', 'sengoku', 'daily'];
+    const total = normals.reduce((acc, k) => acc + G.wWeight[k], 0);
+    let r = rand() * total;
+    for (const k of normals) {
+      r -= G.wWeight[k];
+      if (r <= 0) return k;
+    }
+    return 'daily';
   }
 
   function shiftToWorld(wid, doneCb) {
@@ -1809,7 +1898,7 @@
 
     playBlackout({
       furi: w.furi,
-      kicker: w.rare ? 'RARE WORLD SHIFT' : 'DAY 06 — WORLD SHIFT',
+      kicker: w.rare ? 'RARE WORLD SHIFT' : 'DAY 06 // WORLD SHIFT',
       ochi: w.name,
       sub: wid === 'lottery' ? '所持金が100億円に書き換わった。' : (wid === 'isekai' ? '全能力値がチート倍率で覚醒した。' : ''),
       color: w.color,
@@ -1820,75 +1909,175 @@
         G.money = 10000000000;
         addLog(G.day, '宝くじ100億円が当選', 5);
       } else if (wid === 'isekai') {
-        ['str', 'int', 'dex', 'luk'].forEach(k => { G.s[k] = clampStat(G.s[k] * 3); setDelta(k, '×3.0', 'd-gold'); });
+        ['str', 'int', 'dex', 'luk'].forEach(k => { G.s[k] = clampStat(G.s[k] * 3); setDelta(k, '×3.0', 'd-gold', true); });
         addLog(G.day, '突然、異世界へ転生した', 5);
       } else {
         addLog(G.day, `「${w.name}」へ突入`, 4);
       }
+      cutinAnim = { type: w.cutin || 'lightning', timer: 30 };
       heroAnim = { state: 'jump', timer: 16 };
       updateHUD();
-      setEventText(`舞台は「${w.name}」へ移った。`, true);
-      nextChoices();
+      drawEventCard();
       if (doneCb) doneCb();
     });
   }
 
-  function nextChoices() {
-    const pool = G.day <= 5 ? DAILY_ACTIONS : (WORLD_ACTIONS[G.world] || WORLD_ACTIONS.daily);
-    const shuffled = pool.slice().sort(() => rand() - 0.5);
-    currentChoices = shuffled.slice(0, 4);
+  function drawEventCard() {
+    const deckKey = G.day <= 5 ? 'intro' : (DECKS[G.world] ? G.world : 'daily');
+    const deck = DECKS[deckKey];
 
-    if (G.day >= 13 && (G.zone > 0 || rand() < 0.5)) {
-      currentChoices[3] = {
-        label: '限界突破オールイン', aura: 'boost',
-        fn: g => {
-          const k = pick(['str', 'int', 'dex', 'luk']);
-          multStat(g, k, 2.4);
-          applyDiff(g, { hp: -18 });
-          return `リミッターを外した。${k.toUpperCase()}が桁外れに膨れ上がる。`;
-        }
-      };
+    // Mid-game climax priority on Day 10-11
+    let chosenIdx = -1;
+    if (G.day >= 10 && G.day <= 11 && deckKey !== 'intro') {
+      const midKey = `${deckKey}_9`;
+      if (!G.usedCards.has(midKey) && deck[9]) chosenIdx = 9;
     }
 
+    if (chosenIdx === -1) {
+      const avail = [];
+      for (let i = 0; i < deck.length; i++) {
+        if (!G.usedCards.has(`${deckKey}_${i}`)) avail.push(i);
+      }
+      chosenIdx = avail.length > 0 ? pick(avail) : Math.floor(rand() * deck.length);
+    }
+
+    G.usedCards.add(`${deckKey}_${chosenIdx}`);
+    currentCard = deck[chosenIdx];
+    setEventText(currentCard[0], currentCard[0].startsWith('【転機】') ? 't-impact' : '');
+
+    const choices = currentCard[1];
     for (let i = 0; i < 4; i++) {
       const btn = $('c' + i);
-      const ch = currentChoices[i];
-      btn.textContent = ch.label;
+      const ch = choices[i];
+      btn.textContent = ch[0];
       let aura = '';
-      if (ch.aura === 'boost' || (G.zone > 0 && i === 3)) aura = ' aura-boost';
-      else if (ch.aura === 'danger') aura = ' aura-danger';
+      if (ch[1] === 'b') aura = ' aura-boost';
+      else if (ch[1] === 'c') aura = ' aura-danger';
       btn.className = 'choice-btn' + aura;
     }
   }
 
+  function executeChoice(ch) {
+    const [label, type, stat, power, wTarget] = ch;
+    const isIntro = G.day <= 5;
+    const isPinch = G.hp <= 25;
+
+    // Update world weights during Day 1-5
+    if (isIntro && wTarget) {
+      if (wTarget === 'lottery') {
+        G.flags.lotteryRight = true;
+        G.flags.lotteryBoost++;
+      } else if (wTarget === 'isekai') {
+        G.flags.isekaiRight = true;
+        G.flags.isekaiBoost++;
+        G.tags.add('睡眠不足');
+      } else if (G.wWeight[wTarget] !== undefined) {
+        G.wWeight[wTarget] += 24;
+      }
+    }
+
+    if (type === 'r') {
+      const heal = Math.round(power * (0.9 + rand() * 0.25));
+      const bonusStat = pick(['str', 'int', 'dex', 'luk']);
+      applyDiff(G, { hp: heal, [bonusStat]: isIntro ? 4 : scale(G, 10) });
+      return pick(['少しだけ息を吹き返した。', '体力が回復し、視界がクリアになった。', '束の間の休息が効いている。']);
+    }
+
+    if (type === 'm') {
+      const gain = isIntro ? 14 : scale(G, 28);
+      if (stat === 'hp') {
+        applyDiff(G, { money: power, hp: 20, int: isIntro ? 8 : scale(G, 14) });
+        return '金を使って万全の備えを整えた。';
+      }
+      applyDiff(G, { money: power, [stat]: gain });
+      return power > 0 ? 'まとまった資金を手に入れた。' : '思い切った出費が、確かな手応えに変わった。';
+    }
+
+    if (type === 's') {
+      const hpCost = isIntro ? -10 : -13;
+      // 8:2 Golden Ratio (80% honest growth, 20% unexpected twist!)
+      if (!isIntro && rand() < 0.20) {
+        const other = pick(['str', 'int', 'dex', 'luk'].filter(k => k !== stat));
+        multStat(G, other, 1.85);
+        applyDiff(G, { hp: hpCost });
+        return `予想外の悟りを開き、なぜか${other.toUpperCase()}が急膨張した。`;
+      }
+      const val = isIntro ? power : scale(G, power);
+      applyDiff(G, { hp: hpCost, [stat]: val });
+      return pick([`${label}が綺麗に決まった。`, '確かな手応えが体に刻まれた。', '直感が冴え渡っている。']);
+    }
+
+    if (type === 'b') {
+      // High-risk bet / multiplier / Back-against-the-wall (背水の陣) bonus
+      const hpCost = isIntro ? -14 : -18;
+      const winRate = 0.56 + (G.zone > 0 ? 0.22 : 0) + (isPinch ? 0.16 : 0) + (G.s.luk >= 250 ? 0.08 : 0);
+      if (rand() < winRate) {
+        if (isIntro) {
+          applyDiff(G, { hp: hpCost, [stat]: power + 12 });
+          return '大胆な賭けが見事にハマった。';
+        }
+        const f = +(1.95 + rand() * 0.65 + (isPinch ? 0.35 : 0)).toFixed(1);
+        multStat(G, stat, f);
+        applyDiff(G, { hp: Math.round(hpCost * 0.7) });
+        return isPinch ? '背水の陣で限界を突破した!!' : `大博打が的中。${stat.toUpperCase()}が爆発した。`;
+      } else {
+        applyDiff(G, { hp: hpCost - 8, [stat]: isIntro ? 6 : scale(G, 14) });
+        return '無茶が祟って大きく体力を削られた。';
+      }
+    }
+
+    // type === 'c' (Chaos / Unexpected)
+    const r = rand();
+    if (!isIntro && r < 0.26) {
+      const k1 = stat, k2 = pick(['str', 'int', 'dex', 'luk'].filter(k => k !== k1));
+      const tmp = G.s[k1];
+      G.s[k1] = clampStat(G.s[k2] * 1.4);
+      G.s[k2] = clampStat(tmp * 1.4);
+      setDelta(k1, '入替×1.4', 'd-gold', true);
+      setDelta(k2, '入替×1.4', 'd-gold', true);
+      cutinAnim = { type: 'shock', timer: 24 };
+      addLog(G.day, `${k1.toUpperCase()}と${k2.toUpperCase()}が入れ替わった`, 3);
+      return `謎の現象で${k1.toUpperCase()}と${k2.toUpperCase()}が入れ替わり膨張した。`;
+    } else if (r < 0.72) {
+      const val = isIntro ? power + 6 : scale(G, power * 1.35);
+      applyDiff(G, { hp: -8, [stat]: val });
+      return '常識外の行動が、なぜか奇跡的な結果を生んだ。';
+    } else {
+      applyDiff(G, { hp: -16, money: isIntro ? -2000 : -20000, luk: isIntro ? 10 : scale(G, 24) });
+      return '完全に裏目に出たが、奇妙な運気だけは残った。';
+    }
+  }
+
   function choose(idx) {
-    if (busy || !G) return;
+    if (busy || !G || !currentCard) return;
     busy = true;
     clearDeltas();
     turnBurstInfo = null;
 
-    const ch = currentChoices[idx];
+    const ch = currentCard[1][idx];
     const hpBefore = G.hp;
-    const msg = ch.fn(G);
+    const isPinchBet = (hpBefore <= 25 && (ch[1] === 'b' || ch[1] === 'c'));
+    const resMsg = executeChoice(ch);
     G.mult = +(G.mult + 0.06).toFixed(2);
 
     if (turnBurstInfo) {
       showStageBurst(turnBurstInfo);
     } else if (G.hp < hpBefore - 15) {
       heroAnim = { state: 'hurt', timer: 14 };
-      SFX.damage(); shakeScreen(); flashScreen('rgba(251, 113, 133, 0.22)');
+      SFX.damage(); shakeScreen(); flashScreen('rgba(251, 113, 133, 0.24)');
     } else {
       heroAnim = { state: 'jump', timer: 10 };
       SFX.tap();
     }
 
-    setEventText(msg, !!turnBurstInfo);
+    setEventText(resMsg, turnBurstInfo ? 't-impact' : 't-result');
     updateHUD();
 
+    // Zone trigger (Back-against-the-wall bonus!)
     if (G.day >= 6 && G.zone === 0 && G.hp > 0) {
-      const zoneChance = (G.hp <= 25 ? 0.24 : 0) + (G.s.luk >= 180 ? 0.14 : 0) + (ch.aura === 'boost' ? 0.12 : 0.04);
+      const zoneChance = (isPinchBet ? 0.42 : 0) + (G.s.luk >= 180 ? 0.14 : 0) + (ch[1] === 'b' ? 0.14 : 0.03);
       if (rand() < zoneChance) {
-        setTimeout(() => enterZone(rand() < 0.2 ? 2 : 1), 200);
+        setTimeout(() => enterZone(rand() < 0.22 ? 2 : 1), 190);
       }
     }
 
@@ -1905,15 +2094,15 @@
       if (G.day >= 8 && G.day <= 19 && G.blackoutCount < 2 && rand() < 0.13) {
         G.blackoutCount++;
         triggerTurningPointBlackout(null, () => {
-          updateHUD(); nextChoices(); busy = false;
+          updateHUD(); drawEventCard(); busy = false;
         });
         return;
       }
 
-      updateHUD(); nextChoices(); busy = false;
+      updateHUD(); drawEventCard(); busy = false;
     };
 
-    const delay = turnBurstInfo ? 500 : 150;
+    const delay = turnBurstInfo ? 540 : 280;
     setTimeout(() => {
       if (G.zone > 0 && G.hp > 0 && G.day < 20) judgeZoneContinuation(proceedNext);
       else proceedNext();
@@ -1921,7 +2110,7 @@
   }
 
   // =========================================================================
-  // 9. ENDING CURTAIN, EVALUATION & 1200x630 RETRO PNG SHARE CARD
+  // 9. ENDING CURTAIN, UNCOLLECTED PRIORITY & 1200x630 PNG SHARE CARD
   // =========================================================================
   function evaluateEnding(isDead) {
     const s = G.s;
@@ -2012,40 +2201,32 @@
     ctx.fillStyle = '#0c1020';
     ctx.fillRect(0, 0, W, H);
 
-    // Classic Double Pixel Frame
     ctx.strokeStyle = '#eef2ff'; ctx.lineWidth = 6; ctx.strokeRect(20, 20, W - 40, H - 40);
     ctx.strokeStyle = '#05070e'; ctx.lineWidth = 4; ctx.strokeRect(28, 28, W - 56, H - 56);
     ctx.strokeStyle = w.color;   ctx.lineWidth = 3; ctx.strokeRect(34, 34, W - 68, H - 68);
 
-    // Draw current pixel art snapshot on top-right of card
     ctx.imageSmoothingEnabled = false;
     ctx.strokeStyle = '#eef2ff'; ctx.lineWidth = 4;
     ctx.strokeRect(W - 354, 62, 294, 130);
     ctx.drawImage(pxCanvas, W - 352, 64, 290, 126);
 
-    ctx.fillStyle = '#93a3c7';
-    ctx.font = '900 22px monospace';
+    ctx.fillStyle = '#93a3c7'; ctx.font = '900 22px monospace';
     ctx.fillText(`20日間生きてみた  /  WORLD: ${w.name}`, 60, 86);
 
-    ctx.fillStyle = w.color;
-    ctx.font = '900 26px monospace';
+    ctx.fillStyle = w.color; ctx.font = '900 26px monospace';
     ctx.fillText(`END No.${String(endObj.id).padStart(3, '0')}  [${endObj.cat}]`, 60, 134);
 
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '900 46px sans-serif';
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 46px sans-serif';
     ctx.fillText(endObj.title, 60, 198);
 
-    // 3-Line Chronicle Window
     ctx.fillStyle = '#111936';
     ctx.fillRect(60, 232, W - 120, 196);
     ctx.strokeStyle = '#eef2ff'; ctx.lineWidth = 3;
     ctx.strokeRect(60, 232, W - 120, 196);
 
-    ctx.fillStyle = '#f8fafc';
-    ctx.font = '800 27px monospace';
+    ctx.fillStyle = '#f8fafc'; ctx.font = '800 27px monospace';
     lines.forEach((line, i) => ctx.fillText(line, 90, 292 + i * 54));
 
-    // Stats Row
     [['STR', G.s.str], ['INT', G.s.int], ['DEX', G.s.dex], ['LUK', G.s.luk]].forEach(([k, v], i) => {
       const x = 60 + i * 225;
       ctx.fillStyle = '#93a3c7'; ctx.font = '900 18px monospace'; ctx.fillText(k, x, 476);
@@ -2068,7 +2249,7 @@
   // =========================================================================
   let currentDexTab = 'common';
   function updateTitleDex() {
-    $('title-dex-cnt').textContent = `${memSave.endings.length} / 100`;
+    $('title-dex-cnt').textContent = `${memSave.endings.length}/100`;
   }
 
   function openDex() {
@@ -2078,8 +2259,8 @@
       { id: 'room', label: 'ワンルーム' }, { id: 'shelter', label: 'シェルター' },
       { id: 'space', label: '宇宙船' }, { id: 'arena', label: '格闘技場' },
       { id: 'sengoku', label: '戦国' }, { id: 'daily', label: '日常' },
-      { id: 'lottery', label: memSave.worlds.includes('lottery') ? '100億' : '???' },
-      { id: 'isekai', label: memSave.worlds.includes('isekai') ? '異世界' : '???' }
+      { id: 'lottery', label: memSave.worlds.includes('lottery') ? '★100億' : '???' },
+      { id: 'isekai', label: memSave.worlds.includes('isekai') ? '★異世界' : '???' }
     ];
     $('dex-tabs').innerHTML = tabs.map(t =>
       `<button class="dex-tab ${currentDexTab === t.id ? 'active' : ''}" data-tab="${t.id}">${t.label}</button>`
@@ -2146,22 +2327,22 @@
       };
     });
 
-    $('t-zone1').onclick = () => { if (!G) startGame(false); $('test-screen').classList.add('hidden'); enterZone(1); nextChoices(); };
-    $('t-zone2').onclick = () => { if (!G) startGame(false); $('test-screen').classList.add('hidden'); enterZone(2); nextChoices(); };
+    $('t-hp15').onclick = () => {
+      if (!G) startGame(false);
+      $('test-screen').classList.add('hidden');
+      G.hp = 15; updateHUD(); showToast('HP15ピンチ状態に設定');
+    };
+    $('t-zone1').onclick = () => { if (!G) startGame(false); $('test-screen').classList.add('hidden'); enterZone(1); };
+    $('t-zone2').onclick = () => { if (!G) startGame(false); $('test-screen').classList.add('hidden'); enterZone(2); };
     $('t-bo-real').onclick = () => { if (!G) startGame(false); $('test-screen').classList.add('hidden'); triggerTurningPointBlackout('real'); };
     $('t-bo-fake').onclick = () => { if (!G) startGame(false); $('test-screen').classList.add('hidden'); triggerTurningPointBlackout('sukashi'); };
     $('t-9999').onclick = () => {
       if (!G) startGame(false);
       $('test-screen').classList.add('hidden');
       G.s = { str: 9999, int: 9999, dex: 9999, luk: 9999 };
-      ['str', 'int', 'dex', 'luk'].forEach(k => setDelta(k, 'MAX!!', 'd-gold'));
-      showStageBurst({ kicker: 'LIMIT BREAK', main: 'ALL 9999', sub: '全能力カンスト!!', color: '#facc15', isLimit: true });
+      ['str', 'int', 'dex', 'luk'].forEach(k => setDelta(k, 'MAX!!', 'd-gold', true));
+      showStageBurst({ kicker: 'LIMIT BREAK', main: 'ALL 9999', sub: '全能力カンスト!!', color: '#facc15', isLimit: true, cutin: 'rainbow' });
       updateHUD();
-    };
-    $('t-hp0').onclick = () => {
-      if (!G) startGame(false);
-      $('test-screen').classList.add('hidden');
-      G.hp = 0; updateHUD(); showEndingCurtain(true);
     };
     $('t-alldex').onclick = () => {
       memSave.endings = ENDINGS.map(e => e.id);
